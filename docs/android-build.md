@@ -4,6 +4,8 @@ Il progetto web rimane Vite/Three.js nella radice. `mobile/` contiene un'app Exp
 
 Icona usata: `public/icons/frame-it-icon-concept-v3-action.png`. Orientamento landscape; camera/microfono e accesso ai file non richiesti. Salvataggi nel localStorage della WebView con origine stabile. Cambio sport e Rigioca usano un ponte con il contenitore, non URL remoti. App in background: simulazione sospesa. Giroscopio opzionale, AdMob/UMP attivi con gli ID Frame It, avviso Google Play In-App Updates. Nessun acquisto in-app. Configurazione in [mobile-services.md](mobile-services.md).
 
+Il plugin `mobile/plugins/withOptionalLandscape.js` dichiara `android.hardware.screen.landscape` con `android:required="false"`: Google Play non deve trasformare l'orientamento dell'attività in un requisito hardware di installazione. Verifica la catena Expo con `npm run check:android-features` e il manifest finale con `node scripts/check-android-features.mjs artifacts/NOME.aab` prima di caricare il pacchetto su Play Console. Riferimento: [funzionalità dello schermo Android](https://developer.android.com/guide/topics/manifest/uses-feature-element#screen-hw-features).
+
 Lingua predefinita inglese, selettore English / Italiano / Español / Français / Deutsch nella schermata iniziale. Preferenza persistente nella WebView; il ponte permette di cambiare lingua offline e traduce anche i messaggi di recupero Android. Nessun caricamento remoto di traduzioni. Controllo deterministico: `npm run check:i18n` nella radice.
 
 ## Riprodurre la build
@@ -16,6 +18,8 @@ Lingua predefinita inglese, selettore English / Italiano / Español / Français 
 6. APK installabile per prove su dispositivo: `npx eas-cli@24.11.0 build --platform android --profile preview`.
 
 `scripts/bundle-mobile.mjs` compila il gioco in IIFE e inserisce CSS e JS nell'HTML. Il risultato è `mobile/generated/game.js`, rigenerabile e ignorato da Git. L'hook EAS `eas-build-post-install` installa le dipendenze web dal lockfile e rigenera il gioco sul server prima del bundle nativo.
+
+`.easignore` limita l'archivio cloud a codice, asset preparati, configurazione e script di build; esclude modelli sorgente, dipendenze installate e diagnostica locale, che avevano portato l'upload a oltre 500 MB.
 
 Un AAB non è un APK installabile direttamente: va distribuito tramite Google Play o strumenti per app bundle. Questa operazione crea il file, non invia automaticamente l'app allo store.
 

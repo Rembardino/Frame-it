@@ -28,6 +28,7 @@
     "check:practice": "node scripts/check-camera-practice.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:native": "node scripts/check-native-services.mjs",
+    "check:android-features": "node scripts/check-android-features.mjs",
     "check:startup": "node scripts/check-game-loader.mjs && node scripts/bundle-mobile.mjs && node scripts/check-mobile-startup.mjs",
     "check:mobile": "node scripts/check-mobile-ui.mjs",
     "check:gyro": "node scripts/check-gyroscope.mjs",
