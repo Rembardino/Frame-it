@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "props": "node scripts/prepare-props.mjs",
     "clips": "node scripts/prepare-blender-clips.mjs",
+    "gear": "node scripts/prepare-gear.mjs",
     "check": "node scripts/check.mjs",
     "check:motion": "node scripts/check-motion.mjs",
     "check:volleyball": "node scripts/check-volleyball-flow.mjs",

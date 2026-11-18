@@ -72,7 +72,9 @@ export class NetBall {
       if (b.holder) {
         this.catchTime += dt;
         const u = Math.min(1, this.catchTime / this.catchDuration), smooth = u * u * (3 - 2 * u);
-        this.target.set(b.holder.pos.x, this.heldHeight, b.holder.pos.z);
+        // Pallavolo: tenuta davanti al corpo (in attesa della battuta), non dentro la pancia.
+        const reach = SPORT === 'pallavolo' ? 0.3 : 0;
+        this.target.set(b.holder.pos.x + Math.cos(b.holder.heading) * reach, this.heldHeight, b.holder.pos.z + Math.sin(b.holder.heading) * reach);
         // Tennis: la palla aspetta nella mano libera di chi serve, non in mezzo al corpo.
         if (this.palm) this.toPalm(b.holder, dt);
         else b.pos.lerpVectors(this.catchFrom, this.target, smooth);

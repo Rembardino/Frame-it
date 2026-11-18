@@ -116,6 +116,6 @@ export class ActorViews {
       v.ring.visible = a.pose === 'kneel';
       v.sparkle!.scale.setScalar(0.32 + 0.12 * Math.sin(this.match.time * 9));
     }
-    v.character?.update(a,this.match.time,this.match.ball.holder===a,v,v.root);
+    v.character?.update(a,this.match.time,this.match.ball.holder===a,v,v.root,this.match.ball.holder===a?this.match.ball.pos:undefined);
   }
 }

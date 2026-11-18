@@ -28,15 +28,15 @@ for (const clip of baked.clips) {
     if (Math.abs(hip) > 32767) throw new Error(`Hip height out of range in ${clip.id}`);
     packed[f * stride + stride - 1] = hip;
   }
-  // since 5: replays recorded with an older catalog never see these clips.
+  // since: replays recorded with an older catalog never see these clips.
   kept.push({ id: clip.id, source: 'scripts/blender/clips.py', groups: [clip.group], duration: clip.duration, sourceDuration: clip.duration, trim: [0, clip.duration],
-    contact: clip.contact, direction: 0, frames: clip.frames, bones: clip.bones, offset, stride, since: 5 });
+    contact: clip.contact, direction: 0, frames: clip.frames, bones: clip.bones, offset, stride, since: clip.since ?? 5 });
   chunks.push(Buffer.from(packed.buffer));
   offset += packed.length;
   console.log(`${clip.id}: ${clip.group}, ${clip.frames} frames, ${clip.bones.length} bones`);
 }
 manifest.clips = kept;
-manifest.catalog = Math.max(manifest.catalog ?? 0, 5);
+manifest.catalog = Math.max(manifest.catalog ?? 0, ...kept.map((c) => c.since ?? 2));
 writeFileSync(manifestPath, JSON.stringify(manifest));
 writeFileSync(binPath, gzipSync(Buffer.concat(chunks), { level: 9 }));
 console.log(`${kept.length} clips in the library (previews in artifacts/clips/preview)`);

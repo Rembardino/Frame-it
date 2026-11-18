@@ -33,11 +33,12 @@ def turn(*steps):
 
 
 def pose(lean=0, twist=0, side=0, head=0, look=0, hips=0, thigh=(0, 0), knee=(0, 0), foot=(0, 0), spread=(3, 3),
-         arm_l=(0, 8), elbow_l=10, wrist_l=0, arm_r=(0, 8), elbow_r=10, wrist_r=0):
+         arm_l=(0, 8), elbow_l=10, wrist_l=0, arm_r=(0, 8), elbow_r=10, wrist_r=0, roll_l=0, roll_r=0):
     """
     One key pose. lean = trunk forwards, twist = trunk to its left, side = trunk tilted to its left, head = nod down, look = head to its left.
     thigh = knee raised forwards, knee = bend, foot = toes down (added to the angle that keeps the sole flat), spread = leg out to the side.
     arm = (raised forwards from hanging, away from the body), elbow = bend, wrist = bent palm-wards. Pairs are (left, right).
+    roll = upper arm turned about its own length, so the elbow folds towards the middle of the body instead of straight ahead.
     """
     p = {'Hips': turn(('x', hips))}
     for bone in ('Spine', 'Spine1', 'Spine2'):
@@ -49,9 +50,9 @@ def pose(lean=0, twist=0, side=0, head=0, look=0, hips=0, thigh=(0, 0), knee=(0,
         p[name + 'UpLeg'] = turn(('z', s * spread[i]), ('x', -thigh[i] - hips))
         p[name + 'Leg'] = turn(('x', knee[i]))
         p[name + 'Foot'] = turn(('x', thigh[i] - knee[i] + foot[i]))
-    for name, s, (flex, away), elbow, wrist in (('Left', 1, arm_l, elbow_l, wrist_l), ('Right', -1, arm_r, elbow_r, wrist_r)):
+    for name, s, (flex, away), elbow, wrist, roll in (('Left', 1, arm_l, elbow_l, wrist_l, roll_l), ('Right', -1, arm_r, elbow_r, wrist_r, roll_r)):
         # The rig rests in a T: first the arm hangs down (palm towards the thigh), then it opens and swings forwards.
-        p[name + 'Arm'] = turn(('z', -90 * s), ('z', away * s), ('x', -flex))
+        p[name + 'Arm'] = turn(('x', roll), ('z', -90 * s), ('z', away * s), ('x', -flex))
         p[name + 'ForeArm'] = turn(('y', -elbow * s))
         p[name + 'Hand'] = turn(('z', -wrist * s))
     return p
@@ -65,8 +66,84 @@ def jump(height, land=0.09):
     return path
 
 
-# name -> group the game asks for, nominal seconds, contact (fraction), hip path (None = feet on the floor), key poses (u, pose)
+def lift(*keys):
+    """Hip path through (u, metres) points, eased like the game's own curve(): the dunk follows the jump the simulation gives the ball."""
+    def path(u):
+        for (u0, y0), (u1, y1) in zip(keys, keys[1:]):
+            if u <= u1:
+                t = max(0.0, min(1.0, (u - u0) / (u1 - u0)))
+                return y0 + (y1 - y0) * t * t * (3 - 2 * t)
+        return keys[-1][1]
+    return path
+
+
+# name -> group the game asks for, nominal seconds, contact (fraction), hip path (None = feet on the floor), key poses (u, pose).
+# since = animation catalog that introduced the clip (older recordings never see it).
 CLIPS = {
+    # Bagher: low on the legs, arms joined into a platform, the legs (not the arms) send the ball up, then back to the ready position.
+    'blender_volley_dig': dict(group='volleyDig', since=6, seconds=0.75, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=26, head=-18, thigh=(56, 52), knee=(90, 84), spread=(13, 13), arm_l=(35, 0), elbow_l=25, arm_r=(35, 0), elbow_r=25)),
+        (0.20, pose(lean=30, head=-18, thigh=(64, 60), knee=(104, 98), spread=(14, 14), arm_l=(46, -14), elbow_l=4, wrist_l=-25, arm_r=(46, -14), elbow_r=4, wrist_r=-25)),
+        (0.32, pose(lean=24, head=-20, thigh=(54, 50), knee=(86, 80), spread=(14, 14), foot=(4, 4), arm_l=(58, -14), elbow_l=2, wrist_l=-28, arm_r=(58, -14), elbow_r=2, wrist_r=-28)),
+        (0.50, pose(lean=14, head=-22, thigh=(34, 32), knee=(52, 48), spread=(12, 12), foot=(8, 8), arm_l=(76, -12), elbow_l=4, wrist_l=-20, arm_r=(76, -12), elbow_r=4, wrist_r=-20)),
+        (0.75, pose(lean=8, head=-10, thigh=(22, 20), knee=(34, 30), spread=(10, 10), arm_l=(55, 2), elbow_l=20, arm_r=(55, 2), elbow_r=20)),
+        (1.00, pose(lean=10, head=-4, thigh=(26, 24), knee=(44, 40), spread=(9, 9), arm_l=(25, 8), elbow_l=35, arm_r=(25, 8), elbow_r=35)),
+    ]),
+    # Alzata: under the ball with the hands above the forehead and the wrists back, legs and arms push up together, finish on the toes.
+    'blender_volley_set': dict(group='volleySet', since=6, seconds=0.75, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=-4, head=-22, thigh=(26, 22), knee=(46, 40), spread=(8, 8), arm_l=(72, 24), elbow_l=100, wrist_l=-30, roll_l=25, arm_r=(72, 24), elbow_r=100, wrist_r=-30, roll_r=25)),
+        (0.20, pose(lean=-3, head=-26, thigh=(32, 28), knee=(56, 50), spread=(8, 8), arm_l=(70, 26), elbow_l=110, wrist_l=-45, roll_l=25, arm_r=(70, 26), elbow_r=110, wrist_r=-45, roll_r=25)),
+        (0.32, pose(lean=-4, head=-28, thigh=(20, 18), knee=(36, 32), spread=(8, 8), foot=(8, 8), arm_l=(95, 20), elbow_l=80, wrist_l=-30, roll_l=20, arm_r=(95, 20), elbow_r=80, wrist_r=-30, roll_r=20)),
+        (0.46, pose(lean=-6, head=-28, thigh=(4, 4), knee=(8, 8), spread=(7, 7), foot=(28, 28), arm_l=(152, 14), elbow_l=12, wrist_l=25, arm_r=(152, 14), elbow_r=12, wrist_r=25)),
+        (0.70, pose(lean=-3, head=-18, thigh=(6, 6), knee=(10, 10), spread=(7, 7), foot=(12, 12), arm_l=(150, 16), elbow_l=10, wrist_l=35, arm_r=(150, 16), elbow_r=10, wrist_r=35)),
+        (1.00, pose(lean=6, head=-4, thigh=(22, 20), knee=(38, 34), spread=(8, 8), arm_l=(40, 10), elbow_l=40, arm_r=(40, 10), elbow_r=40)),
+    ]),
+    # Muro: loaded crouch, both arms straight up, hands pressing over the net at the top, soft landing on both feet.
+    'blender_volley_block': dict(group='volleyBlock', since=6, seconds=0.65, contact=0.32, hip=jump(0.98, 0.1), keys=[
+        (0.00, pose(lean=14, head=-14, thigh=(40, 38), knee=(70, 66), spread=(8, 8), arm_l=(60, 12), elbow_l=85, arm_r=(60, 12), elbow_r=85)),
+        (0.14, pose(lean=4, head=-16, thigh=(6, 6), knee=(12, 12), spread=(6, 6), foot=(38, 38), arm_l=(140, 10), elbow_l=30, arm_r=(140, 10), elbow_r=30)),
+        (0.30, pose(lean=6, head=-8, thigh=(-4, -4), knee=(6, 6), spread=(5, 5), foot=(40, 40), arm_l=(168, 8), elbow_l=3, wrist_l=20, arm_r=(168, 8), elbow_r=3, wrist_r=20)),
+        (0.50, pose(lean=10, head=-4, thigh=(6, 6), knee=(4, 4), spread=(5, 5), foot=(38, 38), arm_l=(160, 6), elbow_l=2, wrist_l=35, arm_r=(160, 6), elbow_r=2, wrist_r=35)),
+        (0.72, pose(lean=4, head=-6, thigh=(8, 8), knee=(16, 16), spread=(6, 6), foot=(30, 30), arm_l=(150, 8), elbow_l=15, arm_r=(150, 8), elbow_r=15)),
+        (0.90, pose(lean=10, head=0, thigh=(30, 28), knee=(54, 50), spread=(8, 8), arm_l=(80, 12), elbow_l=60, arm_r=(80, 12), elbow_r=60)),
+        (1.00, pose(lean=12, head=0, thigh=(34, 32), knee=(58, 54), spread=(8, 8), arm_l=(50, 10), elbow_l=60, arm_r=(50, 10), elbow_r=60)),
+    ]),
+    # Battuta in salto (the game strikes with the rig's left hand): toss arm still up, hitting arm cocked behind the head, whip, landing inside the court.
+    'blender_volley_serve': dict(group='volleyServe', since=6, seconds=0.75, contact=0.32, hip=jump(0.32, 0.05), keys=[
+        (0.00, pose(lean=4, twist=18, head=-16, thigh=(20, 10), knee=(34, 26), arm_l=(140, 30), elbow_l=95, wrist_l=-20, arm_r=(140, 10), elbow_r=10)),
+        (0.16, pose(lean=-10, twist=26, head=-18, thigh=(-4, 0), knee=(30, 20), foot=(30, 30), arm_l=(155, 34), elbow_l=105, wrist_l=-25, arm_r=(150, 8), elbow_r=8)),
+        (0.32, pose(lean=4, twist=-6, head=-8, thigh=(6, 8), knee=(14, 12), foot=(30, 30), arm_l=(168, 8), elbow_l=4, wrist_l=0, arm_r=(70, 14), elbow_r=30)),
+        (0.46, pose(lean=14, twist=-20, head=0, thigh=(14, 16), knee=(22, 22), foot=(18, 18), arm_l=(80, -4), elbow_l=15, wrist_l=30, arm_r=(20, 12), elbow_r=40)),
+        (0.75, pose(lean=10, twist=-6, head=0, thigh=(26, 24), knee=(44, 40), arm_l=(30, 8), elbow_l=30, arm_r=(22, 10), elbow_r=30)),
+        (1.00, pose(lean=8, head=0, thigh=(20, 18), knee=(32, 30), arm_l=(20, 10), elbow_l=30, arm_r=(20, 10), elbow_r=30)),
+    ]),
+    # Schiacciata a canestro a due mani: last step, knee drive, arch with the ball behind the head, slam at 55% (when the game lets the ball go), hang, landing.
+    'blender_basket_dunk': dict(group='basketDunk', since=6, seconds=0.9, contact=0.55, hip=lift((0, 0), (0.2, 0.12), (0.52, 1.02), (0.62, 0.94), (1, -0.08)), keys=[
+        (0.00, pose(lean=14, head=-10, thigh=(40, 30), knee=(64, 52), arm_l=(70, 8), elbow_l=100, arm_r=(70, 8), elbow_r=100)),
+        (0.18, pose(lean=8, head=-14, thigh=(30, 46), knee=(40, 70), arm_l=(95, 8), elbow_l=95, arm_r=(95, 8), elbow_r=95)),
+        (0.30, pose(lean=0, head=-18, thigh=(2, 50), knee=(6, 80), foot=(40, 10), arm_l=(135, 8), elbow_l=60, arm_r=(135, 8), elbow_r=60)),
+        (0.46, pose(lean=-8, head=-20, thigh=(-8, 36), knee=(30, 70), foot=(35, 20), arm_l=(165, 6), elbow_l=25, wrist_l=-30, arm_r=(165, 6), elbow_r=25, wrist_r=-30)),
+        (0.55, pose(lean=6, head=-8, thigh=(6, 26), knee=(40, 56), foot=(30, 20), arm_l=(150, 6), elbow_l=8, wrist_l=60, arm_r=(150, 6), elbow_r=8, wrist_r=60)),
+        (0.64, pose(lean=10, head=-4, thigh=(20, 24), knee=(50, 50), foot=(25, 25), arm_l=(160, 8), elbow_l=10, wrist_l=40, arm_r=(160, 8), elbow_r=10, wrist_r=40)),
+        (0.80, pose(lean=6, head=0, thigh=(14, 14), knee=(24, 24), foot=(25, 25), arm_l=(140, 12), elbow_l=30, arm_r=(140, 12), elbow_r=30)),
+        (1.00, pose(lean=14, head=0, thigh=(36, 34), knee=(60, 56), arm_l=(50, 12), elbow_l=50, arm_r=(50, 12), elbow_r=50)),
+    ]),
+    # Passaggio a due mani dal petto: ball in at the chest with the elbows out, step, arms shoot forwards, thumbs down.
+    'blender_basket_pass': dict(group='basketPass', since=6, seconds=0.42, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=6, head=-4, thigh=(16, 14), knee=(26, 24), arm_l=(25, 16), elbow_l=105, wrist_l=-20, arm_r=(25, 16), elbow_r=105, wrist_r=-20)),
+        (0.18, pose(lean=4, head=-4, thigh=(22, 10), knee=(30, 20), arm_l=(22, 18), elbow_l=112, wrist_l=-35, arm_r=(22, 18), elbow_r=112, wrist_r=-35)),
+        (0.32, pose(lean=16, head=-8, thigh=(38, 2), knee=(40, 10), foot=(0, 18), arm_l=(82, 4), elbow_l=12, wrist_l=10, arm_r=(82, 4), elbow_r=12, wrist_r=10)),
+        (0.48, pose(lean=20, head=-10, thigh=(40, 0), knee=(42, 10), foot=(0, 20), arm_l=(86, 2), elbow_l=4, wrist_l=55, arm_r=(86, 2), elbow_r=4, wrist_r=55)),
+        (0.75, pose(lean=12, head=-4, thigh=(26, 8), knee=(30, 14), arm_l=(60, 8), elbow_l=30, arm_r=(60, 8), elbow_r=30)),
+        (1.00, pose(lean=6, head=0, thigh=(16, 14), knee=(26, 24), arm_l=(25, 10), elbow_l=35, arm_r=(25, 10), elbow_r=35)),
+    ]),
+    # Ricezione del passaggio: hands out to meet the ball, then it is pulled in to the chest on bent legs.
+    'blender_basket_catch': dict(group='basketCatch', since=6, seconds=0.4, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=8, head=-4, thigh=(22, 20), knee=(36, 32), spread=(7, 7), arm_l=(78, 10), elbow_l=35, wrist_l=-30, arm_r=(78, 10), elbow_r=35, wrist_r=-30)),
+        (0.32, pose(lean=6, head=-4, thigh=(24, 22), knee=(40, 36), spread=(7, 7), arm_l=(70, 10), elbow_l=60, wrist_l=-15, arm_r=(70, 10), elbow_r=60, wrist_r=-15)),
+        (0.70, pose(lean=4, head=0, thigh=(26, 24), knee=(44, 40), spread=(7, 7), arm_l=(30, 12), elbow_l=100, arm_r=(30, 12), elbow_r=100)),
+        (1.00, pose(lean=5, head=0, thigh=(24, 22), knee=(40, 36), spread=(7, 7), arm_l=(26, 14), elbow_l=105, arm_r=(26, 14), elbow_r=105)),
+    ]),
     # Jump shot: push off the toes, ball released at the top with the shooting arm straight and the wrist snapped, guide hand falling away, soft landing.
     'blender_basket_shoot': dict(group='basketShoot', seconds=0.6, contact=0.32, hip=jump(0.42), keys=[
         (0.00, pose(lean=6, head=-6, thigh=(14, 12), knee=(24, 22), arm_r=(95, 6), elbow_r=95, wrist_r=-40, arm_l=(85, 12), elbow_l=100)),
@@ -168,7 +245,7 @@ for clip_name, clip in CLIPS.items():
             # Blender axes -> character axes (x, y up, z forward).
             quats += [round(q.x, 5), round(q.z, 5), round(-q.y, 5), round(q.w, 5)]
         hip_track.append(round(heights[f] / hip_rest, 5))
-    result.append(dict(id=clip_name, group=clip['group'], duration=clip['seconds'], contact=clip['contact'] * clip['seconds'], frames=frames, bones=names, quats=quats, hip=hip_track))
+    result.append(dict(id=clip_name, group=clip['group'], since=clip.get('since', 5), duration=clip['seconds'], contact=clip['contact'] * clip['seconds'], frames=frames, bones=names, quats=quats, hip=hip_track))
     print('clip', clip_name, frames, 'frames, hip', round(min(heights), 3), '..', round(max(heights), 3))
     if preview_dir:
         os.makedirs(preview_dir, exist_ok=True)
@@ -192,7 +269,7 @@ for clip_name, clip in CLIPS.items():
         cam = bpy.data.objects['preview-cam']
         scene.camera = cam
         direction = Vector((0.85, -0.6, 0.12)).normalized()  # from its front-left
-        cam.location = Vector((0, 0, height * 0.62)) + direction * height * 3.1
+        cam.location = Vector((0, 0, height * 0.72)) + direction * height * 2.3
         cam.rotation_euler = (-direction).to_track_quat('-Z', 'Y').to_euler()
         for i in range(8):
             scene.frame_set(1 + round(i / 7 * (frames - 1)))

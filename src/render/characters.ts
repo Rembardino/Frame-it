@@ -6,7 +6,7 @@ import animationURL from '../assets/characters/animations.bin.gz?url';
 import { CONFIG, SPORT } from '../config';
 import type { Actor } from '../sim/match';
 import type { Athlete } from './athlete';
-import { assetMotion, type AssetMotion } from '../animation/assetMotion';
+import { advanceGait, assetMotion, type AssetMotion } from '../animation/assetMotion';
 import { netContactPoint } from '../animation/motion';
 import { dressUniform, changeUniform } from './uniforms';
 import { boxingBoot } from './boxingBoots';
@@ -16,6 +16,7 @@ import { styleSkin } from './skin';
 import {CarolAppearance} from './carolAppearance';
 import { riderKit } from './cyclingKit';
 import { PlayerAppearance, playerLook } from './playerAppearance';
+import { gearBinder, gearGeometry, outfitFor } from './gear';
 
 const urls = import.meta.glob('../assets/characters/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string,string>;
 const loader = new GLTFLoader();
@@ -37,6 +38,18 @@ const REACTIONS=['boxingRecoil','boxingRecoilHead','boxingRecoilBody','boxingBlo
 const NATURAL=/^(celebration|golfVictory|dejected|golfBad|keeperDirect|officialYes|officialPoint|talk|phone|shove|refCount|trip|mascotReact|boxingEntry|entry|footballEntry|footballReceive|footballTrick|footballTurn)$/;
 /** Groups whose feet stay on the floor: the root follows the lowest sole. */
 const PLANTED=/^(golfDrive|golfChip|golfPutt|idle|sidelineIdle|talk|officialYes|shove|footballIdle|footballPass|footballShot|boxingJab|boxingBodyJab|boxingHook|boxingCombo|boxingRecoil|boxingRecoilHead|boxingRecoilBody|boxingBlock|walk|backward|stepLeft|stepRight|backwardSlow|stepLeftSlow|stepRightSlow|keeperIdle|keeperStep|keeperCarry)$/;
+/** Seconds a gait takes to fade into the next one (walk, strafe, backpedal, idle...). */
+const GAIT_FADE=.24;
+const GAIT_POSES=['normal','guard','sprint','celebrate','dance'];
+/**
+ * Gestures keyed in Blender whose hands are tied to the ball of the simulation (Character.touchBall). both = the two hands (else the
+ * striking one, the rig's left); hold = on the ball from the start to the release, always = for the whole gesture (else only around
+ * the contact); grip = half the distance between the hands in metres (else the procedural wrists, a shoulder width apart).
+ */
+const TOUCH: Record<string,{both?:boolean;hold?:boolean;always?:boolean;grip?:number}>={
+  basketShoot:{both:true,hold:true,grip:.15},basketDunk:{both:true,hold:true,grip:.15},basketPass:{both:true,hold:true,grip:.15},
+  basketCatch:{both:true,always:true,grip:.15},
+  volleySpike:{},volleyServe:{},volleyBlock:{both:true},volleyDig:{both:true,grip:.05},volleySet:{both:true,grip:.125}};
 const live=new WeakMap<Actor,Character>();
 export const isHumanModel=(name: string)=>['footballer','rpg-boxer','athlete-tee','athlete-polo','athlete-carol'].includes(name);
 function modelForActor(a: Actor) {
@@ -121,16 +134,31 @@ export class Character {
   private scale=1;
   private carol?: CarolAppearance;
   private appearance?: PlayerAppearance;
+  /** Looping gaits with their weight smoothed in time: the selection (assetMotion) switches at thresholds of speed and direction. */
+  private gaits=new Map<string,{motion:AssetMotion;w:number;target:number}>();
+  private gaitPose=false;
+  private dribble=0;
+  private gear?: {source:THREE.Group;mesh?:THREE.SkinnedMesh};
+  /** What was on screen in the last frame: a new gesture blends in from there, whatever was half-way through. */
+  private shownQ: THREE.Quaternion[] = [];
+  private fromQ: THREE.Quaternion[] = [];
+  private shown={time:NaN,hip:0,floor:0,blend:Infinity};
+  private from={mode:0,hip:0,floor:0};
+  /** The live memory, set aside while a recorded frame is shown (replay, album thumbnail, photo of a missed moment). */
+  private aside: {time:number;gaits:Map<string,{motion:AssetMotion;w:number;target:number}>;shownQ:THREE.Quaternion[];fromQ:THREE.Quaternion[];
+    shown:Character['shown'];from:Character['from'];gaitPose:boolean}|null=null;
 
   static async create(actor: Actor, driver: Athlete) {
     const name = modelForActor(actor);
-    const [template] = await Promise.all([characterTemplate(name),loadAnimations()]);
-    const character=new Character(template,name,actor,driver);
+    // Capi modellati in Blender sul modello in maglietta: canotta, ginocchiere, calzini, polsini, suole (render/gear.ts).
+    const dressed=name==='athlete-tee'&&!!outfitFor(actor,CONFIG.teams[actor.team]);
+    const [template,,gear] = await Promise.all([characterTemplate(name),loadAnimations(),dressed?characterTemplate('gear-tee'):undefined]);
+    const character=new Character(template,name,actor,driver,gear);
     await Promise.all(character.wardrobe);
     return character;
   }
 
-  private constructor(template: THREE.Group, name: string, actor: Actor, driver: Athlete) {
+  private constructor(template: THREE.Group, name: string, actor: Actor, driver: Athlete, gear?: THREE.Group) {
     this.name=name; this.model=clone(template) as THREE.Group;
     this.model.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(this.model);
@@ -164,12 +192,15 @@ export class Character {
     this.poseQ=this.joints.map(()=>new THREE.Quaternion());
     this.procQ=this.joints.map(()=>new THREE.Quaternion());
     this.prevQ=this.joints.map(()=>new THREE.Quaternion());
+    this.shownQ=this.joints.map(()=>new THREE.Quaternion());
+    this.fromQ=this.joints.map(()=>new THREE.Quaternion());
     if(this.hip){
       this.hipHeight=this.hip.bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(this.model.matrixWorld.clone().invert()).y;
       this.hipUp.applyQuaternion(this.hip.parent);
     }
     const ankle=this.joints.find(j=>j.name==='LeftFoot');
     if(ankle)this.ankleHeight=ankle.bone.getWorldPosition(new THREE.Vector3()).y;
+    if(gear)this.wear(gear,actor);
     this.style(actor);
     if(isHumanModel(name)&&name!=='athlete-carol')this.appearance=new PlayerAppearance(this.model,this.norm,actor,
       player&&SPORT==='ciclismo'?riderKit(actor,CONFIG.teams[actor.team]).shirt:undefined);
@@ -213,8 +244,17 @@ export class Character {
     joint.bone.add(frame);frame.add(object);
   }
 
+  /** Before style(): the vest and the shoulders are then painted, shaped and numbered like the shirt and the skin they replace. */
+  private wear(gear: THREE.Group, actor: Actor) {
+    const kit=riderKit(actor,CONFIG.teams[actor.team]),outfit=outfitFor(actor,kit),add=gearBinder(this.model,gear);
+    if(!outfit||!add)return;
+    if(outfit.tank&&add('Shirt_Tank')&&add('Body_Shoulders')){const shirt=this.model.getObjectByName('Shirt');shirt?.parent?.remove(shirt);}
+    this.gear={source:gear,mesh:add('Gear',gearGeometry(gear,outfit.pieces),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}))};
+    this.model.updateMatrixWorld(true);
+  }
+
   private physique(mesh: THREE.Mesh, id: number) {
-    if(!/Body|Shirt|Shorts|Hair|Brow|Eyes|Eyelash/.test(mesh.name))return;
+    if(!/Body|Shirt|Shorts|Hair|Brow|Eyes|Eyelash|Gear/.test(mesh.name))return;
     const key=`${mesh.geometry.uuid}:${id%14}`;let geometry=physiques.get(key);
     if(!geometry){
       geometry=mesh.geometry.clone();
@@ -223,13 +263,15 @@ export class Character {
       const breadth=[.90,1.08,.97,1.13,1.02,.94,1.06,.98,1.11,.92,1.04,1.15,.96,1.01][id%14];
       const face=[.91,1.07,1,.96,1.1,1.03,.95,1.12,1.02,.93,1.08,.98,1.05,.90][id%14];
       const jaw=[1.08,.93,1.02,1.13,.94,1.06,1.12,.96,1.05,.97,1.1,.92,1.04,1.14][id%14];
-      const depth=[1.04,.94,1.08,.98,1.03,.92,1.1,.96,1.01,1.07,.95,1.05,.93,1.09][id%14];
+      const depth=[1.04,.94,1.08,.98,1.03,.92,1.1,.96,1.01,1.07,.95,1.05,.93,1.09][id%14],gearMesh=mesh.name==='Gear';
       for(let i=0;i<positions.count;i++){
         point.fromBufferAttribute(positions,i).applyMatrix4(frame);
         const y=point.y*this.norm,head=THREE.MathUtils.smoothstep(y,1.48,1.66),torso=1-THREE.MathUtils.smoothstep(Math.abs(point.x*this.norm),.22,.48);
         const lowerFace=1-THREE.MathUtils.smoothstep(y,1.74,1.84);
-        point.x*=THREE.MathUtils.lerp(1+(breadth-1)*torso,face*(1+(jaw-1)*lowerFace),head);
-        point.z*=1+(breadth-1)*.32*(1-head)+(depth-1)*head;
+        // Le suole seguono le scarpe, che non cambiano con la corporatura.
+        const build=1+(breadth-1)*(gearMesh?THREE.MathUtils.smoothstep(y,.04,.12):1);
+        point.x*=THREE.MathUtils.lerp(1+(build-1)*torso,face*(1+(jaw-1)*lowerFace),head);
+        point.z*=1+(build-1)*.32*(1-head)+(depth-1)*head;
         point.applyMatrix4(inverse);positions.setXYZ(i,point.x,point.y,point.z);
       }
       geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();physiques.set(key,geometry);
@@ -260,6 +302,9 @@ export class Character {
       if(mesh.name==='cycling-helmet-shell')mat.color.setHex(kit.shirt);
       if(/Socks/.test(mesh.name)&&actor.role!=='ref')mat.color.setHex(kit.socks);
     });
+    // I pezzi piccoli hanno il colore nei vertici: calzini e polsini cambiano con la squadra.
+    const outfit=this.gear?.mesh&&outfitFor(actor,kit);
+    if(outfit){this.gear!.mesh!.geometry=gearGeometry(this.gear!.source,outfit.pieces);this.physique(this.gear!.mesh!,actor.id);}
     await Promise.all(updates);
   }
 
@@ -452,14 +497,21 @@ export class Character {
    * Clips keyed in Blender give the body; the simulation still decides where the ball is. So the hands go to the wrists of the
    * procedural rig (the points the ball is tied to): both hands until the release of a jump shot, the striking hand around a spike.
    */
-  private touchBall(m: AssetMotion, driver: Athlete) {
-    const contact=m.contact*m.duration,hold=m.group==='basketShoot';
-    const w=hold?1-THREE.MathUtils.smoothstep(m.time,contact+.02,contact+.16):1-THREE.MathUtils.smoothstep(Math.abs(m.time-contact),.05,.2);
+  private touchBall(m: AssetMotion, driver: Athlete, blend: number) {
+    const contact=m.contact*m.duration,touch=TOUCH[m.group];
+    // blend: while the gesture is still fading in, the hands travel to the ball with it instead of snapping there.
+    const w=blend*(touch.always?1:touch.hold?1-THREE.MathUtils.smoothstep(m.time,contact+.02,contact+.16):1-THREE.MathUtils.smoothstep(Math.abs(m.time-contact),.05,.2));
     if(w<=0)return;
-    for(const [side,wrist]of (hold?[['Left',driver.wristR],['Right',driver.wristL]]:[['Left',driver.wristR]]) as [string,THREE.Object3D][]){
+    const left=driver.wristR.getWorldPosition(new THREE.Vector3()),right=driver.wristL.getWorldPosition(new THREE.Vector3());
+    if(touch.grip){
+      // The ball is at the middle of the two procedural wrists: the hands close on it (joined for a dig, on its sides for a set or a shot).
+      const middle=left.clone().add(right).multiplyScalar(.5),half=left.clone().sub(middle).setLength(touch.grip);
+      left.copy(middle).add(half);right.copy(middle).sub(half);
+    }
+    for(const [side,target]of (touch.both?[['Left',left],['Right',right]]:[['Left',left]]) as [string,THREE.Vector3][]){
       const hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;if(!hand)continue;
       this.model.updateWorldMatrix(true,true);
-      this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand.getWorldPosition(new THREE.Vector3()).lerp(wrist.getWorldPosition(new THREE.Vector3()),w));
+      this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand.getWorldPosition(new THREE.Vector3()).lerp(target,w));
     }
   }
 
@@ -474,7 +526,39 @@ export class Character {
     }
   }
 
-  update(actor: Actor, time: number, carrying: boolean, driver: Athlete, actorRoot: THREE.Group) {
+  /**
+   * Moves every gait's weight towards the share the selection gives it now, at most 1/GAIT_FADE per second. A gait that leaves the
+   * selection fades out while still walking; the share no clip covers is the procedural pose. Returns the total weight of the clips.
+   */
+  private fadeGaits(m: AssetMotion|null, actor: Actor, time: number, dt: number) {
+    for(const g of this.gaits.values())g.target=0;
+    const snap=!Number.isFinite(dt);
+    if(m){
+      const s=m.weight??1,other=m.mix?s*m.mix.weight:0;
+      for(const [motion,w]of [[m,s*(1-other)],[m.mix?.motion,other]] as [AssetMotion|undefined,number][]){
+        if(!motion)continue;
+        // By group and clip: returning to "normal" may pick another run from the same pool, and one clip can serve two gaits on different clocks.
+        const key=motion.group+':'+resolveAssetClip(motion)?.id,g=this.gaits.get(key);
+        if(g){g.motion=motion;g.target+=w;}else this.gaits.set(key,{motion,w:snap?w:0,target:w});
+      }
+    }
+    // The clips' total share moves at the same pace towards its own target: two gaits fading out while one fades in
+    // would otherwise leave a gap, and the procedural pose would show through for a moment.
+    let before=0,wanted=0,total=0;
+    for(const g of this.gaits.values()){before+=g.w;wanted+=g.target;}
+    for(const [key,g]of this.gaits){
+      g.w=snap?g.target:g.w+THREE.MathUtils.clamp(g.target-g.w,-dt/GAIT_FADE,dt/GAIT_FADE);
+      if(g.w<=1e-4&&!g.target){this.gaits.delete(key);continue;}
+      if(!g.target)g.motion=advanceGait(g.motion,actor,time);
+      total+=g.w;
+    }
+    const share=snap?wanted:Math.min(1,before+THREE.MathUtils.clamp(wanted-before,-dt/GAIT_FADE,dt/GAIT_FADE));
+    if(total>1e-4&&Math.abs(total-share)>1e-5){for(const g of this.gaits.values())g.w*=share/total;total=share;}
+    return total;
+  }
+
+  /** ball = where the ball is while this actor holds it. */
+  update(actor: Actor, time: number, carrying: boolean, driver: Athlete, actorRoot: THREE.Group, ball?: THREE.Vector3) {
     this.carol?.apply(actor.appearance??actor.id);
     this.appearance?.apply(actor);
     this.root.position.y=0;this.scale=actorRoot.scale.y;
@@ -495,11 +579,35 @@ export class Character {
     // Strikes start already near contact: a long blend from the previous pose would land the boot or glove late.
     const blend=THREE.MathUtils.smoothstep(actor.poseBlendTime,0,current&&STRIKES.includes(current.group)?.08:CONFIG.visuals.poseBlendSec);
     const share=(m: AssetMotion|null)=>m?m.weight??1:0;
+    // Looping gaits are cross-faded in time; a new gesture blends in from what was on screen when it started.
+    const gaitNow=GAIT_POSES.includes(actor.pose)&&(!current||!!current.gait);
+    const near=(from: number)=>time-from>=0&&time-from<.25;
+    if(!near(this.shown.time)){
+      if(this.aside&&near(this.aside.time)){
+        // Back from a recorded frame to the live match: carry on as if nothing had been shown in between.
+        const live=this.aside;this.aside=null;
+        this.gaits=live.gaits;this.shown=live.shown;this.from=live.from;this.gaitPose=live.gaitPose;
+        live.shownQ.forEach((q,i)=>this.shownQ[i].copy(q));live.fromQ.forEach((q,i)=>this.fromQ[i].copy(q));
+      }else if(!this.aside&&Number.isFinite(this.shown.time))this.aside={time:this.shown.time,gaits:new Map([...this.gaits].map(([k,g])=>[k,{...g}])),
+        shownQ:this.shownQ.map(q=>q.clone()),fromQ:this.fromQ.map(q=>q.clone()),shown:{...this.shown},from:{...this.from},gaitPose:this.gaitPose};
+    }
+    const elapsed=time-this.shown.time,continuous=near(this.shown.time);
+    const gaitShare=gaitNow?this.fadeGaits(current,actor,time,continuous&&this.gaitPose?elapsed:Infinity):0;
+    if(!gaitNow)this.gaits.clear();
+    // 0 = no memory (first frame, replay seek): blend from the previous pose as it would be now. 1 = from the last frame shown.
+    // 2 = one gait pose into another (normal -> celebrate): the gait weights already carry the transition.
+    if(!continuous)this.from.mode=0;
+    else if(actor.poseBlendTime<this.shown.blend-1e-6){
+      this.from.mode=gaitNow&&this.gaitPose?2:1;this.from.hip=this.shown.hip;this.from.floor=this.shown.floor;
+      for(let i=0;i<this.joints.length;i++)this.fromQ[i].copy(this.shownQ[i]);
+    }
+    this.gaitPose=gaitNow;
+    const fade=this.from.mode===2?1:blend;
     // Every target is a cross-fade over the procedural pose: previous gesture -> current gesture, gait -> nearby gait.
     const procHip=(driver.body.position.y-.94)/this.norm;
     // Tennis: l'apertura del colpo (busto e braccia, procedurali) si vede anche mentre le gambe corrono su una ripresa.
     const upper=SPORT==='tennis'&&actor.pose==='normal'?Math.min(1,Math.abs(actor.poseDir)):0;
-    if(share(current)<1||(blend<1&&share(previous)<1)||upper>0){
+    if((gaitNow?gaitShare:share(current))<.999||(fade<1&&!this.from.mode&&share(previous)<1)||upper>0){
       if(this.hip)this.hip.bone.position.copy(this.hip.position).addScaledVector(this.hipUp,procHip);
       this.fitLimbs(actor,driver,actorRoot);
     }
@@ -513,11 +621,27 @@ export class Character {
       return hip;
     };
     const planted=(m: AssetMotion|null)=>m?share(m)*((PLANTED.test(m.group)?1:0)*(1-(m.mix?.weight??0))+(m.mix&&PLANTED.test(m.mix.motion.group)?m.mix.weight:0)):0;
-    let hipOffset=compose(current,this.poseQ),floorWeight=planted(current);
-    if(blend<1){
+    let gaitFloor=0;
+    const composeGaits=(target: THREE.Quaternion[])=>{
+      target.forEach((q,i)=>q.copy(this.procQ[i]));
+      let hip=procHip,sum=Math.max(0,1-gaitShare);gaitFloor=0;
+      for(const g of this.gaits.values()){
+        if(g.w<=0)continue;
+        const part=g.w/(sum+g.w);sum+=g.w;
+        const y=this.sample(g.motion,target,part);if(y!==null)hip=THREE.MathUtils.lerp(hip,y*this.hipHeight,part);
+        if(PLANTED.test(g.motion.group))gaitFloor+=g.w;
+      }
+      if(upper>0)for(let i=0;i<target.length;i++)if(/Spine|Neck|Head|Shoulder|Arm|Hand/.test(this.joints[i].name))target[i].slerp(this.procQ[i],upper);
+      return hip;
+    };
+    let hipOffset=gaitNow?composeGaits(this.poseQ):compose(current,this.poseQ),floorWeight=gaitNow?gaitFloor:planted(current);
+    if(fade<1&&this.from.mode===1){
+      for(let i=0;i<this.joints.length;i++)this.poseQ[i].copy(this.q0.copy(this.fromQ[i]).slerp(this.poseQ[i],fade));
+      hipOffset=THREE.MathUtils.lerp(this.from.hip,hipOffset,fade);floorWeight=THREE.MathUtils.lerp(this.from.floor,floorWeight,fade);
+    }else if(fade<1){
       const before=compose(previous,this.prevQ);
-      for(let i=0;i<this.joints.length;i++)this.poseQ[i].copy(this.prevQ[i].slerp(this.poseQ[i],blend));
-      hipOffset=THREE.MathUtils.lerp(before,hipOffset,blend);floorWeight=THREE.MathUtils.lerp(planted(previous),floorWeight,blend);
+      for(let i=0;i<this.joints.length;i++)this.poseQ[i].copy(this.prevQ[i].slerp(this.poseQ[i],fade));
+      hipOffset=THREE.MathUtils.lerp(before,hipOffset,fade);floorWeight=THREE.MathUtils.lerp(planted(previous),floorWeight,fade);
     }
     for(let i=0;i<this.joints.length;i++)this.joints[i].bone.quaternion.copy(this.poseQ[i]);
     if(this.hip)this.hip.bone.position.copy(this.hip.position).addScaledVector(this.hipUp,hipOffset);
@@ -537,10 +661,23 @@ export class Character {
       this.root.updateWorldMatrix(true,true);
     }
     if(current&&/^boxing(Jab|BodyJab|Hook)$/.test(current.group))this.landPunch(current,actor);
-    if(current&&/^(basketShoot|volleySpike)$/.test(current.group)&&blend>=1)this.touchBall(current,driver);
+    if(current&&TOUCH[current.group])this.touchBall(current,driver,blend);
+    // Basket: la mano dal lato della palla accompagna il palleggio (su con la palla, ferma all'altezza del fianco quando scende).
+    const bouncing=SPORT==='basket'&&carrying&&actor.pose==='normal'&&!!ball;
+    this.dribble=continuous?THREE.MathUtils.clamp(this.dribble+(bouncing?1:-1)*elapsed/.2,0,1):bouncing?1:0;
+    if(this.dribble>0&&ball){
+      const hand=this.joints.find(j=>j.name==='RightHand')?.bone;
+      if(hand){
+        this.model.updateWorldMatrix(true,true);
+        const target=new THREE.Vector3(ball.x,Math.max(ball.y+CONFIG.visuals.ballRadius*CONFIG.visuals.ballScale+.03,actorRoot.position.y+.74*this.scale),ball.z);
+        this.reach('RightArm','RightForeArm','RightHand',hand.getWorldPosition(new THREE.Vector3()).lerp(target,this.dribble*this.dribble*(3-2*this.dribble)));
+      }
+    }
     if(current&&/^golf(Drive|Chip|Putt)$/.test(current.group))this.calibrateGolf(current,actor,time,actorRoot);
     else if(!current&&this.golfSocket&&this.defaultGrip){this.golfSocket.quaternion.copy(this.defaultGrip);this.golfClub!.scale.y=1;}
     if(this.phone)this.phone.visible=actor.gesture==='phone';
+    for(let i=0;i<this.joints.length;i++)this.shownQ[i].copy(this.joints[i].bone.quaternion);
+    this.shown.time=time;this.shown.hip=hipOffset;this.shown.floor=floorWeight;this.shown.blend=actor.poseBlendTime;
     this.root.userData.motion=current?.group??'procedural';
     this.root.userData.clip=resolveAssetClip(current)?.id;
     this.root.userData.variant=actor.gestureVariant??0;

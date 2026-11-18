@@ -2,8 +2,9 @@ import { CONFIG, SPORT } from '../config';
 import type { Actor, Pose } from '../sim/match';
 
 /** Recordings store this: catalog 2 = original clips, 3 = RPG additions, 4 = head/body hits and stride-matched locomotion pools,
- * 5 = raised boxing ring (venue floor one metre lower) and the court-sport clips keyed in Blender. */
-export const ANIMATION_CATALOG = 5;
+ * 5 = raised boxing ring (venue floor one metre lower) and the court-sport clips keyed in Blender,
+ * 6 = volleyball and basketball gestures keyed in Blender (dig, set, block, serve, dunk, pass, catch), no looped "turn" clip. */
+export const ANIMATION_CATALOG = 6;
 
 /**
  * travel = metres covered (from the simulated gait phase), so in-place loops can keep the planted foot still.
@@ -12,8 +13,26 @@ export const ANIMATION_CATALOG = 5;
 export interface AssetMotion { group: string; variant: number; time: number; duration: number; contact: number; loop: boolean; side?: number; catalog?:number; travel?: number;
   weight?: number; mix?: { motion: AssetMotion; weight: number };
   /** Played at the clip's own speed, cut by the pose: a practice swing has no ball to meet. */
-  natural?: boolean }
+  natural?: boolean;
+  /** A looping gait or idle chosen from the actor's speed and direction: the renderer cross-fades these in time. */
+  gait?: boolean }
 
+/** Clocks of a looping gait: strides advance with the distance covered, slow shuffles and idles with the clock. */
+function gaitClock(g: string, a: Actor, time: number, moving: boolean) {
+  const stride = STRIDES.test(g) && moving;
+  // Same cadence the simulation uses to advance runPhase, evaluated at the speed typical of the gait.
+  const cadence = SPORT === 'boxe' ? 5 : /^(run|turn|footballDribble)/.test(g) ? 2.12 : 2.5;
+  return { time: g.endsWith('Slow') || g === 'celebrationDance' ? time + a.id * .37 : stride ? a.runPhase / (Math.PI * 2) : time * .3 + a.id * .17,
+    travel: stride && !g.endsWith('Slow') ? a.runPhase / cadence : undefined };
+}
+
+/** A gait that is fading out keeps moving with the actor instead of freezing on its last frame. */
+export function advanceGait(m: AssetMotion, a: Actor, time: number): AssetMotion {
+  return m.gait && m.loop ? { ...m, ...gaitClock(m.group, a, time, m.travel !== undefined || Math.hypot(a.vel.x, a.vel.z) > .05) } : m;
+}
+
+const BASKET_GESTURES: Partial<Record<Pose, string>> = { dunk: 'basketDunk', throw: 'basketPass', receive: 'basketCatch' };
+const VOLLEY_GESTURES: Partial<Record<Pose, string>> = { receive: 'volleyDig', set: 'volleySet', block: 'volleyBlock', serve: 'volleyServe' };
 /** Gaits that advance with the distance covered (the others loop on the clock). */
 const STRIDES = /^(run|walk|backward|step|turn|keeperStep|footballDribble|boxingStep|boxingWalk|mascotWalk|keeperCarry)/;
 /** Half-widths of the cross-fade around a gait threshold: m/s, and radians of travel direction. */
@@ -48,7 +67,8 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
     let g = forward < -0.35 ? 'backward' : Math.abs(side) > 0.65 ? (side > 0 ? 'stepRight' : 'stepLeft')
       : SPORT === 'boxe' && athlete ? (sp > 1 ? 'boxingWalk' : 'boxingStep')
       : sp > CONFIG.match.walkSpeed * 1.2 ? 'run' : 'walk';
-    if(forward>.15&&forward<.4&&sp>CONFIG.match.walkSpeed)g='turn';
+    // Up to catalog 5 a diagonal run looped a "change of direction" clip: a cut-and-go manoeuvre, not a gait.
+    if(forward>.15&&forward<.4&&sp>CONFIG.match.walkSpeed&&(a.animationCatalog??3)<6)g='turn';
     if (a.role === 'gk' && SPORT === 'calcio') g = 'keeperStep';
     if (carrying && SPORT === 'calcio' && a.role !== 'gk') g = 'footballDribble';
     // Clips chosen by how fast they naturally move (rig at 1.92 m), so none plays far from its own pace.
@@ -90,6 +110,8 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
       // Gesti animati a mano in Blender (scripts/blender/clips.py): il corpo viene dalla ripresa, le mani restano sulla palla (Character.touchBall).
       if (SPORT === 'basket' && pose === 'shoot') group = 'basketShoot';
       else if (SPORT === 'pallavolo' && pose === 'spike') group = 'volleySpike';
+      // Catalogo 6: schiacciata a canestro, passaggio e ricezione; bagher, alzata, muro e battuta.
+      else if ((a.animationCatalog ?? 3) >= 6) group = (SPORT === 'basket' ? BASKET_GESTURES : SPORT === 'pallavolo' ? VOLLEY_GESTURES : {})[pose];
     }
     if (!group && (pose === 'normal' || pose === 'guard' || pose === 'sprint' || party)) {
       if (athlete && (SPORT === 'ciclismo' || SPORT === 'vela') && a.look !== 'mascot') return null;
@@ -97,24 +119,28 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
       group = gait(gaitSpeed, gaitAngle);
     }
   }
-  if(group&&pose==='fall'&&Number.isFinite(duration)&&pt>duration*.62){
-    const recover=SPORT!=='boxe'&&pt>duration*.8;
-    return{group:recover?'getUp':a.role==='fan'?'crawl':'fallenIdle',variant:variation,
-      time:recover?pt-duration*.8:pt-duration*.62,duration:duration*(recover?.2:.18),contact:.32,loop:!recover,catalog:a.animationCatalog??3};
-  }
   // The ball leaves the boot when the kick pose starts; punches land at 32% of the gesture (BoxingSimulation).
-  const contact = SPORT === 'golf' ? (pose === 'putt' ? CONFIG.golf.puttImpact : CONFIG.golf.impact) / duration : pose === 'kick' ? .1 : .32;
+  const contact = SPORT === 'golf' ? (pose === 'putt' ? CONFIG.golf.puttImpact : CONFIG.golf.impact) / duration : pose === 'kick' ? .1
+    // The dunk lets go of the ball at 55% of the gesture (Match.launch).
+    : SPORT === 'basket' && pose === 'dunk' ? .55 : .32;
   const make = (g: string): AssetMotion => {
     // A one-shot celebration plays once from the start of the pose; a dance loops.
     const looping = (walking && !/^(celebration|golfVictory)$/.test(g)) || pose === 'dance';
-    const stride = looping && STRIDES.test(g) && speed > .05;
-    // Same cadence the simulation uses to advance runPhase, evaluated at the speed typical of the gait.
-    const cadence = SPORT === 'boxe' ? 5 : /^(run|turn|footballDribble)/.test(g) ? 2.12 : 2.5;
-    return { group: g, variant: variation, time: looping ? (g.endsWith('Slow') || g === 'celebrationDance' ? time + a.id * .37 : stride ? a.runPhase / (Math.PI * 2) : time * .3 + a.id * .17) : Math.max(0,pt),
-      duration, contact, loop: looping, travel: stride && !g.endsWith('Slow') ? a.runPhase / cadence : undefined, natural: pose === 'practice' || undefined,
+    // From catalog 6 a stride keeps its place when the actor stops: switching to the wall clock made the fading gait jump.
+    const clock = gaitClock(g, a, time, speed > .05 || (a.animationCatalog ?? 3) >= 6);
+    return { group: g, variant: variation, time: looping ? clock.time : Math.max(0,pt), gait: walking || undefined,
+      duration, contact, loop: looping, travel: looping ? clock.travel : undefined, natural: pose === 'practice' || undefined,
       // Dives: side of the dive. Keeper shuffles: lateral direction wanted from the clip (+1 = to the keeper's left).
       side:pose==='dive'?Math.sign(a.poseDir*Math.cos(a.heading)):g==='keeperStep'?-Math.sign(a.vel.z*Math.cos(a.heading)-a.vel.x*Math.sin(a.heading)):0,catalog:a.animationCatalog??3 };
   };
+  if(group&&pose==='fall'&&Number.isFinite(duration)&&pt>duration*.62){
+    // Down: the knockdown melts into lying on the floor, and that into getting up, instead of switching clip on one frame.
+    const recover=SPORT!=='boxe'&&pt>duration*.8,ramp=(from: number)=>{const u=Math.min(1,Math.max(0,(pt-from)/.25));return u*u*(3-2*u);};
+    const lying: AssetMotion={group:a.role==='fan'?'crawl':'fallenIdle',variant:variation,time:pt-duration*.62,duration:duration*.18,contact:.32,loop:true,catalog:a.animationCatalog??3};
+    if(!recover){const k=ramp(duration*.62);return k<1?{...lying,mix:{motion:make(group),weight:1-k}}:lying;}
+    const up: AssetMotion={group:'getUp',variant:variation,time:pt-duration*.8,duration:duration*.2,contact:.32,loop:false,catalog:a.animationCatalog??3},k=ramp(duration*.8);
+    return k<1?{...up,mix:{motion:lying,weight:1-k}}:up;
+  }
   if (!walking) return group ? make(group) : null;
   // Near a threshold (walk/jog/run/sprint, straight/side/back, still/moving) cross-fade the two gaits instead of switching.
   const fade = (pick: (x: number) => string | undefined, x: number, half: number) => {
