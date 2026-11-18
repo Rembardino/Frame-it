@@ -1,4 +1,6 @@
 export type NativeMessage =
+  | { type: 'game-ready' }
+  | { type: 'game-error'; message?: string }
   | { type: 'replay-active'; active: boolean }
   | { type: 'screen'; screen: 'menu' | 'tutorial' | 'album' | 'playing' | 'results' }
   | { type: 'camera-active'; active: boolean }
@@ -12,7 +14,8 @@ export function postNative(message: NativeMessage): boolean {
     ReactNativeWebView?: { postMessage: (message: string) => void };
   })?.ReactNativeWebView;
   if (!bridge) return false;
-  bridge.postMessage(JSON.stringify(message));
+  const bootSession = (globalThis.window as Window & { __frameitBootSession?: number }).__frameitBootSession;
+  bridge.postMessage(JSON.stringify({ ...message, bootSession }));
   return true;
 }
 

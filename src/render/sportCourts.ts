@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG, SPORT } from '../config';
 import { courtSurface, surfaceGrain, rod } from './surfaces';
 import { propObject, withProps } from './props';
+import canvasURL from '../assets/stadium/canvas.webp?url';
 
 /** Clay, sports flooring and a padded competition ring, generated entirely offline. */
 export function sportCourt(renderer: THREE.WebGLRenderer) {
@@ -60,8 +61,21 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
     ctx.fillText('FRAME IT', X(-L * 0.28), Z(-W / 2 - 1.3));
     ctx.fillText('LIVE SPORTS', X(L * 0.28), Z(-W / 2 - 1.3));
   }
-  group.add(courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer));
-  if (SPORT === 'boxe') group.add(boxingRing(L, renderer));
+  const floor = courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer);
+  group.add(floor);
+  if (SPORT === 'boxe') {
+    // Trama del tappeto (texture generata): tela consumata e segni delle scarpe, sopra il colore e le scritte.
+    const fabric = new Image();
+    fabric.onload = () => {
+      ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.55;
+      const tile = document.createElement('canvas'); tile.width = tile.height = 2.4 * ppm;
+      tile.getContext('2d')!.drawImage(fabric, 0, 0, tile.width, tile.height);
+      ctx.fillStyle = ctx.createPattern(tile, 'repeat')!; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore();
+      ((floor.material as THREE.MeshStandardMaterial).map as THREE.Texture).needsUpdate = true;
+    };
+    fabric.src = canvasURL;
+    group.add(boxingRing(L, renderer));
+  }
   else group.add(courtNet(W), refereeChair(W));
   return group;
 }

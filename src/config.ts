@@ -455,7 +455,7 @@ const SPORTS: Record<SportId, { name: string; over: Overrides }> = {
       camera: { position: { x: 1.8, y: 5, z: 18 }, startYaw: -5.7, startPitch: -12, startFov: 46, fovMax: 64 },
       /** Tennis più permissivo: la pallina è veloce e piccola, si può tenere un po' più larga e arrivare un filo in ritardo. */
       scoring: { decisiveTooWide: 2, decisiveMissCoverage: 0.25, maxLate: 1.3 },
-      match: { clockMinutes: 30, runSpeed: 6, sprintSpeed: 7, accel: 18 },
+      match: { clockMinutes: 30, runSpeed: 6, sprintSpeed: 7, accel: 12 },
       /** Palla ingrandita quanto basta per seguirla (2,2 volte): 3,5 volte sembrava un'arancia. */
       visuals: { ballRadius: 0.034, ballScale: 2.2 },
       director: { firstMainAt: 3, mainEvery: [11, 15], distractionMinDist: 3, goalBudget: 999 },
@@ -468,7 +468,7 @@ const SPORTS: Record<SportId, { name: string; over: Overrides }> = {
       pitch: { length: 18, width: 9, goalName: 'Rete' },
       camera: { position: { x: 1.5, y: 4.5, z: 14 }, startYaw: -6.1, startPitch: -8, startFov: 46, fovMax: 66 },
       scoring: { decisiveTooWide: 2 },
-      match: { clockMinutes: 25, runSpeed: 4.5, sprintSpeed: 6, accel: 18 },
+      match: { clockMinutes: 25, runSpeed: 4.5, sprintSpeed: 6, accel: 12 },
       visuals: { playerScale: 1.1, ballRadius: 0.105, ballScale: 1.2 },
       director: { firstMainAt: 3, mainEvery: [11, 15], distractionMinDist: 3, goalBudget: 999 },
       crowd: { rowsFar: 6, rowsEnd: 4 },

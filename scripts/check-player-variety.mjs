@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 const out = 'artifacts/player-variety'; await mkdir(out, { recursive: true });
-const server = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false }, logLevel: 'error' }); await server.listen();
+const server = await createServer({ cacheDir: 'node_modules/.vite-check-player-variety', server: { host: '127.0.0.1', port: 0, hmr: false, watch: null }, logLevel: 'error' }); await server.listen();
 const browser = await chromium.launch({ headless: true, ...(existsSync(chromium.executablePath()) ? {} : { executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' }) });
 const reports = [];
 try {
@@ -19,7 +19,7 @@ try {
       window.dispatchEvent(new Event('frameit:pause'));
       const T = await import('/node_modules/three/build/three.module.js');
       const { views, match, stage, recorder } = frameit;
-      const players = views.views.filter(v => match.actors.includes(v.actor) && v.character.name !== 'athlete-carol');
+      const players = views.views.filter(v => match.actors.includes(v.actor));
       const visible = o => { for (let at = o; at; at = at.parent) if (!at.visible) return false; return true; };
       const looks = players.map(v => ({ id: v.actor.id, team: v.actor.team, hairstyle: v.character.model.userData.hairstyle,
         height: v.character.root.scale.y, ...v.character.model.userData.appearance }));

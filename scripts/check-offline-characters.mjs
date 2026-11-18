@@ -21,12 +21,10 @@ try{
     match.fauna.spawn('eagle',[{p:vector.clone().set(0,2,0),t:0},{p:vector.clone().set(1,2,0),t:3}],match.time);
     stage.update?.(match);
     return{count:views.views.length,allImported:views.views.every(v=>v.character&&v.character.model),canStart:!document.getElementById('start-btn').disabled,actors:match.actors.length,
-      animals:['trail-dog','animated-eagle'].map(name=>stage.scene.getObjectByName(name)?.userData.animal),
-      femaleStyles:views.views.filter(v=>v.character.name==='athlete-carol').map(v=>v.character.model.userData.hairstyle)};
+      animals:['trail-dog','animated-eagle'].map(name=>stage.scene.getObjectByName(name)?.userData.animal)};
   });
   assert(loaded.count>=loaded.actors&&loaded.allImported&&loaded.canStart,`${sport}: offline models missing`);
   assert.deepEqual(loaded.animals,['husky','eagle'],`${sport}: imported animals were not embedded in the offline game`);
-  assert(loaded.femaleStyles.every(Boolean),`${sport}: female hairstyle missing offline`);
   assert.deepEqual(network,[],`${sport}: external runtime asset`);assert.deepEqual(errors,[],`${sport}: offline browser errors`);
   await page.screenshot({path:resolve(out,`${sport}.png`)});console.log(`${sport}: ${loaded.count} characters and compressed animations loaded offline`);await context.close();
  }

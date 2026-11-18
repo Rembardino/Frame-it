@@ -30,7 +30,7 @@ for (const clip of baked.clips) {
   }
   // since: replays recorded with an older catalog never see these clips.
   kept.push({ id: clip.id, source: 'scripts/blender/clips.py', groups: [clip.group], duration: clip.duration, sourceDuration: clip.duration, trim: [0, clip.duration],
-    contact: clip.contact, direction: 0, frames: clip.frames, bones: clip.bones, offset, stride, since: clip.since ?? 5 });
+    contact: clip.contact, direction: 0, frames: clip.frames, bones: clip.bones, offset, stride, since: clip.since ?? 5, ...(clip.retired ? { retired: clip.retired } : {}) });
   chunks.push(Buffer.from(packed.buffer));
   offset += packed.length;
   console.log(`${clip.id}: ${clip.group}, ${clip.frames} frames, ${clip.bones.length} bones`);

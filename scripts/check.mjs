@@ -6,9 +6,13 @@ import { checkSports } from './check-sports.mjs';
 const assert = (cond, msg) => { if (!cond) throw new Error('FALLITO: ' + msg); };
 const selectedSports = process.argv.slice(2);
 for (const sport of ['calcio', 'basket', 'boxe', 'tennis', 'pallavolo', 'golf', 'ciclismo', 'vela'].filter(sport => !selectedSports.length || selectedSports.includes(sport))) {
+// Reproduce the same fixtures whether this sport runs alone or in the full suite.
+let seed = Number(process.env.FRAMEIT_TEST_SEED ?? 731) >>> 0;
+const originalRandom = Math.random;
+Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 // Lo sport si sceglie dall'URL: qui lo simulo. Un server nuovo per sport = moduli ricaricati da zero.
 globalThis.location = { search: '?sport=' + sport };
-const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({ configFile: false, cacheDir: 'node_modules/.vite-check', optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 try {
   console.log(`
 ===== ${sport.toUpperCase()} =====`);
@@ -101,7 +105,9 @@ try {
     const rec = new Recorder(m2);
     const v2 = { pos: { ...C.position }, yaw: 0, pitch: C.startPitch, fov: C.startFov, aspect: 2.16 };
     const res2 = [];
-    for (let t = 0; t < 60; t += dt) {
+    // Basketball stops its match clock during free throws and celebrations.
+    // Test 60 seconds on that clock, with a separate limit for a stalled match.
+    for (let t = 0; m2.clock < 60 && t < 240; t += dt) {
       m2.update(dt);
       const v = { ...v2 };
       d2.update(dt, v);
@@ -117,7 +123,7 @@ try {
       if (res2.some((r) => r.category === 'rare')) break;
     }
     const star = res2.find((r) => r.category === 'rare');
-    assert(star && star.result, 'la stella cadente forzata non è arrivata');
+    assert(star && star.result, `la stella cadente forzata non è arrivata: ${JSON.stringify({clock:m2.clock,time:m2.time,started:d2.started,rare:star})}`);
     console.log(`stella cadente: ${'★'.repeat(star.result.stars)} ${star.result.score}, punti ${star.points}${star.multiplier ? ' (x' + star.multiplier + ')' : ''} | ${star.result.reasons.map((x) => x.text).join(' | ')}`);
     assert(star.result.stars >= 3, 'il robot dovrebbe riprendere la stella');
 
@@ -190,6 +196,7 @@ try {
   assert(texts(cases.scatti).includes('Movimenti bruschi'), 'scatti');
   assert(texts(cases.pallaTagliata).includes('Palla tagliata'), 'palla tagliata');
 } finally {
+  Math.random = originalRandom;
   await server.close();
 }
 }

@@ -54,14 +54,19 @@ export class BoxingSimulation implements SportSimulation {
       // Nello scambio di sottofondo una parte dei colpi finisce sui guantoni: niente punto, reazione breve.
       if (!this.match.ballScripted && hit.kind !== 'knockdown' && hit.opponent.pose === 'guard' && Math.random() < 0.32) {
         this.match.setPose(hit.opponent, 'recoil', 0.28, hit.actor, 'boxingBlock');
+        this.knockBack(hit.actor, hit.opponent, 0.45);
         // Chi para spesso risponde appena l'altro ha finito.
         if (Math.random() < 0.55) this.reply = hit.opponent;
         this.match.sound('punch', hit.opponent.pos, 0.3);
         this.match.excitement = Math.max(this.match.excitement, 0.45);
         continue;
       }
+      // La reazione segue il colpo: diretto leggero, gancio di lato, montante dal basso, al corpo o al fianco.
+      const reaction = hit.body ? (hit.kind === 'hook' ? 'boxingHitKidney' : 'boxingHitBody')
+        : hit.kind === 'hook' || hit.kind === 'counter' ? 'boxingHitSide' : hit.kind === 'uppercut' ? 'boxingHitUpper' : 'boxingHitLight';
       this.match.setPose(hit.opponent, hit.kind === 'knockdown' ? 'fall' : 'recoil', hit.kind === 'knockdown' ? 2.5 : 0.55, hit.actor,
-        hit.kind === 'knockdown' ? undefined : hit.body ? 'boxingRecoilBody' : 'boxingRecoilHead');
+        hit.kind === 'knockdown' ? undefined : reaction);
+      this.knockBack(hit.actor, hit.opponent, hit.kind === 'knockdown' ? 2.4 : hit.kind === 'hook' || hit.kind === 'counter' ? 1.3 : hit.kind === 'uppercut' ? 1.1 : 0.85);
       // Contano solo i colpi all'avversario, non quelli a chi invade il ring.
       if (this.match.actors.includes(hit.opponent)) this.match.score[hit.actor.team] += hit.kind === 'knockdown' ? 2 : 1;
       this.match.sound(hit.kind === 'knockdown' ? 'knockdown' : 'punch', hit.opponent.pos, hit.kind === 'jab' ? 0.6 : 1);
@@ -205,6 +210,12 @@ export class BoxingSimulation implements SportSimulation {
     // Il montante non ha una ripresa sua: usa quelle del gancio invece di una posa rigida.
     this.match.setPose(actor, pose === 'jab' || pose === 'hook' || pose === 'uppercut' ? pose : 'jab', 0.65, opponent, body ? 'boxingBodyJab' : pose === 'uppercut' ? 'boxingHook' : undefined);
     this.hits.push({ actor, opponent, kind, delay: 0.65 * 0.32, body });
+  }
+
+  /** Il colpo spinge indietro chi lo prende (m/s nella direzione del pugno): arretra e si riassesta, invece di restare piantato. */
+  private knockBack(actor: Actor, opponent: Actor, speed: number) {
+    const push = opponent.pos.clone().sub(actor.pos).setY(0);
+    if (push.lengthSq() > 1e-6) opponent.vel.add(push.setLength(speed));
   }
 
   scoreText() { return `${this.match.score[0]} - ${this.match.score[1]}`; }

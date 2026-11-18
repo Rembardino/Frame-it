@@ -536,9 +536,13 @@ Promise.all([views.ready,crowd.ready,loadAnimalModels(),propsLoaded()]).then(()=
   // compilati adesso, dietro il menu, non al primo fotogramma in cui compaiono (era uno scatto proprio sugli eventi speciali).
   stage.renderer.compile(stage.scene,stage.camera);
   modelsReady=true;assetStatus.remove();modelButtons.forEach(b=>b.disabled=false);
+  // The native loading screen stays up until the game can actually draw a frame.
+  stage.renderer.render(stage.scene, stage.camera);
+  postNative({ type: 'game-ready' });
   if(pendingStart)start();
 }).catch(error=>{
   console.error('Character assets could not load',error);modelsFailed=true;assetStatus.textContent=failedText[LANGUAGE];
+  postNative({ type: 'game-error', message: String(error) });
   const button=$('start-btn') as HTMLButtonElement;button.disabled=false;button.textContent=t('Riprova');
 });
 function start() {

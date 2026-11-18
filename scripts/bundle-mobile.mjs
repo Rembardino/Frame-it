@@ -24,13 +24,13 @@ const script = javascript[0].code.replace(/<\/script/gi, '<\\/script');
 const css = String(styles[0].source).replace(/<\/style/gi, '<\\/style');
 const sourceHtml = await readFile(resolve(root, 'index.html'), 'utf8');
 const html = sourceHtml
-  .replace('<head>', () => '<head><script>window.addEventListener("error", function () { window.ReactNativeWebView?.postMessage(JSON.stringify({type:"game-error"})); });</script><style>' + css + '</style>')
+  .replace('<head>', () => '<head><script>function frameitBootError(event){window.ReactNativeWebView?.postMessage(JSON.stringify({type:"game-error",bootSession:window.__frameitBootSession,message:String(event.message||event.reason||"Game script failed")}));}window.addEventListener("error",frameitBootError);window.addEventListener("unhandledrejection",frameitBootError);</script><style>' + css + '</style>')
   .replace(/<script type="module" src="\/src\/main.ts"><\/script>/, () => '<script>' + script + '</script>');
 if (html.includes('src="/src/main.ts"')) throw new Error('Failed to replace the web entry point');
 if (/<(?:script|link)\b[^>]*(?:src|href)=["'](?:https?:|\/assets\/)/i.test(html)) throw new Error('External runtime asset in mobile bundle');
 const outputDir = resolve(root, 'mobile/generated');
 // Use the same translations for native recovery screens and the in-game UI.
-const server = await createServer({ root, configFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+const server = await createServer({ root, configFile: false, cacheDir: resolve(root, 'node_modules/.vite-mobile-bundle'), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom' });
 let nativeText;
 try {
   const { ROWS } = await server.ssrLoadModule('/src/i18n/catalog.ts');

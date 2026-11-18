@@ -16,8 +16,7 @@ const converter = resolve(process.argv[3] || 'artifacts/asset-tools/FBX2glTF.exe
 /** cards: alpha-card hair that only sloppy simplification reduces. names: source mesh -> name read by the renderer's styling. */
 /** hair: the bald polo body receives the T-shirt body's hair. small: further share kept of over-detailed parts (a few pixels on screen).
  *  single: garments reduced to their largest piece (the polo's neckerchief turns jagged once simplified). */
-const MODELS = [{ id: 'athlete-tee', file: 'character.fbx', cards: true }, { id: 'athlete-polo', file: 'character (2).fbx', hair: true, single: ['Shirt'] },
-  { id: 'athlete-carol', file: 'carol-tennis.fbx', names: { head: 'BodyHead', th: 'Bands' }, small: { Shoes: .25, Hair: .5 } }];
+const MODELS = [{ id: 'athlete-tee', file: 'character.fbx', cards: true }, { id: 'athlete-polo', file: 'character (2).fbx', hair: true, single: ['Shirt'] }];
 /** Garments recoloured with the kit: plain fabric, without the print, the denim or texture seams (dark streaks once simplified). */
 const CLOTH = /Shirt|Shorts|Pants|Skirt/;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS); await MeshoptSimplifier.ready;

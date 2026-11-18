@@ -7,6 +7,25 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BODY, type Species } from '../sim/fauna';
 import type { Match } from '../sim/match';
 import {importedAnimal,loadAnimalModels,type AnimalModel} from './animalModels';
+import { SPORT } from '../config';
+import { propObject, withProps, type PropParts } from './props';
+
+/** La mucca modellata in Blender (scripts/blender/country.py: corpo e una zampa), per le fattorie del ciclismo. */
+let cowModel: { body: PropParts; leg: PropParts } | null = null;
+if (SPORT === 'ciclismo') withProps('country', (props) => { if (props.cow && props.cow_leg) cowModel = { body: props.cow, leg: props.cow_leg }; });
+
+/** Holstein: corpo, testa e coda modellati, quattro zampe appese alle anche che seguono il passo. */
+function modelledCow(): View {
+  const root = new THREE.Group(); root.name = 'cow';
+  root.add(propObject(cowModel!.body));
+  const legs: THREE.Object3D[] = [];
+  for (const [x, z] of [[0.55, 0.17], [0.55, -0.17], [-0.58, 0.17], [-0.58, -0.17]]) {
+    const leg = new THREE.Group(); leg.position.set(x, 0.72, z); leg.add(propObject(cowModel!.leg));
+    root.add(leg); legs.push(leg);
+  }
+  root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+  return { root, legs, wings: [] };
+}
 
 type Part = [THREE.BufferGeometry, number];
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true });
@@ -172,7 +191,7 @@ export class FaunaViews {
         this.scene.remove(pool[k].root);
         pool[k].root.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
       }
-      const v: View = asset?{root:asset.root,legs:[],wings:[],asset}:species==='dog'?dog():b.fly ? bird(species) : b.swim ? swimmer(species) : quadruped(species);
+      const v: View = asset?{root:asset.root,legs:[],wings:[],asset}:species==='dog'?dog():species==='cow'&&cowModel?modelledCow():b.fly ? bird(species) : b.swim ? swimmer(species) : quadruped(species);
       v.root.rotation.order = 'YXZ';
       this.scene.add(v.root);
       pool[k] = v;

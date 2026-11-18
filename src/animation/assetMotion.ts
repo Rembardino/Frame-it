@@ -1,10 +1,12 @@
 import { CONFIG, SPORT } from '../config';
 import type { Actor, Pose } from '../sim/match';
+import { SPIKE, TENNIS_SERVE } from './motion';
 
 /** Recordings store this: catalog 2 = original clips, 3 = RPG additions, 4 = head/body hits and stride-matched locomotion pools,
  * 5 = raised boxing ring (venue floor one metre lower) and the court-sport clips keyed in Blender,
- * 6 = volleyball and basketball gestures keyed in Blender (dig, set, block, serve, dunk, pass, catch), no looped "turn" clip. */
-export const ANIMATION_CATALOG = 6;
+ * 6 = volleyball and basketball gestures keyed in Blender (dig, set, block, serve, dunk, pass, catch), no looped "turn" clip,
+ * 7 = tennis forehand, backhand and serve, boxing slips keyed in Blender; staff walk instead of side-stepping. */
+export const ANIMATION_CATALOG = 7;
 
 /**
  * travel = metres covered (from the simulated gait phase), so in-place loops can keep the planted foot still.
@@ -33,6 +35,7 @@ export function advanceGait(m: AssetMotion, a: Actor, time: number): AssetMotion
 
 const BASKET_GESTURES: Partial<Record<Pose, string>> = { dunk: 'basketDunk', throw: 'basketPass', receive: 'basketCatch' };
 const VOLLEY_GESTURES: Partial<Record<Pose, string>> = { receive: 'volleyDig', set: 'volleySet', block: 'volleyBlock', serve: 'volleyServe' };
+const TENNIS_GESTURES: Partial<Record<Pose, string>> = { racket: 'tennisForehand', backhand: 'tennisBackhand', serve: 'tennisServe' };
 /** Gaits that advance with the distance covered (the others loop on the clock). */
 const STRIDES = /^(run|walk|backward|step|turn|keeperStep|footballDribble|boxingStep|boxingWalk|mascotWalk|keeperCarry)/;
 /** Half-widths of the cross-fade around a gait threshold: m/s, and radians of travel direction. */
@@ -64,7 +67,9 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
       // Basket e pallavolo (dal catalogo 5): da fermi, in posizione d'attesa sulle gambe piegate, non dritti come pali.
       : (a.animationCatalog ?? 3) >= 5 && athlete && pose === 'normal' && !carrying && (SPORT === 'basket' || SPORT === 'pallavolo') ? 'keeperIdle' : undefined;
     const forward = Math.cos(angle - a.heading), side = Math.sin(angle - a.heading);
-    let g = forward < -0.35 ? 'backward' : Math.abs(side) > 0.65 ? (side > 0 ? 'stepRight' : 'stepLeft')
+    // Chi non gioca (allenatori, steward, spettatori) cammina e basta: i passi laterali e all'indietro sono da atleta in guardia.
+    const stroller = ['coach', 'steward', 'spectator', 'fan'].includes(a.role) && (a.animationCatalog ?? 3) >= 7;
+    let g = stroller ? (sp > CONFIG.match.walkSpeed * 1.6 ? 'run' : 'walk') : forward < -0.35 ? 'backward' : Math.abs(side) > 0.65 ? (side > 0 ? 'stepRight' : 'stepLeft')
       : SPORT === 'boxe' && athlete ? (sp > 1 ? 'boxingWalk' : 'boxingStep')
       : sp > CONFIG.match.walkSpeed * 1.2 ? 'run' : 'walk';
     // Up to catalog 5 a diagonal run looped a "change of direction" clip: a cut-and-go manoeuvre, not a gait.
@@ -96,7 +101,8 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
       else if (pose === 'hook') group = 'boxingHook';
       else if (pose === 'combo') group = 'boxingCombo';
       else if (pose === 'recoil') group = 'boxingRecoil';
-      else if (pose === 'crouch') group = 'boxingDodge';
+      // Catalogo 7: schivata animata in Blender alla durata vera del gesto (la clip di 2,2 s andava compressa 5 volte).
+      else if (pose === 'crouch') group = (a.animationCatalog ?? 3) >= 7 ? 'boxingSlip' : 'boxingDodge';
     } else if (SPORT === 'calcio' && athlete) {
       if (pose === 'kick') group = a.role === 'gk' ? 'keeperPass' : 'footballShot';
       else if (pose === 'tackle') group = 'footballTackle';
@@ -111,7 +117,9 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
       if (SPORT === 'basket' && pose === 'shoot') group = 'basketShoot';
       else if (SPORT === 'pallavolo' && pose === 'spike') group = 'volleySpike';
       // Catalogo 6: schiacciata a canestro, passaggio e ricezione; bagher, alzata, muro e battuta.
-      else if ((a.animationCatalog ?? 3) >= 6) group = (SPORT === 'basket' ? BASKET_GESTURES : SPORT === 'pallavolo' ? VOLLEY_GESTURES : {})[pose];
+      else if ((a.animationCatalog ?? 3) >= 6) group = (SPORT === 'basket' ? BASKET_GESTURES : SPORT === 'pallavolo' ? VOLLEY_GESTURES
+        // Catalogo 7: dritto, rovescio e servizio del tennis (la racchetta va sulla palla all'impatto, Character.touchBall).
+        : SPORT === 'tennis' && (a.animationCatalog ?? 3) >= 7 ? TENNIS_GESTURES : {})[pose];
     }
     if (!group && (pose === 'normal' || pose === 'guard' || pose === 'sprint' || party)) {
       if (athlete && (SPORT === 'ciclismo' || SPORT === 'vela') && a.look !== 'mascot') return null;
@@ -122,7 +130,8 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
   // The ball leaves the boot when the kick pose starts; punches land at 32% of the gesture (BoxingSimulation).
   const contact = SPORT === 'golf' ? (pose === 'putt' ? CONFIG.golf.puttImpact : CONFIG.golf.impact) / duration : pose === 'kick' ? .1
     // The dunk lets go of the ball at 55% of the gesture (Match.launch).
-    : SPORT === 'basket' && pose === 'dunk' ? .55 : .32;
+    : SPORT === 'basket' && pose === 'dunk' ? .55 : SPORT === 'tennis' && pose === 'serve' ? TENNIS_SERVE.contact
+    : SPORT === 'pallavolo' && pose === 'spike' && (a.animationCatalog ?? 3) >= 7 ? SPIKE.contact : .32;
   const make = (g: string): AssetMotion => {
     // A one-shot celebration plays once from the start of the pose; a dance loops.
     const looping = (walking && !/^(celebration|golfVictory)$/.test(g)) || pose === 'dance';

@@ -12,6 +12,8 @@ export interface MotionPose {
 
 /** Dal polso al centro del piatto corde della racchetta (m): lì si colpisce la palla. */
 export const RACKET_REACH = 0.46;
+/** Schiacciata della pallavolo: durata del gesto e frazione dell'impatto (in cima al salto, dopo carica e stacco). */
+export const SPIKE = { duration: 0.95, contact: 0.5 };
 /** Durata del servizio nel tennis e frazione in cui la racchetta incontra la palla (prima: lancio di palla e caricamento). */
 export const TENNIS_SERVE = { duration: 1.5, contact: 0.6 };
 
@@ -108,12 +110,16 @@ export function samplePose(a: Actor, time: number, pose: Pose = a.pose, pt = a.p
       if (player && (SPORT === 'tennis' || SPORT === 'pallavolo')) {
         p.armL += 0.35; p.armR += SPORT === 'tennis' ? 0.65 : 0.35;
         p.elbowL += 0.22; p.elbowR += 0.22;
-        if (sp < 0.8) { p.legSpread = 0.1; p.kneeL = p.kneeR = -0.2; p.lean = -0.06; }
+        // Da fermi in posizione d'attesa, in corsa le braccia seguono la corsa: sfumato con la velocità (una soglia secca
+        // faceva scattare le braccia quando il giocatore partiva).
+        const ready = 1 - THREE.MathUtils.smoothstep(sp, 0.45, 1.3), mix = (key: keyof MotionPose, value: number) => { p[key] = THREE.MathUtils.lerp(p[key], value, ready); };
+        if (SPORT !== 'tennis') { mix('legSpread', 0.1); mix('kneeL', -0.2); mix('kneeR', -0.2); mix('lean', -0.06); }
         if (SPORT === 'tennis') {
           // In attesa: racchetta davanti al corpo, sulle punte. Palla in arrivo (poseDir: +1 dritto, −1 rovescio): si apre il colpo.
-          if (sp < 0.8) { p.legSpread = 0.15; p.kneeL = p.kneeR = -0.34; p.legL = p.legR = 0.17; p.lean = -0.12; p.lift += Math.abs(Math.sin(time * 5 + a.id)) * 0.02; }
-          // Racchetta tenuta davanti al petto con i gomiti piegati (da fermi); in corsa le braccia seguono la corsa.
-          if (sp < 0.8) { p.armR = 0.5; p.elbowR = 1.15; p.armL = 0.55; p.elbowL = 1.05; p.raiseR = 0.08; p.raiseL = 0.02; }
+          mix('legSpread', 0.15); mix('kneeL', -0.34); mix('kneeR', -0.34); mix('legL', 0.17); mix('legR', 0.17); mix('lean', -0.12);
+          p.lift += Math.abs(Math.sin(time * 5 + a.id)) * 0.02 * ready;
+          // Racchetta tenuta davanti al petto con i gomiti piegati (da fermi).
+          mix('armR', 0.5); mix('elbowR', 1.15); mix('armL', 0.55); mix('elbowL', 1.05); mix('raiseR', 0.08); mix('raiseL', 0.02);
           const prep = clamp(Math.abs(a.poseDir), 0, 1);
           if (prep > 0.001) {
             const open = { ...p }; tennisStroke(open, a.poseDir < 0, 0);
@@ -162,8 +168,10 @@ export function samplePose(a: Actor, time: number, pose: Pose = a.pose, pt = a.p
       p.turn = hit * 0.22; p.lift = jump * (SPORT === 'pallavolo' ? 0.32 : 0.12); break;
     case 'receive':
       if (SPORT === 'basket') {
-        plant(); p.armL = p.armR = 0.95; p.elbowL = p.elbowR = 0.9;
-        p.raiseL = p.raiseR = -0.18; p.legSpread = 0.11; p.lean = -0.05;
+        // Le mani vanno incontro alla palla (presa a 0,3 del gesto), poi la portano al petto: prima restavano tese in avanti.
+        plant(); p.armL = p.armR = curve(u, [[0, 1.25], [0.3, 1.15], [0.7, 0.42], [1, 0.38]]);
+        p.elbowL = p.elbowR = curve(u, [[0, 0.35], [0.3, 0.55], [0.7, 2.05], [1, 2.1]]);
+        p.raiseL = p.raiseR = -0.18; p.legSpread = 0.11; p.lean = curve(u, [[0, -0.08], [0.3, -0.1], [1, -0.03]]);
         break;
       }
       plant(); p.armL = p.armR = 1.1 + jump * 0.22; p.elbowL = p.elbowR = 0.06;
@@ -173,21 +181,27 @@ export function samplePose(a: Actor, time: number, pose: Pose = a.pose, pt = a.p
       plant(); p.armL = p.armR = curve(u, [[0, 1.8], [0.32, 2.65], [0.62, 2.25], [1, 0.6]]);
       p.elbowL = p.elbowR = 0.7 - Math.max(0, hit) * 0.5;
       p.raiseL = p.raiseR = 0.2; p.legSpread = 0.14; p.lift = jump * 0.09; break;
-    case 'spike': case 'block':
-      plant(); p.lift = jump * (SPORT === 'pallavolo' ? 0.98 : 0.4); p.kneeL = p.kneeR = -0.25 - jump * 0.32;
-      p.armR = pose === 'block' ? 2.85 : curve(u, [[0, 1.6], [0.16, 2.45], [0.32, 2.9], [0.6, 1.3], [1, 0.65]]);
+    case 'spike': case 'block': {
+      // Pallavolo: la schiacciata colpisce a metà gesto (SPIKE), in cima al salto; il braccio arriva lì, non prima.
+      const s = SPORT === 'pallavolo' && pose === 'spike' ? (u < SPIKE.contact ? u / SPIKE.contact * 0.32 : 0.32 + (u - SPIKE.contact) / (1 - SPIKE.contact) * 0.68) : u;
+      const up = SPORT === 'pallavolo' && pose === 'spike' ? Math.max(0, Math.sin(Math.PI * clamp((u - 0.3) / 0.5, 0, 1))) : jump;
+      plant(); p.lift = up * (SPORT === 'pallavolo' ? 0.98 : 0.4); p.kneeL = p.kneeR = -0.25 - up * 0.32;
+      p.armR = pose === 'block' ? 2.85 : curve(s, [[0, 1.6], [0.16, 2.45], [0.32, 2.9], [0.6, 1.3], [1, 0.65]]);
       p.armL = pose === 'block' ? 2.85 : 1.25 + jump * 0.5;
       p.elbowL = pose === 'block' ? 0.1 : 0.25;
-      p.elbowR = pose === 'block' ? 0.1 : curve(u, [[0, 1], [0.16, 1.4], [0.32, 0.1], [1, 0.4]]);
+      p.elbowR = pose === 'block' ? 0.1 : curve(s, [[0, 1], [0.16, 1.4], [0.32, 0.1], [1, 0.4]]);
       p.lean = -Math.max(0, hit) * 0.18; p.turn = pose === 'block' ? 0 : hit * 0.25; break;
+    }
     case 'windUp':
       if (SPORT === 'basket') {
         plant(); p.armL = p.armR = 0.85; p.elbowL = p.elbowR = 1.25;
         p.legL = p.legR = 0.16; p.kneeL = p.kneeR = -0.5; p.lean = -0.1;
       } else {
+        // Carica la gamba che poi calcia: le clip del tiro calciano col destro del modello (la gamba "L" del rig procedurale),
+        // prima si caricava la sinistra e il tiro partiva con l'altra. Si apre il braccio opposto, per l'equilibrio.
         const back = ease((pt - (duration - 0.4)) / 0.3);
-        p.legSwing *= 0.4; p.legR = -1.35 * back;
-        p.raiseL = 0.5 + 0.7 * back; p.raiseR = 0.4 + 0.5 * back; p.lean = -0.05 + 0.18 * back;
+        p.legSwing *= 0.4; p.legL = -1.35 * back;
+        p.raiseR = 0.5 + 0.7 * back; p.raiseL = 0.4 + 0.5 * back; p.lean = -0.05 + 0.18 * back;
       }
       break;
     case 'dunk':
@@ -197,11 +211,21 @@ export function samplePose(a: Actor, time: number, pose: Pose = a.pose, pt = a.p
       p.kneeL = -0.3 - jump * 0.45; p.kneeR = -0.3 - jump * 0.65;
       p.lean = -0.1 * jump; p.wristFlexL = p.wristFlexR = -Math.max(0, u - 0.55) * 1.8; break;
     case 'shoot':
+      // Tiro in sospensione: la palla sale dal petto alla fronte coi gomiti piegati (punto di tiro), le braccia si distendono
+      // in alto e in avanti al rilascio (0,32), il polso accompagna, poi si torna giù. Prima la palla restava sopra la testa a
+      // braccia tese per tutto il gesto, come una rimessa.
       plant(); p.lift = jump * 0.42;
-      p.armL = p.armR = curve(u, [[0, 1.7], [0.26, 2.6], [0.42, 2.85], [0.72, 2.65], [1, 0.5]]);
-      p.elbowL = p.elbowR = curve(u, [[0, 1.1], [0.32, 0.15], [0.7, 0.1], [1, 0.35]]);
+      p.armL = p.armR = curve(u, [[0, 0.95], [0.16, 1.95], [0.32, 2.35], [0.5, 2.42], [0.75, 2.3], [1, 0.8]]);
+      p.elbowL = p.elbowR = curve(u, [[0, 1.5], [0.16, 1.9], [0.32, 0.4], [0.5, 0.15], [0.75, 0.2], [1, 0.6]]);
+      p.wristFlexL = p.wristFlexR = curve(u, [[0, 0], [0.2, -0.5], [0.32, 0.2], [0.5, 0.9], [1, 0.2]]);
       p.wristR = Math.max(0, hit) * 0.25; p.lean = 0.025; break;
     case 'throw':
+      if (SPORT === 'basket') {
+        // Passaggio dal petto: palla al petto coi gomiti piegati, spinta in avanti fino a braccia tese al rilascio, poi chiusura.
+        p.armL = p.armR = curve(u, [[0, 0.55], [0.18, 0.6], [0.32, 1.4], [0.55, 1.45], [1, 0.4]]);
+        p.elbowL = p.elbowR = curve(u, [[0, 1.85], [0.18, 1.95], [0.32, 0.25], [0.55, 0.15], [1, 0.7]]);
+        p.lean = curve(u, [[0, 0], [0.32, -0.12], [0.6, -0.15], [1, -0.03]]); break;
+      }
       p.armL = p.armR = 0.8 + Math.max(0, hit) * 0.65;
       p.elbowL = p.elbowR = 1 - Math.max(0, hit) * 0.9; p.lean = -Math.max(0, hit) * 0.1; break;
     case 'kick': p.legSwing = 0; p.legR = 1.3 * jump; p.raiseL = p.raiseR = 0.6 * jump; p.lean = 0.12 * jump; break;

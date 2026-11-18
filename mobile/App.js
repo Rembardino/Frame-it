@@ -9,6 +9,7 @@ import gameHtml, { NATIVE_TEXT } from './generated/game';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { bannerUnitId, useNativeServices } from './services/useNativeServices';
 import { webSafeAreaScript } from './services/display';
+import { createGameLoader } from './services/gameLoader';
 
 const BASE_URL = 'https://frameit.local/';
 const SPORTS = ['calcio', 'basket', 'boxe', 'tennis', 'pallavolo', 'golf', 'ciclismo', 'vela'];
@@ -32,12 +33,28 @@ function Game() {
   const [session, setSession] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const source = useMemo(() => ({
-    // A stable HTTPS base gives localStorage the same origin across all sports.
-    // The complete game is inline; this is NOT a request to an online website.
-    baseUrl: BASE_URL,
+  const loader = useMemo(() => createGameLoader({
+    session,
     html: gameHtml.replace('<head>', () => `<head><script>history.replaceState(null,'','?sport=${sport}${language ? '&lang=' + language : ''}');</script>`),
-  }), [sport, language]);
+    inject: script => webview.current?.injectJavaScript(script),
+    onReady: () => {
+      console.info('[Frame It] Game ready');
+      setLoading(false);
+    },
+    onFailure: reason => {
+      console.warn('[Frame It] Game startup:', reason);
+      setLoading(false);
+      setError('Impossibile caricare il gioco. Tocca Riprova.');
+    },
+  }), [session, sport, language]);
+  // Keep the same HTTPS origin and saved games, without sending a giant HTML prop.
+  const source = useMemo(() => ({ baseUrl: BASE_URL, html: loader.bootstrap }), [loader]);
+
+  useEffect(() => {
+    loader.setActive(AppState.currentState === 'active');
+    const subscription = AppState.addEventListener('change', state => loader.setActive(state === 'active'));
+    return () => { subscription.remove(); loader.dispose(); };
+  }, [loader]);
 
   useEffect(() => {
     restoreFullscreen();
@@ -50,8 +67,13 @@ function Game() {
   }, []);
 
   useEffect(() => {
+    if (loading || error) return;
+    // document.open replaces the bootstrap root and its listeners/styles.
     webview.current?.injectJavaScript(safeAreaScript);
-  }, [safeAreaScript, session]);
+    services.sync();
+    const active = AppState.currentState === 'active' && !services.showingAd();
+    webview.current?.injectJavaScript(`window.dispatchEvent(new Event('frameit:${active ? 'resume' : 'pause'}'));true;`);
+  }, [safeAreaScript, session, loading, error, services.sync]);
 
   const restart = (nextSport = sport) => {
     if (services.showingAd()) return;
@@ -65,6 +87,7 @@ function Game() {
   const onMessage = ({ nativeEvent }) => {
     try {
       const message = JSON.parse(nativeEvent.data);
+      if (loader.handle(message)) return;
       if (services.handle(message)) return;
       if (message.type === 'select-sport' && SPORTS.includes(message.sport)) restart(message.sport);
       else if (message.type === 'restart') restart();
@@ -73,10 +96,6 @@ function Game() {
         setLanguage(message.language);
         setUiLanguage(message.language);
         restart();
-      }
-      else if (message.type === 'game-error') {
-        setLoading(false);
-        setError('Impossibile avviare il gioco. Verifica che Android System WebView sia aggiornato e riprova.');
       }
     } catch { /* Ignore malformed messages; the container accepts only known actions. */ }
   };
@@ -104,13 +123,14 @@ function Game() {
         textZoom={100}
         onMessage={onMessage}
         onLoadEnd={() => {
-          setLoading(false);
+          // onLoadEnd also fires for an empty document; wait for game-ready.
+          webview.current?.injectJavaScript('window.__frameitBoot?.start();true;');
           services.sync();
           const active = AppState.currentState === 'active' && !services.showingAd();
           webview.current?.injectJavaScript(`window.dispatchEvent(new Event('frameit:${active ? 'resume' : 'pause'}'));true;`);
         }}
-        onError={() => { setLoading(false); setError('Impossibile caricare il gioco. Tocca Riprova.'); }}
-        onRenderProcessGone={() => { setLoading(false); setError('Il gioco è stato chiuso da Android. Tocca Riprova.'); }}
+        onError={() => loader.fail('WebView load failed')}
+        onRenderProcessGone={() => loader.fail('WebView renderer exited')}
       />}
       {!loading && !error && services.bannerVisible && <View style={[styles.banner, { paddingLeft: insets.left, paddingRight: insets.right }]}><BannerAd
         unitId={bannerUnitId}
@@ -131,7 +151,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#07112b' },
   webview: { flex: 1, backgroundColor: '#07112b' },
   banner: { alignItems: 'center', backgroundColor: '#07112b' },
-  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center', backgroundColor: '#07112b', padding: 32, gap: 20 },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', backgroundColor: '#07112b', padding: 32, gap: 20 },
   text: { color: '#ecf2fa', fontSize: 20, textAlign: 'center' },
   button: { backgroundColor: '#ffd23f', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 12 },
   buttonText: { color: '#07112b', fontSize: 18, fontWeight: 'bold' },

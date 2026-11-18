@@ -1,4 +1,6 @@
-"""Stadium props: the basketball backstop unit, the raised boxing ring with its lighting rig, benches and the scorer's table."""
+"""Stadium props: the basketball backstop unit, the raised boxing ring with its lighting rig, benches and the scorer's table,
+and the sideline life around them: cooler, bottles, kit bags, ball cart and hopper, tennis seats and towel boxes, TV cameras,
+photographers' spots, a towel over the ropes."""
 import math
 from mathutils import Vector
 from kit import Prop, RY, RZ
@@ -216,5 +218,164 @@ def scorer_table():
     return p.build()
 
 
+# ---------------------------------------------------------------- sideline life: what stands around a real court
+def cooler():
+    """Team water cooler on a crate: orange jug, white lid and tap, a stack of paper cups. Origin on the floor."""
+    p = Prop('cooler', ao=0.45, ao_distance=0.5)
+    p.box((0, 0.17, 0), (0.42, 0.34, 0.34), 0x2c4a7a, bevel=0.015, cell=0.12)
+    for x in (-0.15, 0, 0.15):
+        p.box((x, 0.17, 0.172), (0.03, 0.28, 0.006), 0x22385c)
+    p.lathe([(0.0, 0.34), (0.16, 0.34), (0.175, 0.37), (0.175, 0.7), (0.165, 0.73)], 0xf07a1c, n=20)
+    p.lathe([(0.168, 0.72), (0.172, 0.75), (0.15, 0.79), (0.05, 0.8), (0.0, 0.8)], 0xf4f2ec, n=20)
+    for k in range(4):
+        y = 0.44 + k * 0.08
+        p.lathe([(0.177, y), (0.18, y + 0.01), (0.177, y + 0.02)], 0xd8661a, n=20)
+    p.box((0, 0.42, 0.185), (0.06, 0.05, 0.05), 0xf4f2ec)
+    p.cyl((0, 0.41, 0.2), (0, 0.39, 0.23), 0.012, 0x23272e, n=6)
+    p.cyl((0.15, 0.34, -0.1), (0.15, 0.5, -0.1), 0.036, 0xf6f4ef, n=10, r2=0.04)
+    return p.build()
+
+
+def bottles():
+    """Carrier with six squeeze bottles (the tint group = bottle colour). Origin on the floor."""
+    p = Prop('bottles', ao=0.45, ao_distance=0.35)
+    p.box((0, 0.05, 0), (0.42, 0.1, 0.28), 0x1d2129, bevel=0.01)
+    p.cyl((-0.2, 0.1, 0), (-0.2, 0.34, 0), 0.012, 0x1d2129, n=6)
+    p.cyl((0.2, 0.1, 0), (0.2, 0.34, 0), 0.012, 0x1d2129, n=6)
+    p.cyl((-0.2, 0.34, 0), (0.2, 0.34, 0), 0.014, 0x1d2129, n=6)
+    for i in range(3):
+        for j in (-1, 1):
+            x, z = -0.13 + i * 0.13, j * 0.07
+            p.lathe([(0.0, 0.05), (0.038, 0.05), (0.04, 0.09), (0.036, 0.2), (0.04, 0.24), (0.036, 0.27)], 0xffffff, 'tint', n=12, c=(x, 0, z))
+            p.lathe([(0.03, 0.27), (0.03, 0.29), (0.012, 0.31), (0.005, 0.33), (0.0, 0.33)], 0xf4f2ec, n=10, c=(x, 0, z))
+    return p.build()
+
+
+def kit_bag():
+    """Team duffel bag on the floor, in the tint colour with dark ends and handles. Long along x."""
+    p = Prop('kit_bag', ao=0.45, ao_distance=0.4)
+    p.box((0, 0.15, 0), (0.66, 0.3, 0.32), 0xffffff, 'tint', bevel=0.09, seg=4)
+    for x in (-0.335, 0.335):
+        p.cyl((x, 0.15, -0.02), (x * 1.03, 0.15, -0.02), 0.13, 0x1d2129, n=16)
+    p.box((0, 0.3, 0), (0.5, 0.012, 0.025), 0x1d2129)
+    p.tube([(-0.16, 0.29, 0.06), (-0.12, 0.42, 0.04), (0.12, 0.42, 0.04), (0.16, 0.29, 0.06)], 0.012, 0x1d2129, n=6)
+    p.tube([(-0.16, 0.29, -0.06), (-0.12, 0.4, -0.08), (0.12, 0.4, -0.08), (0.16, 0.29, -0.06)], 0.012, 0x1d2129, n=6)
+    return p.build()
+
+
+def ball_cart(ball=(0xf4f2e8, 0x2e64c8)):
+    """Volleyball cart: steel frame on wheels, a wire basket full of balls."""
+    p = Prop('ball_cart', ao=0.45, ao_distance=0.6)
+    W, D, H = 0.75, 0.5, 0.95
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.cyl((sx * W / 2, 0.07, sz * D / 2), (sx * W / 2, H, sz * D / 2), 0.014, ALU, n=8)
+            p.cyl((sx * W / 2, 0.05, sz * D / 2 - 0.03), (sx * W / 2, 0.05, sz * D / 2 + 0.03), 0.05, DARK, n=10)
+    for y in (0.35, 0.65, H):
+        p.tube([(-W / 2, y, -D / 2), (W / 2, y, -D / 2), (W / 2, y, D / 2), (-W / 2, y, D / 2)], 0.008, ALU, n=5, closed=True)
+    for k in range(1, 6):
+        x = -W / 2 + k * W / 6
+        for sz in (-1, 1):
+            p.cyl((x, 0.35, sz * D / 2), (x, H, sz * D / 2), 0.004, ALU, n=4)
+    p.box((0, 0.35, 0), (W, 0.012, D), 0x9aa3ad, 'net')
+    balls = [(-0.24, 0.47, -0.12), (0.0, 0.47, -0.12), (0.24, 0.47, -0.12), (-0.24, 0.47, 0.12), (0.0, 0.47, 0.12), (0.24, 0.47, 0.12),
+             (-0.12, 0.68, 0.0), (0.12, 0.68, 0.0), (-0.12, 0.68, -0.13), (0.14, 0.7, 0.12), (0.0, 0.88, 0.02)]
+    for i, c in enumerate(balls):
+        p.sphere(c, 0.105, ball[i % 2], u=14, v=10)
+        p.tube([(c[0] + math.cos(a / 12 * math.tau) * 0.106, c[1] + math.sin(a / 12 * math.tau) * 0.106, c[2]) for a in range(12)], 0.006, ball[(i + 1) % 2], n=4, closed=True)
+    return p.build()
+
+
+def ball_hopper():
+    """Tennis ball hopper: wire basket on folding legs, full of yellow balls."""
+    p = Prop('ball_hopper', ao=0.45, ao_distance=0.4)
+    S, H = 0.32, 0.62
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.cyl((sx * S, 0, sz * S), (-sx * S * 0.5, H - 0.3, -sz * S * 0.5), 0.008, DARK, n=5)
+    for y in (H - 0.3, H - 0.15, H):
+        p.tube([(-S * 0.5, y, -S * 0.5), (S * 0.5, y, -S * 0.5), (S * 0.5, y, S * 0.5), (-S * 0.5, y, S * 0.5)], 0.006, DARK, n=4, closed=True)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.cyl((sx * S * 0.5, H - 0.3, sz * S * 0.5), (sx * S * 0.5, H, sz * S * 0.5), 0.006, DARK, n=4)
+    for layer in range(4):
+        for i in range(3):
+            for j in range(3):
+                jitter = 0.012 * math.sin(layer * 7.1 + i * 3.3 + j * 5.7)
+                p.sphere((-0.1 + i * 0.1 + jitter, H - 0.265 + layer * 0.066, -0.1 + j * 0.1 - jitter), 0.034, 0xd8f03a, u=8, v=6)
+    p.tube([(-S * 0.5, H, 0), (-S * 0.4, H + 0.14, 0), (S * 0.4, H + 0.14, 0), (S * 0.5, H, 0)], 0.009, DARK, n=5)
+    return p.build()
+
+
+def tennis_seat():
+    """Player's chair at the changeover: padded chair (tint), side table with towel, drinks and a racket bag. Looks towards +z."""
+    p = Prop('tennis_seat', ao=0.42, ao_distance=0.6)
+    chair(p, 0, 0, 1)
+    p.box((0.52, 0.5, 0), (0.42, 0.03, 0.42), 0xf1efe8, bevel=0.01)
+    p.cyl((0.52, 0, 0), (0.52, 0.49, 0), 0.02, STEEL, n=8)
+    p.box((0.52, 0.53, 0.02), (0.3, 0.03, 0.22), 0xf6f4ee, bevel=0.012)
+    for x, colour in ((0.4, 0x2e8fd6), (0.46, 0xe9532f)):
+        p.lathe([(0.0, 0.515), (0.03, 0.515), (0.032, 0.66), (0.012, 0.69), (0.0, 0.7)], colour, n=10, c=(x, 0, -0.12))
+    p.box((-0.62, 0.17, 0.05), (0.85, 0.32, 0.3), 0x1d2129, bevel=0.1, seg=4)
+    p.box((-0.62, 0.18, 0.205), (0.6, 0.18, 0.01), 0xffffff, 'tint')
+    return p.build()
+
+
+def towel_box():
+    """Towel box at the back of the court: a small stand with the towel folded over its rail."""
+    p = Prop('towel_box', ao=0.42, ao_distance=0.4)
+    p.box((0, 0.35, 0), (0.45, 0.7, 0.3), 0x1f3b5c, bevel=0.02, cell=0.15)
+    p.box((0, 0.705, 0), (0.47, 0.012, 0.32), 0xd8dde3)
+    folds = [(-0.16, 0.62), (-0.155, 0.7), (-0.12, 0.735), (0.0, 0.745), (0.12, 0.735), (0.155, 0.7), (0.16, 0.6), (0.165, 0.5)]
+    p.tube([(x, y, -0.0) for x, y in folds], 0.012, 0xf6f4ee, n=6)
+    p.box((0, 0.73, 0), (0.33, 0.035, 0.24), 0xf6f4ee, bevel=0.012)
+    p.box((0.16, 0.56, 0.0), (0.03, 0.3, 0.22), 0xf6f4ee, bevel=0.01)
+    return p.build()
+
+
+def tv_camera():
+    """Pitch-side broadcast camera on a tripod with a long zoom lens, viewfinder and a cable on the floor. Looks towards +z."""
+    p = Prop('tv_camera', ao=0.45, ao_distance=0.6)
+    H = 1.35
+    for a in (0, 2.1, 4.2):
+        p.cyl((math.cos(a) * 0.42, 0.02, math.sin(a) * 0.42), (0, H - 0.1, 0), 0.016, DARK, n=6)
+    p.cyl((0, H - 0.15, 0), (0, H, 0), 0.06, 0x30353d, n=12)
+    p.box((0, H + 0.12, -0.05), (0.2, 0.24, 0.45), 0x3a3f48, bevel=0.02)
+    p.cyl((0, H + 0.1, 0.17), (0, H + 0.1, 0.62), 0.07, 0xdfe3e8, n=16, r2=0.075)
+    p.cyl((0, H + 0.1, 0.62), (0, H + 0.1, 0.7), 0.085, 0x1d2129, n=16)
+    p.cyl((0, H + 0.1, 0.7), (0, H + 0.1, 0.71), 0.078, 0x1a3550, 'glass', n=16)
+    p.box((-0.15, H + 0.2, -0.12), (0.1, 0.1, 0.14), 0x1d2129)
+    p.box((-0.15, H + 0.2, -0.193), (0.08, 0.07, 0.005), 0x6fc4ff, 'glow')
+    p.cyl((0.12, H + 0.02, -0.3), (0.3, H - 0.05, -0.75), 0.012, DARK, n=6)
+    p.cyl((-0.12, H + 0.02, -0.3), (-0.3, H - 0.05, -0.75), 0.012, DARK, n=6)
+    p.box((0, H + 0.26, 0.05), (0.05, 0.03, 0.05), 0xd23a3a, 'glow')
+    p.tube([(0, H - 0.2, -0.05), (0.05, 0.03, -0.2), (0.4, 0.015, -0.4), (0.9, 0.015, -0.3), (1.3, 0.015, -0.6)], 0.012, 0x15181d, n=5)
+    return p.build()
+
+
+def photographer():
+    """Photographer's spot: low stool, camera bag and a long lens on a monopod leaning on it. Looks towards +z."""
+    p = Prop('photographer', ao=0.45, ao_distance=0.4)
+    p.cyl((0, 0, 0), (0, 0.3, 0), 0.15, 0x2f3540, n=14, r2=0.13)
+    p.cyl((0, 0.3, 0), (0, 0.34, 0), 0.14, 0x1d2129, n=14)
+    p.box((0.42, 0.13, -0.05), (0.36, 0.26, 0.24), 0x1d2129, bevel=0.03)
+    p.box((0.42, 0.265, -0.05), (0.3, 0.01, 0.2), 0x3a3f48)
+    p.cyl((-0.2, 0.0, 0.15), (-0.12, 0.8, 0.1), 0.012, DARK, n=6)
+    p.cyl((-0.12, 0.8, 0.1), (-0.05, 0.86, 0.48), 0.05, 0xe4e6e8, n=14, r2=0.055)
+    p.cyl((-0.05, 0.86, 0.48), (-0.04, 0.865, 0.54), 0.06, 0x1d2129, n=14)
+    p.box((-0.13, 0.84, 0.04), (0.12, 0.1, 0.12), 0x1d2129, bevel=0.015)
+    return p.build()
+
+
+def corner_towel():
+    """A towel hung over the top rope at a corner, the two halves hanging inside and outside the ring. Origin at the rope."""
+    p = Prop('corner_towel', ao=0.4, ao_distance=0.3)
+    for side in (-1, 1):
+        p.prism([(side * 0.01, 0.02), (side * 0.045, -0.06), (side * 0.06, -0.4), (side * 0.035, -0.42)], -0.17, 0.17, 0xf6f4ee, axis='z', smooth=True)
+    p.cyl((0, 0.0, -0.17), (0, 0.0, 0.17), 0.03, 0xf6f4ee, n=10)
+    return p.build()
+
+
 def build():
-    return [hoop(), ring(), ring_rig(), bench(), scorer_table()]
+    return [hoop(), ring(), ring_rig(), bench(), scorer_table(), cooler(), bottles(), kit_bag(), ball_cart(), ball_hopper(), tennis_seat(),
+            towel_box(), tv_camera(), photographer(), corner_towel()]

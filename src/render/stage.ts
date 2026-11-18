@@ -14,7 +14,10 @@ import { golfCourse } from './golf';
 import { cyclingWorld } from './cycling';
 import { sailingWorld } from './sailing';
 import { FaunaViews } from './fauna';
+import { waveCloth } from './crowd';
 import { t } from '../i18n';
+import sponsorsURL from '../assets/stadium/sponsors.webp?url';
+import towelURL from '../assets/stadium/towel.webp?url';
 
 const L = CONFIG.pitch.length;
 const W = CONFIG.pitch.width;
@@ -102,8 +105,7 @@ export function createStage(container: HTMLElement) {
   const seatRows: SeatRow[] = rows.map((row) => ({ ...row, from: row.from.clone().setY(row.from.y + FLOOR_Y), to: row.to.clone().setY(row.to.y + FLOOR_Y) }));
 
   // Boxe: l'asciugamano che l'angolo getta sul ring (stato nella simulazione, quindi anche nei replay).
-  const towel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.42, 6, 1, 4), new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 1 }));
-  towel.castShadow = true; towel.visible = false; scene.add(towel);
+  const towel = boxingTowel(); scene.add(towel.mesh);
   // Animali dei momenti segreti (il gabbiano in tribuna, il cane a bordo campo).
   const fauna = new FaunaViews(scene);
   // Gol o punto: per qualche secondo i cartelloni passano ai colori di chi ha segnato (anche nel replay, che torna indietro nel tempo).
@@ -112,14 +114,9 @@ export function createStage(container: HTMLElement) {
     for (const team of [0, 1]) if (match.score[team] > scored.score[team]) Object.assign(scored, { team, from: match.time });
     scored.score = [...match.score];
     const party = match.time - scored.from;
-    fauna.update(match); screen.update(match);
+    fauna.update(match); screen.update(match); flagTime.value = match.time;
     const thrown = (match.sportSimulation as { towel?: { t: number; from: THREE.Vector3; to: THREE.Vector3 } } | null)?.towel;
-    towel.visible = !!thrown && thrown.t >= 0 && match.time >= thrown.t;
-    if (towel.visible && thrown) {
-      const u = Math.min(1, (match.time - thrown.t) / 1.1);
-      towel.position.lerpVectors(thrown.from, thrown.to, u).y += Math.sin(Math.PI * u) * 1.6;
-      towel.rotation.set(u < 1 ? u * 9 : 0, u * 2.5, u < 1 ? Math.sin(u * 12) * 0.6 : 0);
-    }
+    towel.update(match.time, thrown);
     // Nella boxe il punteggio conta i colpi a segno: i cartelloni lampeggerebbero senza sosta.
     boards.update(match.time, scored.team >= 0 && SPORT !== 'boxe' && party >= 0 && party < (SPORT === 'calcio' ? 6 : 2.5) ? scored.team : -1);
   };
@@ -454,18 +451,24 @@ function goal(side: 1 | -1) {
   return g;
 }
 
+/** Bandierine d'angolo: asta a strisce e telo che sventola (lo stesso shader delle bandiere del pubblico). */
+const flagTime = { value: 0 };
 function cornerFlags() {
   const g = new THREE.Group();
-  const pole = new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6);
-  const poleMat = new THREE.MeshLambertMaterial({ color: 0xffe14a });
-  const flag = new THREE.PlaneGeometry(0.45, 0.32);
-  const flagMat = new THREE.MeshLambertMaterial({ color: 0xff3b30, side: THREE.DoubleSide });
+  const pole = new THREE.CylinderGeometry(0.022, 0.026, 1.5, 8, 6);
+  const colours = new Float32Array(pole.attributes.position.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pole.attributes.position.count; i++) c.set(Math.floor((pole.attributes.position.getY(i) + 0.75) / 0.25 + 1e-3) % 2 ? 0xf2f2ee : 0xff4a2c).toArray(colours, i * 3);
+  pole.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const flag = new THREE.PlaneGeometry(0.48, 0.34, 12, 5).translate(0.26, 0, 0);
+  const flagMat = waveCloth(new THREE.MeshLambertMaterial({ color: 0xff4a2c, side: THREE.DoubleSide }), flagTime, 0.48, 0.7);
   for (const x of [-L / 2, L / 2]) {
     for (const z of [-W / 2, W / 2]) {
       const p = new THREE.Mesh(pole, poleMat);
       p.position.set(x, 0.75, z);
       const f = new THREE.Mesh(flag, flagMat);
-      f.position.set(x + 0.23, 1.33, z);
+      // Verso il fuori campo.
+      f.position.set(x, 1.32, z); f.rotation.y = (z > 0 ? 0.3 : -0.3) + (x > 0 ? Math.PI : 0); f.castShadow = true;
       g.add(p, f);
     }
   }
@@ -553,20 +556,30 @@ function standsAndSeats() {
 
 /** Cartelloni LED: la scritta scorre come sui bordi campo veri, con un'alternanza di colori. */
 function adBoards() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 64;
+  // Otto pannelli da 512×128: due del canale e sei sponsor inventati (immagini generate, src/assets/stadium/sponsors.webp).
+  const PANEL = 512, canvas = document.createElement('canvas');
+  canvas.width = PANEL * 8;
+  canvas.height = 128;
   const g = canvas.getContext('2d')!;
-  const panels = [['#0c1020', '#ffd23f', 'FRAME IT'], ['#102a43', '#4fd1ff', 'LIVE SPORTS TV'], ['#1b1b1b', '#ffffff', 'FRAME IT'], ['#2a0c3a', '#ff7bd5', 'LIVE SPORTS TV']];
-  panels.forEach(([bg, fg, text], i) => {
-    g.fillStyle = bg; g.fillRect(i * 256, 0, 256, 64);
-    g.font = 'bold 38px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    g.fillStyle = fg; g.fillText(text, i * 256 + 128, 34);
+  const led = (ctx: CanvasRenderingContext2D, w: number, h: number, step: number) => {
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    for (let x = 0; x < w; x += step) ctx.fillRect(x, 0, 1, h);
+    for (let y = 0; y < h; y += step) ctx.fillRect(0, y, w, 1);
+  };
+  const house = [[0, '#0c1020', '#ffd23f', 'FRAME IT'], [3, '#102a43', '#4fd1ff', 'LIVE SPORTS TV']] as const;
+  house.forEach(([slot, bg, fg, text]) => {
+    g.fillStyle = bg; g.fillRect(slot * PANEL, 0, PANEL, 128);
+    g.font = 'bold 76px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillStyle = fg; g.fillText(text, slot * PANEL + PANEL / 2, 68);
   });
-  // Griglia dei LED.
-  g.fillStyle = 'rgba(0,0,0,0.22)';
-  for (let x = 0; x < 1024; x += 3) g.fillRect(x, 0, 1, 64);
-  for (let y = 0; y < 64; y += 3) g.fillRect(0, y, 1024, 1);
+  const sponsors = new Image();
+  sponsors.onload = () => {
+    [1, 2, 4, 5, 6, 7].forEach((slot, i) => g.drawImage(sponsors, i * PANEL, 0, PANEL, 128, slot * PANEL, 0, PANEL, 128));
+    led(g, canvas.width, 128, 4);
+    for (const texture of textures) texture.needsUpdate = true;
+  };
+  sponsors.src = sponsorsURL;
+  led(g, canvas.width, 128, 4);
 
   // Secondo disegno, per i festeggiamenti: nome e colori della squadra che ha segnato.
   const partyCanvas = document.createElement('canvas');
@@ -594,7 +607,9 @@ function adBoards() {
       const texture = new THREE.CanvasTexture(source);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.wrapS = THREE.RepeatWrapping;
-      texture.repeat.set(len / 16, 1);
+      // Un pannello è largo 4 m: otto nella pubblicità, quattro nella festa.
+      texture.repeat.set(len / (source === canvas ? 32 : 16), 1);
+      texture.anisotropy = 4;
       return texture;
     });
     textures.push(t); partyTextures.push(party);
@@ -622,7 +637,7 @@ function adBoards() {
         if (team >= 0) { drawParty(team); for (const texture of partyTextures) texture.needsUpdate = true; }
         materials.forEach((material, i) => { material.map = team >= 0 ? partyTextures[i] : textures[i]; material.color.setScalar(1); });
       }
-      for (const texture of team >= 0 ? partyTextures : textures) texture.offset.x = -time * (team >= 0 ? 0.22 : 0.045);
+      for (const texture of team >= 0 ? partyTextures : textures) texture.offset.x = -time * (team >= 0 ? 0.22 : 0.0225);
       if (team >= 0) for (const material of materials) material.color.setScalar(0.78 + 0.22 * Math.sin(time * 14));
     },
   };
@@ -802,19 +817,61 @@ function venueDetails() {
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(L + 12, W + 10).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: 0x334752, roughness: 0.95 }));
   apron.position.y = -0.025; apron.receiveShadow = true; group.add(apron);
-  // Nella boxe a bordo ring ci sono i tavoli dei giudici (nel modello del ring), non le panchine.
-  if (SPORT === 'boxe') return group;
   const benchWidth = Math.min(5, L * 0.25), z = -W / 2 - 4;
-  // Panchine (due file di sedie imbottite nel colore della squadra) e tavolo dei giudici: modelli di Blender.
+  const team = (side: number) => CONFIG.teams[side < 0 ? 0 : 1];
+  // Panchine e tavolo dei giudici, e attorno la vita di bordo campo: borracce, borsoni, telecamere, fotografi (modelli di Blender).
   withProps('arena', (props) => {
-    for (const side of [-1, 1]) for (const half of [-1.45, 1.45]) {
-      const bench = propObject(props.bench, { tint: CONFIG.teams[side < 0 ? 0 : 1].shirt });
-      bench.position.set(side * L * 0.3 + half, 0, z); group.add(bench);
+    /** rot = verso cui guarda l'oggetto (0 = +z, verso la camera). */
+    const put = (name: string, x: number, y: number, zz: number, rot = 0, tints: Record<string, number> = {}) => {
+      const o = propObject(props[name], tints); o.position.set(x, y, zz); o.rotation.y = rot; group.add(o); return o;
+    };
+    const facing = (x: number, zz: number) => Math.atan2(-x, -zz);
+    if (SPORT === 'boxe') {
+      // Asciugamani sulla corda alta negli angoli rosso e blu, borracce ai piedi delle scalette, telecamere e fotografi a bordo ring.
+      const rope = 1.35 - FLOOR_Y + 0.03, Q = L / 2;
+      for (const [sx, sz] of [[-1, 1], [1, -1]]) {
+        put('corner_towel', sx * (Q - 0.45), rope, sz * Q, Math.PI / 2);
+        put('bottles', sx * (Q + 1.45), 0, sz * 2.85, sx * Math.PI / 2, { tint: sx < 0 ? 0xd8403f : 0x3a7fd6 });
+      }
+      for (const [x, zz] of [[-5.6, 5.2], [5.6, -5.2]]) put('tv_camera', x, 0, zz, facing(x, zz));
+      for (const x of [-4.6, 4.6]) put('photographer', x, 0, 4.7, Math.PI);
+      return;
+    }
+    if (SPORT === 'tennis') {
+      // Tennis: le sedie dei giocatori ai lati del seggiolone, i portasciugamani in fondo, il cesto delle palline vicino al paletto.
+      for (const side of [-1, 1]) {
+        put('tennis_seat', side * 1.9, 0, -W / 2 - 1.5, 0, { tint: team(side).shirt });
+        for (const zz of [-W / 2 + 0.6, W / 2 - 0.6]) put('towel_box', side * (L / 2 + 2.1), 0, zz, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+        put('tv_camera', side * (L / 2 + 2.6), 0, -W / 2 - 1.2, facing(side * (L / 2 + 2.6), -W / 2 - 1.2));
+        put('photographer', side * (L / 2 + 2.2), 0, W / 2 + 0.2, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      }
+      put('ball_hopper', -1.1, 0, -W / 2 - 0.8); put('bottles', 1.0, 0, -W / 2 - 0.9, 0, { tint: 0x2e8fd6 });
+      return;
+    }
+    for (const side of [-1, 1]) {
+      const kit = team(side), x0 = side * L * 0.3;
+      for (const half of [-1.45, 1.45]) {
+        const bench = propObject(props.bench, { tint: kit.shirt });
+        bench.position.set(x0 + half, 0, z); group.add(bench);
+      }
+      // Alla fine della panchina il bidone dell'acqua, davanti le borracce, a terra i borsoni.
+      put('cooler', x0 + side * 3.3, 0, z + 0.05, 0);
+      put('bottles', x0 - side * 0.4, 0, z + 0.75, side * 0.3, { tint: kit.accent });
+      put('kit_bag', x0 + side * 2.2, 0, z + 0.85, side * 0.35, { tint: kit.shirt });
+      put('kit_bag', x0 - side * 2.4, 0, z - 0.75, -side * 0.2, { tint: kit.shirt });
+      // Dietro le linee di fondo: fotografi e una telecamera per lato.
+      const end = side * (L / 2 + (SPORT === 'calcio' ? 1.9 : 1.5));
+      for (const zz of SPORT === 'calcio' ? [-8, -5.5, 5.5, 8].map(v => v * W / 40) : [-3.2, 3.2]) put('photographer', end, 0, zz, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      put('tv_camera', side * (L / 2 + 2.3), 0, -W / 2 - 1.6, facing(side * (L / 2 + 2.3), -W / 2 - 1.6));
     }
     if (SPORT === 'basket' || SPORT === 'pallavolo') {
       const table = propObject(props.scorer_table); table.position.set(0, 0, z); group.add(table);
     }
+    if (SPORT === 'pallavolo') {
+      put('ball_cart', -3.4, 0, z + 0.3, 0.2); put('ball_cart', L / 2 + 2.2, 0, -W / 2 + 0.3, -0.4);
+    }
   });
+  if (SPORT === 'boxe' || SPORT === 'tennis') return group;
   for (const side of [-1, 1]) {
     const x = side * L * 0.3;
     if (SPORT === 'calcio') {
@@ -824,6 +881,44 @@ function venueDetails() {
     }
   }
   return group;
+}
+
+/**
+ * L'asciugamano che l'angolo getta sul ring: un telo di spugna (texture generata) che sbatte in volo e si accartoccia
+ * quando tocca il tappeto, invece di una scatola piatta che ruota.
+ */
+function boxingTowel() {
+  const geometry = new THREE.PlaneGeometry(0.66, 0.44, 16, 11).rotateX(-Math.PI / 2);
+  const flat = Float32Array.from(geometry.attributes.position.array as Float32Array);
+  // Forma a terra: il telo si raccoglie (più corto e stretto) in pieghe morbide, sempre sopra il tappeto.
+  const heap = flat.slice();
+  for (let i = 0; i < heap.length; i += 3) {
+    const x = flat[i], z = flat[i + 2], r = Math.min(1, Math.hypot(x / 0.33, z / 0.22));
+    const fold = 0.016 * Math.sin(x * 23 + 1.3) * Math.cos(z * 19) + 0.011 * Math.sin((x + z * 1.7) * 31) + 0.03 * (1 - r * r);
+    heap[i] = x * 0.82 + 0.02 * Math.sin(z * 17); heap[i + 1] = Math.max(0.004, fold + 0.012); heap[i + 2] = z * 0.74 + 0.015 * Math.cos(x * 13);
+  }
+  const map = new THREE.TextureLoader().load(towelURL); map.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, roughness: 1, side: THREE.DoubleSide }));
+  mesh.castShadow = true; mesh.visible = false;
+  const positions = geometry.attributes.position as THREE.BufferAttribute;
+  const update = (time: number, thrown?: { t: number; from: THREE.Vector3; to: THREE.Vector3 }) => {
+    mesh.visible = !!thrown && thrown.t >= 0 && time >= thrown.t;
+    if (!mesh.visible || !thrown) return;
+    const age = time - thrown.t, u = Math.min(1, age / 1.1);
+    // Dopo l'arrivo il telo si affloscia in un quarto di secondo; in volo si apre e sbatte.
+    const land = THREE.MathUtils.smoothstep(age, 1.0, 1.3), open = THREE.MathUtils.smoothstep(u, 0, 0.35);
+    for (let i = 0; i < flat.length; i += 3) {
+      const x = flat[i], z = flat[i + 2], edge = Math.abs(x) / 0.33;
+      const wave = (0.09 * Math.sin(x * 8 + age * 17) * edge + 0.05 * Math.sin(z * 11 + age * 12)) * open;
+      // Appena lanciato è ancora appallottolato in mano: parte dalla forma a mucchio.
+      const fx = THREE.MathUtils.lerp(heap[i], x, open), fz = THREE.MathUtils.lerp(heap[i + 2], z, open);
+      positions.setXYZ(i / 3, THREE.MathUtils.lerp(fx, heap[i], land), THREE.MathUtils.lerp(wave, heap[i + 1], land), THREE.MathUtils.lerp(fz, heap[i + 2], land));
+    }
+    positions.needsUpdate = true; geometry.computeVertexNormals();
+    mesh.position.lerpVectors(thrown.from, thrown.to, u).y += Math.sin(Math.PI * u) * 1.6;
+    mesh.rotation.set(Math.sin(u * 7) * 0.5 * (1 - land), u * 2.5, Math.sin(u * 12) * 0.35 * (1 - land));
+  };
+  return { mesh, update };
 }
 
 /** Macchia radiale sfumata: alone dei fari, ombre finte sotto giocatori e palla. */

@@ -107,11 +107,13 @@ function volleyball(id: string, label: string, hint: string, last: SportAction, 
     setter: { label: 'Palleggiatore', pick: 'player', side: 'attack', roles: ['mid'] },
     hitter: { label: 'Schiacciatore', pick: 'player', side: 'attack', roles: ['fwd'] },
     defender: { label: 'Avversario', pick: 'player', side: 'defense', roles: ['fwd'] },
+    // Batte chi è al servizio (un difensore della squadra che ha fatto il punto), non un giocatore di rete a caso.
+    ...(fast ? {} : { server: { label: 'Battitore', pick: 'player', side: 'defense', roles: ['def'] } as RolePick }),
   };
   const steps: Step[] = fast
     ? [{ t: 0, do: 'move', who: 'receiver', to: { pitch: [-8.2, 2.5] }, speed: 'run' },
       { t: 2, do: 'sport', action: 'ace', who: 'receiver', target: 'defender' }]
-    : [{ t: 0.6, do: 'sport', action: 'serve', who: 'defender', target: 'receiver' },
+    : [{ t: 0.6, do: 'sport', action: 'serve', who: 'server', target: 'receiver' },
       { t: 1.9, do: 'sport', action: 'receive', who: 'receiver', target: 'setter' },
       { t: 3.2, do: 'sport', action: 'set', who: 'setter', target: 'hitter' },
       ...(last === 'block' ? [{ t: 4.55, do: 'sport', action: 'rallySpike', who: 'hitter', target: 'defender' } as Step] : []),
@@ -122,7 +124,7 @@ function volleyball(id: string, label: string, hint: string, last: SportAction, 
     decisive: fast ? 2 : 4.6, duration: fast ? 4 : 6.6,
     // Il colpo decisivo (servizio, schiacciata, muro) si stringe a rete come in TV.
     shots: fast ? [{ from: 0, size: 'medium', subjects: ['receiver', 'ball'] }, { from: 1.3, size: 'close', subjects: ['receiver', 'ball'] }]
-      : [{ from: 0, size: 'wide', subjects: ['defender', 'receiver', 'ball'] },
+      : [{ from: 0, size: 'wide', subjects: ['server', 'receiver', 'ball'] },
         { from: 1.5, size: 'medium', subjects: ['receiver', 'setter', 'ball'] },
         { from: 2.8, size: 'medium', subjects: ['setter', 'hitter', 'ball'] },
         { from: 4, size: 'close', subjects: ['hitter', 'defender', 'ball'] }],

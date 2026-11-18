@@ -1,5 +1,5 @@
 /**
- * Sportswear cut in Blender out of the athlete model (scripts/blender/gear.py, src/assets/characters/gear-tee.glb): each piece is skinned
+ * Sportswear cut in Blender out of the athlete model (scripts/blender/gear.py, src/assets/characters/gear-tee.glb, gear-polo.glb): each piece is skinned
  * to the same skeleton, so it is bound to the character's own bones and bends with them.
  */
 import * as THREE from 'three';
@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SPORT } from '../config';
 import type { Actor } from '../sim/match';
 import type { TeamKit } from '../teams';
+import { staffLook } from './staff';
 
 const WHITE = 0xf1f0ea, BLACK = 0x1b1d22;
 export interface Outfit {
@@ -18,6 +19,9 @@ export interface Outfit {
 
 /** What a player of this sport wears on top of the T-shirt and shorts model; null = nothing. */
 export function outfitFor(actor: Actor, kit: TeamKit): Outfit | null {
+  // Allenatori: i capi del loro tipo (render/staff.ts).
+  const staff = staffLook(actor);
+  if (staff) return { tank: false, pieces: staff.pieces };
   if (['ref', 'coach', 'fan', 'steward', 'spectator'].includes(actor.role)) return null;
   const id = actor.id, soles: [string, number] = ['Soles', WHITE];
   if (SPORT === 'basket') return { tank: true, pieces: [['Socks_Crew', kit.socks], soles,
@@ -54,7 +58,7 @@ export function gearGeometry(gear: THREE.Group, pieces: [string, number][]) {
 
 /**
  * Binds meshes of the gear file to a character cloned from the same model. The two files may put the skeleton in different spaces
- * (units, axes): the rest pose of the hips in each gives the transform between them.
+ * (units, axes): the rest pose of a bone both share (the hips) gives the transform between them.
  */
 export function gearBinder(model: THREE.Group, gear: THREE.Group) {
   let body: THREE.SkinnedMesh | undefined, source: THREE.SkinnedMesh | undefined;
@@ -64,9 +68,11 @@ export function gearBinder(model: THREE.Group, gear: THREE.Group) {
   const bones = new Map<string, THREE.Bone>();
   model.traverse(o => { if ((o as THREE.Bone).isBone) bones.set(o.name, o as THREE.Bone); });
   const reference = body, template = source;
-  const hips = (mesh: THREE.SkinnedMesh) => mesh.skeleton.boneInverses[mesh.skeleton.bones.findIndex(b => b.name === 'Hips')];
-  if (!hips(reference) || !hips(template) || template.skeleton.bones.some(b => !bones.has(b.name))) return null;
-  const toModel = hips(reference).clone().invert().multiply(hips(template)), toGear = toModel.clone().invert();
+  // The hips, or the first bone both skins share (the polo's body is not skinned to the hips).
+  const shared = ['Hips', 'Spine', 'Spine1', 'Spine2'].find(n => [reference, template].every(m => m.skeleton.bones.some(b => b.name === n)));
+  const inverse = (mesh: THREE.SkinnedMesh) => mesh.skeleton.boneInverses[mesh.skeleton.bones.findIndex(b => b.name === shared)];
+  if (!shared || template.skeleton.bones.some(b => !bones.has(b.name))) return null;
+  const toModel = inverse(reference).clone().invert().multiply(inverse(template)), toGear = toModel.clone().invert();
   const skeleton = new THREE.Skeleton(template.skeleton.bones.map(b => bones.get(b.name)!), template.skeleton.boneInverses.map(m => m.clone().multiply(toGear)));
   return (name: string, geometry?: THREE.BufferGeometry, material: THREE.Material = new THREE.MeshStandardMaterial({ roughness: .85 })) => {
     const piece = gear.getObjectByName(name) as THREE.SkinnedMesh | undefined;
