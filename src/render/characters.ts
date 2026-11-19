@@ -11,6 +11,7 @@ import { netContactPoint } from '../animation/motion';
 import { dressUniform, changeUniform } from './uniforms';
 import { boxingBoot } from './boxingBoots';
 import { boxingGlove } from './equipment';
+import { REACH as BOX_REACH } from '../sim/sports/boxing';
 import type { TeamKit } from '../teams';
 import { styleSkin } from './skin';
 import { staffLook } from './staff';
@@ -579,8 +580,8 @@ export class Character {
   /** Around the contact frame the punching glove meets the opponent's face (or body) instead of the clip's empty air. */
   private landPunch(m: AssetMotion, actor: Actor) {
     const clip=resolveAssetClip(m),target=actor.faceTarget,opponent=target&&live.get(target);
-    if(!clip?.hand||!opponent||['crouch','fall','getUp'].includes(target.pose))return;
-    const w=1-THREE.MathUtils.smoothstep(Math.abs(m.time-m.contact*m.duration),0,.16);if(w<=0)return;
+    if(!clip?.hand||!opponent||['crouch','fall','getUp'].includes(target.pose)||actor.pos.distanceTo(target.pos)>BOX_REACH)return;
+    const w=1-THREE.MathUtils.smootherstep(Math.abs(m.time-m.contact*m.duration),0,.24);if(w<=0)return;
     const side=clip.hand.startsWith('Left')?'Left':'Right',hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;
     const aim=opponent.joints.find(j=>j.name===(m.group==='boxingBodyJab'?'Spine1':'Head'))?.bone;if(!hand||!aim)return;
     this.model.updateWorldMatrix(true,true);

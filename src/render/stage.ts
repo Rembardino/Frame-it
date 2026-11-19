@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CONFIG, FLOOR_Y, SPORT } from '../config';
+import { CONFIG, FLOOR_Y, INDOOR, SPORT } from '../config';
 import type { Match } from '../sim/match';
 import { sportCourt } from './sportCourts';
 import { propObject, withProps } from './props';
@@ -15,9 +15,11 @@ import { cyclingWorld } from './cycling';
 import { sailingWorld } from './sailing';
 import { FaunaViews } from './fauna';
 import { waveCloth } from './crowd';
+import { hall } from './hall';
 import { t } from '../i18n';
 import sponsorsURL from '../assets/stadium/sponsors.webp?url';
 import towelURL from '../assets/stadium/towel.webp?url';
+import logoURL from '../assets/stadium/floor-logo.webp?url';
 
 const L = CONFIG.pitch.length;
 const W = CONFIG.pitch.width;
@@ -71,21 +73,32 @@ export function createStage(container: HTMLElement) {
   const rim = new THREE.DirectionalLight(0x8fb8ff, 1.1);
   rim.position.set(L * 0.4, 16, -W);
   scene.add(sun, cross, rim);
+  if (INDOOR) {
+    // Palazzetto: niente cielo serale, luce bianca dai fari del soffitto.
+    scene.background = new THREE.Color(0x0b0f17); scene.fog = new THREE.Fog(0x0b0f17, 45, 170);
+    const sky = scene.children.find((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight)!;
+    sky.color.set(0xe3ebf7); sky.groundColor.set(0x3b424e); sky.intensity = 1.15;
+    sun.color.set(0xfff6e6); cross.color.set(0xf2f5ff); cross.intensity = 0.6; rim.intensity = 0.45;
+  }
   if (SPORT === 'boxe') {
     // Palazzetto: platea in penombra, ring sotto un riflettore caldo.
     const spot = new THREE.SpotLight(0xfff1dc, 380, 45, 0.5, 0.6, 1.4);
     spot.position.set(0, 14, 2); spot.target.position.set(0, 0, 0);
     scene.add(spot, spot.target);
-    scene.children.filter((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight).forEach(h => { h.intensity = 0.8; });
-    cross.intensity = 0.5;
+    scene.children.filter((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight).forEach(h => { h.intensity = 1.05; });
+    cross.intensity = 0.55;
+    // Luci di sala sopra le tribune: il pubblico si legge, il ring resta il punto più luminoso.
+    for (const x of [-L / 2 - 9, L / 2 + 9]) for (const z of [-9, 5]) { const p = new THREE.PointLight(0xb8c8ff, 70, 26, 1.6); p.position.set(x, 7, z); scene.add(p); }
   }
 
   const boards = adBoards();
   const screen = bigScreen();
   // Tutto ciò che sta attorno al campo poggia sul pavimento dell'impianto (FLOOR_Y: nella boxe un metro sotto il ring).
   const venue = new THREE.Group(); venue.position.y = FLOOR_Y;
-  scene.add(sky(), stars(), clouds(), moon(), skyline(), venue);
-  venue.add(ground(), floodlights(), boards.group, screen.group, venueDetails(), broadcastGear());
+  if (!INDOOR) scene.add(sky(), stars(), clouds(), moon(), skyline());
+  scene.add(venue);
+  venue.add(ground(), boards.group, screen.group, venueDetails(), broadcastGear());
+  if (INDOOR) venue.add(hall(screen.top, radialTexture(), screen.texture).group); else venue.add(floodlights());
   if (SPORT === 'basket') {
     scene.add(court(renderer));
     // Canestri modellati in Blender: base imbottita, braccio, tabellone di vetro, ferro e retina.
@@ -100,7 +113,8 @@ export function createStage(container: HTMLElement) {
   else if (SPORT === 'boxe' || SPORT === 'tennis' || SPORT === 'pallavolo') scene.add(sportCourt(renderer));
   else scene.add(pitch(renderer), goal(1), goal(-1), cornerFlags());
   const { mesh: stands, rows } = standsAndSeats();
-  venue.add(stands, stadiumSeats(rows), grandstandRoof());
+  venue.add(stands, stadiumSeats(rows));
+  if (!INDOOR) venue.add(grandstandRoof());
   // Le file di posti nel mondo: pubblico e momenti segreti le leggono già alla quota giusta.
   const seatRows: SeatRow[] = rows.map((row) => ({ ...row, from: row.from.clone().setY(row.from.y + FLOOR_Y), to: row.to.clone().setY(row.to.y + FLOOR_Y) }));
 
@@ -391,10 +405,17 @@ function court(renderer: THREE.WebGLRenderer) {
     g.beginPath(); g.arc(X(hx), Y(0), 1.25 * ppm, side > 0 ? Math.PI / 2 : -Math.PI / 2, side > 0 ? Math.PI * 1.5 : Math.PI / 2); g.stroke();
   }
   g.fillStyle = '#173a50'; g.beginPath(); g.arc(X(0), Y(0), 1.55 * ppm, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#faf1d5'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic bold 52px Arial';
-  g.fillText('FI', X(0), Y(0));
   // Parquet lucidato: le linee e la vernice riflettono i fari.
-  return courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer, 0.38, { canvas: reliefTile('wood'), scale: 0.004 });
+  const floor = courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer, 0.38, { canvas: reliefTile('wood'), scale: 0.004 });
+  // Logo FRAME IT (immagine generata) sul disco centrale e sul bordo lontano; se non si carica resta il disco liscio.
+  const logo = new Image();
+  logo.onload = () => {
+    g.drawImage(logo, X(0) - 1.5 * ppm, Y(0) - 1.5 * ppm, 3 * ppm, 3 * ppm);
+    for (const x of [-L * 0.28, L * 0.28]) g.drawImage(logo, X(x) - 0.65 * ppm, Y(-W / 2 - 1.3) - 0.65 * ppm, 1.3 * ppm, 1.3 * ppm);
+    ((floor.material as THREE.MeshStandardMaterial).map as THREE.Texture).needsUpdate = true;
+  };
+  logo.src = logoURL;
+  return floor;
 }
 
 function ground() {
@@ -548,7 +569,7 @@ function standsAndSeats() {
   const concrete = new THREE.Mesh(mergeGeometries(boxes)!, new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.95 }));
   concrete.receiveShadow = true;
   group.add(concrete);
-  group.add(new THREE.Mesh(mergeGeometries(stairs)!, new THREE.MeshStandardMaterial({ color: 0x8a919c, roughness: 0.9 })));
+  group.add(new THREE.Mesh(mergeGeometries(stairs)!, new THREE.MeshStandardMaterial({ color: 0x4f5763, roughness: 0.9 })));
   group.add(new THREE.Mesh(mergeGeometries(rails)!, new THREE.MeshStandardMaterial({ color: 0xb9c3cc, roughness: 0.35, metalness: 0.7 })));
   boxes.forEach(b => b.dispose()); stairs.forEach(s => s.dispose()); rails.forEach(r => r.dispose());
   return { mesh: group, rows };
@@ -650,7 +671,7 @@ function bigScreen() {
   const ctx = canvas.getContext('2d')!;
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
   const group = new THREE.Group();
-  const width = Math.min(14, L * 0.22), height = width / 2;
+  const width = Math.min(14, Math.max(L * 0.22, INDOOR ? 7 : 0)), height = width / 2;
   const top = 3.4 + CONFIG.crowd.rowsFar * 0.5;
   const z = -(W / 2 + 6 + CONFIG.crowd.rowsFar * 0.9 + 1.2);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture }));
@@ -690,7 +711,7 @@ function bigScreen() {
     for (let y = 0; y < 256; y += 4) ctx.fillRect(0, y, 512, 1);
     texture.needsUpdate = true;
   };
-  return { group, update };
+  return { group, update, top: group.position.y + height / 2 + 0.25, texture };
 }
 
 /** Torri faro: traliccio, griglia di proiettori, alone e cono di luce nella foschia verso il campo. */
@@ -867,6 +888,8 @@ function venueDetails() {
     if (SPORT === 'basket' || SPORT === 'pallavolo') {
       const table = propObject(props.scorer_table); table.position.set(0, 0, z); group.add(table);
     }
+    // Basket: l'orologio dei 24 secondi dietro la linea di fondo, uno per canestro.
+    if (SPORT === 'basket') for (const side of [-1, 1]) put('shot_clock', side * (L / 2 + 1.8), 0, 5.4, side > 0 ? -Math.PI / 2 : Math.PI / 2);
     if (SPORT === 'pallavolo') {
       put('ball_cart', -3.4, 0, z + 0.3, 0.2); put('ball_cart', L / 2 + 2.2, 0, -W / 2 + 0.3, -0.4);
     }

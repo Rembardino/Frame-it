@@ -16,6 +16,7 @@ Pieces (names are what src/render/gear.ts asks for):
   Jacket          the shirt puffed out into a jacket open in a V at the front (the shirt shows in the V)
   Sleeves_Jacket  thicker long sleeves for the jacket
   Tie, Cap, Glasses, Glasses_Lens, Towel_Shoulder   rigid staff accessories bound to the chest or the head
+  Headband, Lanyard, Whistle, Armband   headband (players), lanyard and whistle (referees), captain's armband
 
 The polo model (athlete-polo, already in trousers) gets only the pieces that make sense on it: long sleeves and the jacket.
 
@@ -456,6 +457,65 @@ points += points[:]
 faces += [list(reversed([v + count for v in f])) for f in faces]
 pieces.append(rigid('Towel_Shoulder', points, faces, [[('Spine2', 1.0)]] * len(points)))
 
+# ---------------------------------------------------------------- headband, whistle on a lanyard, captain's armband
+def band_ring(centre, d, radius, half_width_, rows=2, cols=20):
+    """A two-sided cloth band around an axis d through centre."""
+    d = d.normalized()
+    side = d.cross(Vector((0, 0, 1)))
+    if side.length < 1e-3:
+        side = d.cross(Vector((0, 1, 0)))
+    side.normalize()
+    up = side.cross(d)
+    pts = []
+    for r in range(rows):
+        off = d * (-half_width_ + 2 * half_width_ * r / (rows - 1))
+        for c in range(cols):
+            a = c / cols * math.tau
+            pts.append(centre + off + (side * math.cos(a) + up * math.sin(a)) * radius)
+    fs = []
+    for r in range(rows - 1):
+        for c in range(cols):
+            e = (c + 1) % cols
+            fs.append([r * cols + c, r * cols + e, (r + 1) * cols + e, (r + 1) * cols + c])
+    n = len(pts)
+    pts += pts[:]
+    fs += [[v + n for v in reversed(f)] for f in fs]
+    return pts, fs
+
+
+# Headband: across the forehead and round the skull, a little outside the hair.
+HB, COLS = eye_z + 0.04, 28
+ring_top = [Vector((math.cos(c / COLS * math.tau) * (ra + 0.014), head_cy + math.sin(c / COLS * math.tau) * (rb + 0.014), HB + (0.012 if math.sin(c / COLS * math.tau) < 0 else 0.0))) for c in range(COLS)]
+ring_low = [p - Vector((0, 0, 0.032)) for p in ring_top]
+points, faces = ring_top + ring_low, []
+for c in range(COLS):
+    e = (c + 1) % COLS
+    faces.append([c, e, COLS + e, COLS + c])
+n = len(points)
+points += points[:]
+faces += [[v + n for v in reversed(f)] for f in faces]
+pieces.append(rigid('Headband', points, faces, on_head(len(points))))
+
+# Lanyard round the neck down to a V on the chest, and the whistle at its tip (separate pieces, so the game paints them apart).
+neck_z = knot + 0.045
+front_y, back_y = chest_y(neck_z) - 0.004, head_cy + 0.045
+tip_z = neck_z - 0.2
+path = [Vector((0, back_y, neck_z + 0.01)), Vector((0.07, (front_y + back_y) / 2 + 0.01, neck_z + 0.005)), Vector((0.055, front_y, neck_z - 0.05)),
+        Vector((0.012, chest_y(tip_z), tip_z + 0.01)), Vector((-0.012, chest_y(tip_z), tip_z + 0.01)),
+        Vector((-0.055, front_y, neck_z - 0.05)), Vector((-0.07, (front_y + back_y) / 2 + 0.01, neck_z + 0.005))]
+points, faces = tube(path, 0.0022, 4, closed=True)
+pieces.append(rigid('Lanyard', points, faces, [[('Spine2', 1.0)]] * len(points)))
+wy = chest_y(tip_z) - 0.008
+whistle = [Vector((x, y, z)) for z in (tip_z + 0.006, tip_z - 0.012) for y in (wy - 0.014, wy + 0.004) for x in (-0.011, 0.011)]
+box = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 2, 6, 4], [1, 5, 7, 3], [0, 4, 5, 1], [2, 3, 7, 6]]
+pieces.append(rigid('Whistle', whistle, box, [[('Spine2', 1.0)]] * 8))
+
+# Captain's armband on the upper arm (the rig's left).
+a_start, a_end = arms[1]
+dir_arm = (a_end - a_start).normalized()
+points, faces = band_ring(a_start + (a_end - a_start) * 0.45, dir_arm, arm_radius + 0.012, 0.03)
+pieces.append(rigid('Armband', points, faces, [[('LeftArm', 1.0)]] * len(points)))
+
 # ---------------------------------------------------------------- preview (the T pose, pieces painted over the body), then export
 if preview_dir:
     os.makedirs(preview_dir, exist_ok=True)
@@ -469,7 +529,8 @@ if preview_dir:
     colours = {'Shirt_Tank': (0.9, 0.3, 0.05), 'Body_Shoulders': (0.62, 0.4, 0.28), 'Pads_Knee': (0.9, 0.9, 0.9), 'Socks_Crew': (0.1, 0.2, 0.7),
                'Sleeve_Arm': (0.05, 0.05, 0.06), 'Soles': (0.95, 0.95, 0.95), 'Band_Wrist': (0.9, 0.1, 0.1), 'Body': (0.62, 0.4, 0.28), 'Shorts': (0.15, 0.15, 0.2), 'Shoes': (0.1, 0.5, 0.9),
                'Pants_Long': (0.15, 0.15, 0.2), 'Jacket': (0.1, 0.14, 0.3), 'Sleeves_Jacket': (0.1, 0.14, 0.3), 'Shirt': (0.95, 0.95, 0.95), 'Pants': (0.2, 0.2, 0.22),
-               'Tie': (0.6, 0.05, 0.08), 'Cap': (0.9, 0.5, 0.05), 'Glasses': (0.05, 0.05, 0.05), 'Glasses_Lens': (0.1, 0.12, 0.15), 'Towel_Shoulder': (0.97, 0.97, 0.95)}
+               'Tie': (0.6, 0.05, 0.08), 'Cap': (0.9, 0.5, 0.05), 'Glasses': (0.05, 0.05, 0.05), 'Glasses_Lens': (0.1, 0.12, 0.15), 'Towel_Shoulder': (0.97, 0.97, 0.95),
+               'Headband': (0.9, 0.1, 0.1), 'Lanyard': (0.05, 0.05, 0.05), 'Whistle': (0.8, 0.8, 0.85), 'Armband': (0.95, 0.8, 0.1)}
     if preview_dir.endswith('-jacket'):
         for name in ('Sleeves_Long', 'Shirt_Tank', 'Body_Shoulders', 'Pads_Knee', 'Socks_Crew', 'Sleeve_Arm', 'Band_Wrist'):
             colours.pop(name, None)

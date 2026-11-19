@@ -376,6 +376,71 @@ def corner_towel():
     return p.build()
 
 
+# ---------------------------------------------------------------- the hall itself: scoreboard cube, player tunnel, exits, shot clock
+def jumbotron():
+    """Four-sided scoreboard hung over the middle of the court. Origin: the top, where the four cables meet; 2.6 m tall, 4.4 m square.
+    The game puts the live score on the four dark screens ('screen' group is empty on purpose: the plane goes in the recess)."""
+    p = Prop('jumbotron', ao=0.35, ao_distance=1.2, ground=False)
+    W, H = 4.4, 2.6
+    # Housing: a frame around each face, a ring of LED strip under it, speakers and a lamp rig below.
+    p.box((0, -H / 2, 0), (W - 0.5, H - 0.1, W - 0.5), 0x181c24, bevel=0.04, seg=2)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.box((sx * (W / 2 - 0.09), -H / 2, sz * (W / 2 - 0.09)), (0.18, H, 0.18), 0x2b313c, bevel=0.03)
+    for s in (-1, 1):
+        for y in (-0.06, -H + 0.06):
+            p.box((s * (W / 2 - 0.05), y, 0), (0.1, 0.12, W), 0x2b313c)
+            p.box((0, y, s * (W / 2 - 0.05)), (W, 0.12, 0.1), 0x2b313c)
+    p.box((0, -H - 0.03, 0), (W - 0.3, 0.06, W - 0.3), 0x2b313c)
+    p.box((0, -H - 0.07, 0), (W - 0.7, 0.02, W - 0.7), 0x8a7f6a, 'glow')
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            p.cyl((sx * (W / 2 - 0.15), 0, sz * (W / 2 - 0.15)), (sx * 0.15, 3.0, sz * 0.15), 0.012, 0x7b838e, n=5)
+    p.box((0, 0.04, 0), (0.6, 0.12, 0.6), 0x2b313c)
+    return p.build()
+
+
+def tunnel():
+    """Player tunnel through the wall: a lit frame, a dark mouth and a short ramp. Origin: on the floor, in the wall plane; opens towards +z."""
+    p = Prop('tunnel', ao=0.45, ao_distance=1.2)
+    W, H = 3.4, 2.7
+    p.box((0, H + 0.2, 0.2), (W + 0.9, 0.4, 0.5), 0x232933, bevel=0.03)
+    for s in (-1, 1):
+        p.box((s * (W / 2 + 0.25), H / 2, 0.2), (0.5, H, 0.5), 0x232933, bevel=0.03)
+        p.box((s * (W / 2 - 0.02), H / 2, 0.46), (0.05, H, 0.03), 0xff8a3a, 'glow')
+    p.box((0, H - 0.02, 0.46), (W - 0.04, 0.05, 0.03), 0xff8a3a, 'glow')
+    p.box((0, H / 2, -0.4), (W - 0.1, H - 0.05, 0.1), 0x05070a)
+    p.box((0, 0.015, 0.3), (W, 0.03, 1.2), 0x30353f)
+    p.box((0, H + 0.2, 0.47), (W - 0.3, 0.2, 0.02), 0x3a6fd8, 'glow')
+    for s in (-1, 1):
+        p.box((s * (W / 2 + 0.7), 0.55, 0.2), (0.5, 1.1, 0.5), 0x1d2129, bevel=0.03)
+    return p.build()
+
+
+def exit_door():
+    """Double fire door with a green sign above it. Origin: floor, wall plane; opens towards +z."""
+    p = Prop('exit_door', ao=0.45, ao_distance=0.6)
+    p.box((0, 1.05, 0), (2.2, 2.1, 0.12), 0x252b34, bevel=0.02)
+    for s in (-1, 1):
+        p.box((s * 0.52, 1.0, 0.07), (1.0, 1.95, 0.04), 0x7a838f, bevel=0.015)
+        p.box((s * 0.12, 1.0, 0.1), (0.04, 0.3, 0.04), 0xcfd5dc)
+    p.box((0, 2.5, 0.08), (0.9, 0.28, 0.1), 0x0e1812)
+    p.box((0, 2.5, 0.135), (0.8, 0.2, 0.008), 0x3dff7a, 'glow')
+    return p.build()
+
+
+def shot_clock():
+    """Basketball 24-second clock on a stand behind the baseline, red digits on a dark box. Looks towards +z."""
+    p = Prop('shot_clock', ao=0.4, ao_distance=0.5)
+    p.box((0, 1.5, 0), (0.7, 0.5, 0.2), 0x14181f, bevel=0.03)
+    p.box((0, 1.5, 0.105), (0.52, 0.32, 0.01), 0x3a0c0c)
+    for x in (-0.12, 0.12):
+        p.box((x, 1.5, 0.112), (0.1, 0.2, 0.005), 0xff3b2a, 'glow')
+    p.box((0, 0.7, 0), (0.08, 1.4, 0.08), 0x2b313c)
+    p.box((0, 0.03, 0), (0.7, 0.06, 0.5), 0x2b313c, bevel=0.02)
+    return p.build()
+
+
 def build():
     return [hoop(), ring(), ring_rig(), bench(), scorer_table(), cooler(), bottles(), kit_bag(), ball_cart(), ball_hopper(), tennis_seat(),
-            towel_box(), tv_camera(), photographer(), corner_towel()]
+            towel_box(), tv_camera(), photographer(), corner_towel(), jumbotron(), tunnel(), exit_door(), shot_clock()]

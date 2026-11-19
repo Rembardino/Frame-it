@@ -4,6 +4,9 @@ import type { SportAction, SportSimulation } from './types';
 import { CONFIG } from '../../config';
 
 const AMBIENT_PUNCHES: SportAction[] = ['jab', 'jab', 'hook', 'uppercut'];
+/** Distanza fra i centri entro cui un pugno arriva davvero al viso; oltre, è una schivata. */
+export const REACH = 1.4;
+const PUNCHES = ['jab', 'hook', 'uppercut', 'combo'];
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 /** Asciugamano: probabilità già al primo knockdown, attesa prima del lancio, volo e fine dell'incontro (s). */
 export const TOWEL = { firstChance: 0.3, delay: 1.2, flight: 1.1, end: 5.5 };
@@ -49,8 +52,10 @@ export class BoxingSimulation implements SportSimulation {
     for (const hit of this.hits) {
       hit.delay -= dt;
       if (hit.delay > 0) continue;
-      // Fuori distanza, già a terra o schivato abbassandosi: colpo a vuoto.
-      if (hit.actor.pos.distanceTo(hit.opponent.pos) > 1.85 || ['fall','getUp','crouch'].includes(hit.opponent.pose)) continue;
+      // Già a terra o schivato abbassandosi: colpo a vuoto.
+      if (['fall','getUp','crouch'].includes(hit.opponent.pose)) continue;
+      // Fuori portata (i guantoni arrivano al viso solo da ~1,3 m): l'altro schiva visibilmente, mai un pugno "fantasma" che passa nel viso.
+      if (hit.actor.pos.distanceTo(hit.opponent.pos) > REACH) { this.match.setPose(hit.opponent, 'crouch', 0.45, hit.actor); continue; }
       // Nello scambio di sottofondo una parte dei colpi finisce sui guantoni: niente punto, reazione breve.
       if (!this.match.ballScripted && hit.kind !== 'knockdown' && hit.opponent.pose === 'guard' && Math.random() < 0.32) {
         this.match.setPose(hit.opponent, 'recoil', 0.28, hit.actor, 'boxingBlock');
@@ -118,7 +123,7 @@ export class BoxingSimulation implements SportSimulation {
     const angle = Math.sin(t * 0.42) * 0.9 + Math.sin(t * 0.87) * 0.2;
     for (const a of this.match.actors) {
       const opponent = this.match.actors[1 - a.team];
-      if (!a.scripted && !['fall','getUp','combo'].includes(a.pose)) {
+      if (!a.scripted && !['fall','getUp'].includes(a.pose)) {
         const ang = angle + a.team * Math.PI;
         // Piccoli passi laterali, ognuno col suo ritmo.
         const sway = Math.sin(t * 2.1 + a.team * 1.7) * 0.15;
@@ -128,6 +133,12 @@ export class BoxingSimulation implements SportSimulation {
           a.target.copy(a.pos).addScaledVector(retreat, 0.35);
         }
         a.speedLimit = CONFIG.match.runSpeed * 0.8;
+        // Chi sta colpendo si porta a distanza di pugno e ci resta (anche durante la combinazione): così i colpi arrivano o sono schivati, non passano a vuoto.
+        if (PUNCHES.includes(a.pose) && opponent.pose !== 'fall' && opponent.pose !== 'getUp') {
+          const gap = a.pos.clone().sub(opponent.pos).setY(0);
+          if (gap.lengthSq() > 1e-6) a.target.copy(opponent.pos).addScaledVector(gap.setLength(1.05), 1);
+          a.speedLimit = CONFIG.match.runSpeed * 1.1;
+        }
         a.faceTarget = opponent;
         if (a.pose === 'normal') this.match.setPose(a, 'guard', Infinity, opponent);
         // Chi esulta si allontana di qualche passo, a braccia alzate.
@@ -209,6 +220,8 @@ export class BoxingSimulation implements SportSimulation {
     const body = pose === 'jab' && this.jabs++ % 3 === 2;
     // Il montante non ha una ripresa sua: usa quelle del gancio invece di una posa rigida.
     this.match.setPose(actor, pose === 'jab' || pose === 'hook' || pose === 'uppercut' ? pose : 'jab', 0.65, opponent, body ? 'boxingBodyJab' : pose === 'uppercut' ? 'boxingHook' : undefined);
+    // Troppo lontano per arrivare: l'altro si abbassa subito, in tempo con il pugno (prima restava fermo e il guantone gli passava nel viso).
+    if (actor.pos.distanceTo(opponent.pos) > REACH + 0.05 && !['fall', 'getUp', 'crouch'].includes(opponent.pose)) this.match.setPose(opponent, 'crouch', 0.5, actor);
     this.hits.push({ actor, opponent, kind, delay: 0.65 * 0.32, body });
   }
 
