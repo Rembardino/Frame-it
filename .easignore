@@ -1,15 +1,15 @@
 # Upload the build inputs; source modelling files and local diagnostics are not
 # needed because the prepared GLB models and animations are committed in src/.
 /*
-!/src/
-!/mobile/
-!/scripts/
+!/src
+!/mobile
+!/scripts
 /scripts/*
 !/scripts/bundle-mobile.mjs
 !/scripts/prepare-eas.mjs
-!/public/
+!/public
 /public/*
-!/public/icons/
+!/public/icons
 !/package.json
 !/package-lock.json
 !/index.html
