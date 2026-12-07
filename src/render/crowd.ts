@@ -143,14 +143,8 @@ export class Crowd {
     // Bandiere: asta e telo del colore della squadra, con una banda chiara; il telo ondeggia nello shader.
     const flags = flagFans.length;
     this.flagPoles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.022, 0.022, 1.5, 5).translate(0, 0.75, 0), new THREE.MeshLambertMaterial({ color: 0xe8e4d8 }), Math.max(1, flags));
-    const cloth = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: flagTexture() });
-    cloth.onBeforeCompile = (shader) => {
-      shader.uniforms.flagTime = this.flagTime;
-      shader.vertexShader = 'uniform float flagTime;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        float flagWave = sin(position.x * 7.0 - flagTime * 8.0 + position.y * 2.0) * 0.07 * position.x;
-        transformed.z += flagWave; transformed.y += flagWave * 0.35;`);
-    };
-    this.flagCloth = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.72, 0.46, 8, 2).translate(0.38, 1.26, 0), cloth, Math.max(1, flags));
+    const cloth = waveCloth(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: flagTexture() }), this.flagTime, 0.8);
+    this.flagCloth = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.8, 0.5, 18, 6).translate(0.42, 1.24, 0), cloth, Math.max(1, flags));
     this.flagCloth.instanceMatrix = this.flagPoles.instanceMatrix;
     const c = new THREE.Color();
     for (let i = 0; i < flags; i++) this.flagCloth.setColorAt(i, c.set(flagColors[i]));
@@ -313,6 +307,41 @@ export class Crowd {
 /** Da seduti il tifoso arretra fin sul sedile (vedi stadiumSeats in stage.ts); in piedi sta un passo avanti (m). */
 const SEAT_BACK = 0.26;
 const STAND_STEP = 0.05;
+
+/**
+ * Telo che sventola (bandiere del pubblico, bandierine d'angolo): onde che partono dall'asta (x = 0.02 nella geometria) e crescono
+ * verso il bordo libero, due frequenze, il telo che si affloscia un po' e si accorcia nelle pieghe. La normale segue le onde,
+ * così le pieghe prendono luce e ombra invece di un foglio rigido che ondeggia tutto uguale. length = lunghezza del telo (m).
+ */
+export function waveCloth<M extends THREE.Material>(material: M, time: { value: number }, length: number, strength = 1) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.flagTime = time;
+    shader.vertexShader = `uniform float flagTime;
+      float clothWave(vec2 p, float phase) {
+        float fx = max(p.x - 0.02, 0.0) / ${length.toFixed(3)};
+        float amp = ${(0.13 * length * strength).toFixed(4)} * (0.25 + 0.75 * fx) * fx;
+        return sin(fx * 7.5 - flagTime * 8.5 + phase + p.y * 1.6) * amp + sin(fx * 15.0 - flagTime * 12.5 + phase * 1.7 - p.y * 4.0) * amp * 0.32;
+      }
+` + shader.vertexShader
+      .replace('#include <beginnormal_vertex>', `
+        #ifdef USE_INSTANCING
+          float clothPhase = float(gl_InstanceID) * 1.93;
+        #else
+          float clothPhase = 0.0;
+        #endif
+        float clothZ = clothWave(position.xy, clothPhase);
+        float clothDx = (clothWave(position.xy + vec2(0.01, 0.0), clothPhase) - clothZ) / 0.01;
+        float clothDy = (clothWave(position.xy + vec2(0.0, 0.01), clothPhase) - clothZ) / 0.01;
+        vec3 objectNormal = normalize(vec3(-clothDx, -clothDy, 1.0));`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float clothFx = max(position.x - 0.02, 0.0);
+        transformed.z += clothZ;
+        transformed.x -= abs(clothZ) * 0.35 + clothFx * clothFx * 0.04;
+        transformed.y -= clothFx * clothFx * ${(0.09 / length).toFixed(4)};`);
+  };
+  material.customProgramCacheKey = () => `wave-cloth-${length}-${strength}`;
+  return material;
+}
 
 /** Telo della bandiera: banda chiara al centro e bordo più scuro, tinto dal colore della squadra. */
 function flagTexture() {

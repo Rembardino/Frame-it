@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Actor } from '../sim/match';
+import { staffLook } from './staff';
 
 export const PLAYER_HAIRSTYLES = ['original', 'short', 'side-swept', 'trimmed-fringe', 'brushed-back'] as const;
 const styleOrder = [0, 1, 2, 0, 3, 4, 1, 2, 1, 4, 3, 0, 2, 1];
@@ -12,6 +13,9 @@ export function playerLook(actor: Actor) {
   const seed = hash(actor.id * 101 + (actor.appearance ?? 0) * 131 + actor.team * 977);
   // Arbitro: rasato, grigio, con la barba. Allenatori: capelli lunghi tirati indietro, scuri, senza barba. Non si confondono più.
   if (actor.role === 'ref') return { style: 1, skin: skinColours[seed % skinColours.length], hair: 0x9c9b97, beard: true };
+  const staff = staffLook(actor);
+  if (staff) return { style: [4, 1, 2, 3][seed % 4], skin: skinColours[seed % skinColours.length], hair: staff.hair ?? skinColours[seed % skinColours.length], beard: staff.beard,
+    bald: staff.hair === null || staff.pieces.some(([piece]) => piece === 'Cap') };
   if (actor.role === 'coach') return { style: 4, skin: skinColours[seed % skinColours.length], hair: hairColours[(seed >>> 8) % 3], beard: false };
   return { style: styleOrder[actor.id % styleOrder.length], skin: skinColours[seed % skinColours.length], hair: hairColours[(seed >>> 8) % hairColours.length], beard: actor.id % 3 === 1 };
 }
@@ -129,7 +133,8 @@ export class PlayerAppearance {
       const suppliedVariant = !/Hair_(Buzzed|SimpleParted)/.test(part.mesh.name)
         || part.mesh.name === (look.style === 1 ? 'Hair_Buzzed' : 'Hair_SimpleParted');
       // Arbitro calvo (solo barba grigia): la sagoma della testa è diversa da quella di allenatori e secondi.
-      part.mesh.visible = helmetColour === undefined && (isBeard ? look.beard : suppliedVariant && actor.role !== 'ref');
+      // Calvi e chi porta il cappellino: niente capelli (sotto la visiera bucherebbero la stoffa).
+      part.mesh.visible = helmetColour === undefined && (isBeard ? look.beard : suppliedVariant && actor.role !== 'ref' && !('bald' in look && look.bald));
     }
     if (helmetColour !== undefined) {
       const frame = new THREE.Group(); frame.name = 'fitted-headwear'; frame.scale.setScalar(1 / norm); head.add(frame);

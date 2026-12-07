@@ -3,7 +3,7 @@ import type { Actor, Match, TeamId } from '../match';
 import type { SportAction, SportSimulation } from './types';
 import { NetBall } from './netBall';
 import { CONFIG } from '../../config';
-import { netContactPoint } from '../../animation/motion';
+import { netContactPoint, SPIKE } from '../../animation/motion';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -13,9 +13,15 @@ export class VolleyballSimulation implements SportSimulation {
   private rally = 0;
   private server: TeamId = 0;
   private blockedFlight: THREE.Vector3 | null = null;
+  /** Valore di `between` quando tutti sono arrivati ai posti della battuta (-1 = non ancora). */
+  private readyAt = -1;
   /** Secondi dalla fine dell'ultimo punto (-1 = si gioca): festa in cerchio, tutti ai posti, battuta. */
   private between = 1.8;
-  get busy() { return this.ball.flying; }
+  /** Il copione aspetta la fine del volo, e che la palla morta sia tornata in mano a chi batte. */
+  get busy() { return this.ball.flying || this.ball.tossing || !this.match.ball.holder; }
+  nextToPlay() { return this.ball.receiver ?? this.match.ball.holder ?? this.servingPlayer; }
+  /** Tutti ai posti e la palla in mano a chi batte: un copione col servizio può partire adesso. */
+  atServe() { return this.between >= 0 && this.readyAt >= 0 && this.ball.caught; }
   constructor(private match: Match) {
     this.ball = new NetBall(match);
     match.actors.forEach((a, i) => {
@@ -23,7 +29,7 @@ export class VolleyballSimulation implements SportSimulation {
       a.base = { x: j < 3 ? 2 : 6, z: (j % 3 - 1) * 2.8 };
       a.pos.set((a.team === 0 ? -1 : 1) * a.base.x, 0, a.base.z); a.target.copy(a.pos);
     });
-    this.ball.hold(match.actors[3]);
+    this.ball.hold(match.actors[3], 1, true);
     match.phase = 'reset';
   }
 
@@ -34,10 +40,14 @@ export class VolleyballSimulation implements SportSimulation {
       this.match.score[winner]++; this.server = winner; this.touch = 0; this.rally = 0;
       this.match.sound('point', this.match.ball.pos);
       this.match.actors.forEach((a) => this.match.setPose(a, a.team === winner ? 'celebrate' : 'dejected', CONFIG.match.celebrateSec * 0.6));
-      this.ball.hold(this.servingPlayer);
       this.between = 0;
       this.match.phase = 'reset';
     }
+    // Un copione che parte a punto finito: la palla morta torna subito a chi batte (il copione aspetta che arrivi).
+    if (this.match.ballScripted && !this.match.ball.holder && !this.ball.flying && (this.between < 0 || this.between >= CONFIG.match.celebrateSec * 0.6)) {
+      this.ball.hold(this.servingPlayer);
+    }
+    if (this.between >= 0) this.between += this.match.ballScripted ? dt : 0;
     // Mentre un copione ha la palla, comanda lui; la pausa tra i punti riprende dopo.
     if (this.between >= 0 && !this.match.ballScripted) return this.betweenPoints(dt);
     for (const a of this.match.actors) {
@@ -120,14 +130,17 @@ export class VolleyballSimulation implements SportSimulation {
       }
     });
     if (huddle) return;
-    const ready = this.match.actors.every((a) => a.pos.distanceTo(a.target) < 0.4);
-    if (!ready && this.between > B.resetSec + B.resetCutSec) { this.match.cutToTargets(); this.between = B.resetSec - 0.6; }
-    if (!ready || this.between < B.resetSec) return;
-    this.between = -1;
-    this.match.phase = 'play';
+    // Dopo il cerchio la palla (che intanto è rimbalzata ed è rotolata) viene passata a chi batte, con un lancio.
     const server = this.servingPlayer;
+    if (this.match.ball.holder !== server) this.ball.hold(server);
+    const ready = this.match.actors.every((a) => a.pos.distanceTo(a.target) < 0.4);
+    this.readyAt = ready ? this.readyAt >= 0 ? this.readyAt : this.between : -1;
+    if (!ready && this.between > B.resetSec + B.resetCutSec) { this.match.cutToTargets(); this.between = B.resetSec - 0.6; }
+    // Almeno un attimo fermi ai posti prima della battuta: è il momento in cui il regista può far partire un'azione.
+    if (!ready || this.between < B.resetSec || this.between - this.readyAt < 0.4 || !this.ball.caught) return;
+    this.between = -1; this.readyAt = -1;
+    this.match.phase = 'play';
     this.match.sound('whistle', this.match.referee.pos, 0.6); // fischio per la battuta
-    this.ball.hold(server);
     this.action('serve', server, this.match.actors.find((a) => a.team !== server.team && a.role === 'def'));
   }
 
@@ -145,6 +158,7 @@ export class VolleyballSimulation implements SportSimulation {
       // Le schiacciate dello scambio cambiano direzione: diagonale, parallela, al centro.
       to.z = THREE.MathUtils.clamp(next.base.z * 0.65 + Math.sin(this.match.time * 0.7) * 1.2 + (kind === 'rallySpike' ? rand(-2, 2) : 0), -3.6, 3.6);
     }
+    if ((kind === 'serve' || kind === 'ace') && this.match.ball.holder !== actor) this.ball.hold(actor, 1, true);
     this.strikePose(actor, kind === 'receive' ? 'receive' : kind === 'set' ? 'set' : kind === 'block' ? 'block'
       : kind === 'serve' || kind === 'ace' ? 'serve' : 'spike', next);
     let duration = this.match.ballScripted
@@ -153,21 +167,21 @@ export class VolleyballSimulation implements SportSimulation {
     if (!finish) {
       const distance = Math.hypot(to.x - next.pos.x, to.z - next.pos.z);
       // Give the receiver time to get there and plant before the contact animation starts.
-      duration = Math.max(duration, distance / CONFIG.match.runSpeed + 0.34);
+      duration = Math.max(duration, distance / CONFIG.match.runSpeed + 0.21 + CONFIG.match.runSpeed / (2 * CONFIG.match.accel));
     }
     this.ball.launch(actor, to, duration,
       kind === 'set' ? 0.9 : kind === 'receive' ? 1.3 : kind === 'serve' || kind === 'ace' ? 1.8 : 0.45,
       false, finish ? null : next, finish ? actor.team : null, finish ? null : nextPose);
     this.touch = kind === 'receive' ? 1 : kind === 'set' ? 2 : 0;
     if (kind === 'rallySpike') this.rally++;
-    this.between = -1;
+    this.between = -1; this.readyAt = -1;
     this.match.phase = 'play';
     this.match.excitement = finish ? 1 : 0.5;
   }
 
   private strikePose(actor: Actor, pose: 'receive' | 'set' | 'spike' | 'block' | 'serve', target?: Actor) {
     // NetBall has already started this gesture during the incoming flight.
-    if (actor.pose !== pose || actor.poseTime > 0.45) this.match.setPose(actor, pose, 0.75, target);
+    if (actor.pose !== pose || actor.poseTime > (pose === 'spike' ? SPIKE.duration * SPIKE.contact + 0.2 : 0.45)) this.match.setPose(actor, pose, pose === 'spike' ? SPIKE.duration : 0.75, target);
     else actor.faceTarget = target ?? null;
     actor.target.copy(actor.pos);
   }

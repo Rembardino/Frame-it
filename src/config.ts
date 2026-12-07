@@ -423,7 +423,7 @@ const SPORTS: Record<SportId, { name: string; over: Overrides }> = {
         tackleRate: 0.12,
         celebrateSec: 2.2,
       },
-      visuals: { playerScale: 1.2, ballRadius: 0.12, ballScale: 1.2 },
+      visuals: { playerScale: 1.2, ballRadius: 0.12, ballScale: 1.2, referee: { shirt: 0x8a9099, shorts: 0x14161a, socks: 0x14161a } },
       /** Ritmo più alto: nel basket si cambia giocatore in continuazione. Punteggio in punti, non in gol. */
       director: {
         firstMainAt: 3, mainEvery: [8, 11],
@@ -455,7 +455,7 @@ const SPORTS: Record<SportId, { name: string; over: Overrides }> = {
       camera: { position: { x: 1.8, y: 5, z: 18 }, startYaw: -5.7, startPitch: -12, startFov: 46, fovMax: 64 },
       /** Tennis più permissivo: la pallina è veloce e piccola, si può tenere un po' più larga e arrivare un filo in ritardo. */
       scoring: { decisiveTooWide: 2, decisiveMissCoverage: 0.25, maxLate: 1.3 },
-      match: { clockMinutes: 30, runSpeed: 6, sprintSpeed: 7, accel: 18 },
+      match: { clockMinutes: 30, runSpeed: 6, sprintSpeed: 7, accel: 12 },
       /** Palla ingrandita quanto basta per seguirla (2,2 volte): 3,5 volte sembrava un'arancia. */
       visuals: { ballRadius: 0.034, ballScale: 2.2 },
       director: { firstMainAt: 3, mainEvery: [11, 15], distractionMinDist: 3, goalBudget: 999 },
@@ -468,8 +468,8 @@ const SPORTS: Record<SportId, { name: string; over: Overrides }> = {
       pitch: { length: 18, width: 9, goalName: 'Rete' },
       camera: { position: { x: 1.5, y: 4.5, z: 14 }, startYaw: -6.1, startPitch: -8, startFov: 46, fovMax: 66 },
       scoring: { decisiveTooWide: 2 },
-      match: { clockMinutes: 25, runSpeed: 4.5, sprintSpeed: 6, accel: 18 },
-      visuals: { playerScale: 1.1, ballRadius: 0.105, ballScale: 1.2 },
+      match: { clockMinutes: 25, runSpeed: 4.5, sprintSpeed: 6, accel: 12 },
+      visuals: { playerScale: 1.1, ballRadius: 0.105, ballScale: 1.2, referee: { shirt: 0xf2f2ee, shorts: 0x14161a, socks: 0x14161a } },
       director: { firstMainAt: 3, mainEvery: [11, 15], distractionMinDist: 3, goalBudget: 999 },
       crowd: { rowsFar: 6, rowsEnd: 4 },
     },
@@ -555,6 +555,8 @@ export const SPORT_LIST = Object.entries(SPORTS).map(([id, s]) => ({ id: id as S
 export const DRONE_ONLY = DRONE_SPORTS.includes(SPORT);
 /** Quota del pavimento attorno al campo (tribune, bordo campo). Il ring della boxe è rialzato di un metro: tutto il resto sta un metro sotto. */
 export const FLOOR_Y = SPORT === 'boxe' ? -1 : 0;
+/** Palazzetto al coperto (src/render/hall.ts): niente cielo, fari e tribuna scoperta. */
+export const INDOOR = SPORT === 'basket' || SPORT === 'pallavolo' || SPORT === 'boxe';
 
 const over = SPORTS[SPORT].over as Record<string, unknown>;
 for (const [k, v] of Object.entries(over)) {

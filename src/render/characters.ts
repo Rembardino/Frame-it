@@ -11,9 +11,10 @@ import { netContactPoint } from '../animation/motion';
 import { dressUniform, changeUniform } from './uniforms';
 import { boxingBoot } from './boxingBoots';
 import { boxingGlove } from './equipment';
+import { REACH as BOX_REACH } from '../sim/sports/boxing';
 import type { TeamKit } from '../teams';
 import { styleSkin } from './skin';
-import {CarolAppearance} from './carolAppearance';
+import { staffLook } from './staff';
 import { riderKit } from './cyclingKit';
 import { PlayerAppearance, playerLook } from './playerAppearance';
 import { gearBinder, gearGeometry, outfitFor } from './gear';
@@ -25,6 +26,19 @@ const templates = new Map<string,Promise<THREE.Group>>();
 type Clip = typeof manifest.clips[number] & { cycle?: number; travel?: number[]; hand?: string; since?: number; retired?: Record<string,number>; added?: Record<string,number> };
 const pools = new Map<string,Clip[]>();
 for (const clip of manifest.clips as Clip[]) for (const group of clip.groups) pools.set(group,[...(pools.get(group) ?? []),clip]);
+/**
+ * Boxing: the reaction follows the punch that landed. Before, one of a dozen head hits was picked at random, so a light jab
+ * could stagger like a knockout hook and an uppercut could look like a slap from the side.
+ */
+const HIT_REACTIONS: Record<string,string[]> = {
+  // Chosen by eye on artifacts/recoil-sheet.mjs; the generic RPG hits drop the guard and the flailing ones read as a knockout.
+  boxingHitLight: ['light_hit_to_head','medium_hit_to_head','medium_hit_to_head_2_'],
+  boxingHitSide: ['head_hit_1_','head_hit_2_'],
+  boxingHitUpper: ['receive_uppercut_to_the_face','receiving_an_uppercut'],
+  boxingHitBody: ['hit_to_body','rib_hit_1_'],
+  boxingHitKidney: ['kidney_hit','big_kidney_hit'],
+};
+for (const [group, ids] of Object.entries(HIT_REACTIONS)) pools.set(group, ids.map(id=>(manifest.clips as Clip[]).find(c=>c.id===id)).filter((c): c is Clip=>!!c));
 export function resolveAssetClip(m: AssetMotion | null) {
   if(!m)return undefined;
   // A saved replay keeps the pool of its own catalog, so the modulo below picks the same clip it did when recorded.
@@ -33,11 +47,11 @@ export function resolveAssetClip(m: AssetMotion | null) {
 }
 /** Played at their own speed around the contact instead of squeezing the whole clip into the gesture. */
 const STRIKES=['boxingJab','boxingHook','boxingBodyJab','footballShot','footballPass'];
-const REACTIONS=['boxingRecoil','boxingRecoilHead','boxingRecoilBody','boxingBlock'];
+const REACTIONS=['boxingRecoil','boxingRecoilHead','boxingRecoilBody','boxingBlock',...Object.keys(HIT_REACTIONS)];
 /** Expressive gestures keep close to their own pace (at most 1.4× faster or 0.6× slower) instead of filling the pose exactly. */
 const NATURAL=/^(celebration|golfVictory|dejected|golfBad|keeperDirect|officialYes|officialPoint|talk|phone|shove|refCount|trip|mascotReact|boxingEntry|entry|footballEntry|footballReceive|footballTrick|footballTurn)$/;
 /** Groups whose feet stay on the floor: the root follows the lowest sole. */
-const PLANTED=/^(golfDrive|golfChip|golfPutt|idle|sidelineIdle|talk|officialYes|shove|footballIdle|footballPass|footballShot|boxingJab|boxingBodyJab|boxingHook|boxingCombo|boxingRecoil|boxingRecoilHead|boxingRecoilBody|boxingBlock|walk|backward|stepLeft|stepRight|backwardSlow|stepLeftSlow|stepRightSlow|keeperIdle|keeperStep|keeperCarry)$/;
+const PLANTED=/^(golfDrive|golfChip|golfPutt|idle|sidelineIdle|talk|officialYes|shove|footballIdle|footballPass|footballShot|boxingJab|boxingBodyJab|boxingHook|boxingCombo|boxingRecoil|boxingRecoilHead|boxingRecoilBody|boxingBlock|boxingSlip|walk|backward|stepLeft|stepRight|backwardSlow|stepLeftSlow|stepRightSlow|keeperIdle|keeperStep|keeperCarry)$/;
 /** Seconds a gait takes to fade into the next one (walk, strafe, backpedal, idle...). */
 const GAIT_FADE=.24;
 const GAIT_POSES=['normal','guard','sprint','celebrate','dance'];
@@ -46,22 +60,38 @@ const GAIT_POSES=['normal','guard','sprint','celebrate','dance'];
  * striking one, the rig's left); hold = on the ball from the start to the release, always = for the whole gesture (else only around
  * the contact); grip = half the distance between the hands in metres (else the procedural wrists, a shoulder width apart).
  */
-const TOUCH: Record<string,{both?:boolean;hold?:boolean;always?:boolean;grip?:number}>={
+const TOUCH: Record<string,{both?:boolean;hold?:boolean;always?:boolean;grip?:number;racket?:boolean}>={
   basketShoot:{both:true,hold:true,grip:.15},basketDunk:{both:true,hold:true,grip:.15},basketPass:{both:true,hold:true,grip:.15},
   basketCatch:{both:true,always:true,grip:.15},
-  volleySpike:{},volleyServe:{},volleyBlock:{both:true},volleyDig:{both:true,grip:.05},volleySet:{both:true,grip:.125}};
+  volleySpike:{},volleyServe:{},volleyBlock:{both:true},volleyDig:{both:true,grip:.05},volleySet:{both:true,grip:.125},
+  // racket = the hand also takes the procedural wrist's turn: the strings face the ball the simulation hits.
+  tennisForehand:{racket:true},tennisBackhand:{racket:true},tennisServe:{racket:true}};
 const live=new WeakMap<Actor,Character>();
-export const isHumanModel=(name: string)=>['footballer','rpg-boxer','athlete-tee','athlete-polo','athlete-carol'].includes(name);
+/** Kicking foot of each shot/pass clip, measured once on the rig (the supplied kicks mix left- and right-footed takes). */
+const kickFeet=new Map<string,'Left'|'Right'>();
+const KICKS=/^(footballShot|footballPass)$/;
+/**
+ * Slerp along the path chosen when the blend started (sign = +1 or -1 on b), without three's "shortest path" test each frame:
+ * an arm going from down at the side to overhead turns almost half a circle, and with the test the path flipped half-way
+ * through the blend (the arm jumped to the other side of the body). out may be b.
+ */
+function slerpPath(a: THREE.Quaternion, b: THREE.Quaternion, t: number, sign: number, out: THREE.Quaternion) {
+  const bx=b.x*sign,by=b.y*sign,bz=b.z*sign,bw=b.w*sign;
+  const cos=THREE.MathUtils.clamp(a.x*bx+a.y*by+a.z*bz+a.w*bw,-1,1);
+  if(Math.abs(cos)>.9995)return out.set(a.x+(bx-a.x)*t,a.y+(by-a.y)*t,a.z+(bz-a.z)*t,a.w+(bw-a.w)*t).normalize();
+  const theta=Math.acos(cos),sin=Math.sin(theta),wa=Math.sin((1-t)*theta)/sin,wb=Math.sin(t*theta)/sin;
+  return out.set(a.x*wa+bx*wb,a.y*wa+by*wb,a.z*wa+bz*wb,a.w*wa+bw*wb).normalize();
+}
+export const isHumanModel=(name: string)=>['footballer','rpg-boxer','athlete-tee','athlete-polo'].includes(name);
 function modelForActor(a: Actor) {
   if(a.look==='mascot')return FANTASY[(a.appearance??a.id)%FANTASY.length];
   const athlete=!['ref','coach','fan','steward','spectator'].includes(a.role);
   if(athlete&&SPORT==='boxe')return 'rpg-boxer';
-  // Women play tennis and golf (polo and skirt); basket and volleyball teams are men.
-  if(athlete&&a.team===1&&['tennis','golf'].includes(SPORT))return 'athlete-carol';
   // Football kit only for football: T-shirt and shorts elsewhere, polo and trousers for golfers and officials.
   if(athlete&&SPORT==='golf')return 'athlete-polo';
   if(athlete&&SPORT!=='calcio')return 'athlete-tee';
-  if(!athlete&&['coach','steward','spectator'].includes(a.role)&&a.id%2===1)return 'athlete-carol';
+  // Allenatori vestiti per sport (render/staff.ts): giacca, tuta, polo, maglione, secondi della boxe.
+  const staff=staffLook(a);if(staff)return staff.model;
   if(a.role==='spectator'||a.role==='fan')return a.id%4===0?'athlete-polo':'athlete-tee';
   if(a.role==='coach'||a.role==='steward'||(a.role==='ref'&&SPORT!=='calcio'))return 'athlete-polo';
   return 'footballer';
@@ -132,16 +162,22 @@ export class Character {
   private bootSoles: THREE.Mesh[]=[];
   private wardrobe: Promise<void>[]=[];
   private scale=1;
-  private carol?: CarolAppearance;
   private appearance?: PlayerAppearance;
   /** Looping gaits with their weight smoothed in time: the selection (assetMotion) switches at thresholds of speed and direction. */
   private gaits=new Map<string,{motion:AssetMotion;w:number;target:number}>();
   private gaitPose=false;
   private dribble=0;
+  /** Boxing: the hand of the last punch thrown ('Left' | 'Right'), read by the opponent to know which side the blow came from. */
+  private strikeHand: 'Left'|'Right'|undefined;
+  /** World turn of the racket hand in the procedural pose (the one whose strings meet the ball), for the tennis clips. */
+  private racketGrip=new THREE.Quaternion();
   private gear?: {source:THREE.Group;mesh?:THREE.SkinnedMesh};
   /** What was on screen in the last frame: a new gesture blends in from there, whatever was half-way through. */
   private shownQ: THREE.Quaternion[] = [];
   private fromQ: THREE.Quaternion[] = [];
+  /** Per joint: which way round the blend from fromQ goes (0 = not chosen yet), and the signed target of the last frame. */
+  private fromSign: number[] = [];
+  private fromTarget: THREE.Quaternion[] = [];
   private shown={time:NaN,hip:0,floor:0,blend:Infinity};
   private from={mode:0,hip:0,floor:0};
   /** The live memory, set aside while a recorded frame is shown (replay, album thumbnail, photo of a missed moment). */
@@ -150,9 +186,9 @@ export class Character {
 
   static async create(actor: Actor, driver: Athlete) {
     const name = modelForActor(actor);
-    // Capi modellati in Blender sul modello in maglietta: canotta, ginocchiere, calzini, polsini, suole (render/gear.ts).
-    const dressed=name==='athlete-tee'&&!!outfitFor(actor,CONFIG.teams[actor.team]);
-    const [template,,gear] = await Promise.all([characterTemplate(name),loadAnimations(),dressed?characterTemplate('gear-tee'):undefined]);
+    // Capi modellati in Blender sul modello: canotta, ginocchiere, calzini, polsini, suole; per lo staff giacca, tuta, cravatta... (render/gear.ts).
+    const dressed=(name==='athlete-tee'||name==='athlete-polo')&&!!outfitFor(actor,CONFIG.teams[actor.team])?.pieces.length;
+    const [template,,gear] = await Promise.all([characterTemplate(name),loadAnimations(),dressed?characterTemplate(name.replace('athlete-','gear-')):undefined]);
     const character=new Character(template,name,actor,driver,gear);
     await Promise.all(character.wardrobe);
     return character;
@@ -194,6 +230,7 @@ export class Character {
     this.prevQ=this.joints.map(()=>new THREE.Quaternion());
     this.shownQ=this.joints.map(()=>new THREE.Quaternion());
     this.fromQ=this.joints.map(()=>new THREE.Quaternion());
+    this.fromTarget=this.joints.map(()=>new THREE.Quaternion());
     if(this.hip){
       this.hipHeight=this.hip.bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(this.model.matrixWorld.clone().invert()).y;
       this.hipUp.applyQuaternion(this.hip.parent);
@@ -202,7 +239,7 @@ export class Character {
     if(ankle)this.ankleHeight=ankle.bone.getWorldPosition(new THREE.Vector3()).y;
     if(gear)this.wear(gear,actor);
     this.style(actor);
-    if(isHumanModel(name)&&name!=='athlete-carol')this.appearance=new PlayerAppearance(this.model,this.norm,actor,
+    if(isHumanModel(name))this.appearance=new PlayerAppearance(this.model,this.norm,actor,
       player&&SPORT==='ciclismo'?riderKit(actor,CONFIG.teams[actor.team]).shirt:undefined);
     // La calotta rasata del modello semplificato affondava a chiazze nella testa: la rasatura è dipinta sul cuoio capelluto (skin.ts).
     if(name==='rpg-boxer')this.model.traverse(o=>{if(/Hair_Buzzed/.test(o.name))o.visible=false;});
@@ -218,9 +255,6 @@ export class Character {
     const torsoProps=driver.torso.children.filter(o=>!(o instanceof THREE.Group));
     for(const prop of torsoProps)prop.position.y-=.25;
     this.socket('Spine2',torsoProps);
-    if(name==='athlete-carol'){
-      this.carol=new CarolAppearance(this.model,this.norm);this.carol.apply(actor.appearance??actor.id);
-    }
     driver.body.visible=false;
     this.root.userData.character=name;
     live.set(actor,this);
@@ -253,9 +287,10 @@ export class Character {
     this.model.updateMatrixWorld(true);
   }
 
-  private physique(mesh: THREE.Mesh, id: number) {
-    if(!/Body|Shirt|Shorts|Hair|Brow|Eyes|Eyelash|Gear/.test(mesh.name))return;
-    const key=`${mesh.geometry.uuid}:${id%14}`;let geometry=physiques.get(key);
+  /** belly 0..1: pancia (allenatori e staff). */
+  private physique(mesh: THREE.Mesh, id: number, belly=0) {
+    if(!/Body|Shirt|Shorts|Pants|Hair|Brow|Eyes|Eyelash|Gear/.test(mesh.name))return;
+    const key=`${mesh.geometry.uuid}:${id%14}:${belly}`;let geometry=physiques.get(key);
     if(!geometry){
       geometry=mesh.geometry.clone();
       const frame=new THREE.Matrix4().copy(this.model.matrixWorld).invert().multiply(mesh.matrixWorld),inverse=frame.clone().invert();
@@ -272,6 +307,11 @@ export class Character {
         const build=1+(breadth-1)*(gearMesh?THREE.MathUtils.smoothstep(y,.04,.12):1);
         point.x*=THREE.MathUtils.lerp(1+(build-1)*torso,face*(1+(jaw-1)*lowerFace),head);
         point.z*=1+(build-1)*.32*(1-head)+(depth-1)*head;
+        if(belly){
+          // Pancia: in avanti sul davanti del busto, un po' più larga ai fianchi.
+          const around=Math.exp(-(((y-1.1)/.15)**2)),front=THREE.MathUtils.smoothstep(point.z*this.norm,-.04,.06)*(1-THREE.MathUtils.smoothstep(Math.abs(point.x*this.norm),.1,.24));
+          point.z+=belly*.075*around*front/this.norm;point.x*=1+belly*.09*Math.exp(-(((y-1.02)/.16)**2))*torso;
+        }
         point.applyMatrix4(inverse);positions.setXYZ(i,point.x,point.y,point.z);
       }
       geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();physiques.set(key,geometry);
@@ -314,30 +354,32 @@ export class Character {
     const look=playerLook(a);
     const player=!['ref','coach','fan','steward','spectator'].includes(a.role);
     const boxer=player&&SPORT==='boxe';
+    const staff=staffLook(a);
     const costume=a.role==='spectator'&&a.look?({banana:0xffd83a,dino:0x3fa34d,clown:0xff3b3b,astronaut:0xeef0f2} as Record<string,number>)[a.look]:undefined;
     const shirt=a.role==='ref'?CONFIG.visuals.referee.shirt:a.role==='steward'?CONFIG.visuals.steward.shirt
-      :a.role==='fan'?CONFIG.visuals.fan.shirt:a.role==='gk'?kit.keeper:a.role==='coach'?kit.socks
+      :a.role==='fan'?CONFIG.visuals.fan.shirt:a.role==='gk'?kit.keeper:staff?staff.shirt:a.role==='coach'?kit.socks
       :a.role==='spectator'?costume??[0xff3b5c,0xffd400,0x00c2ff,0xff7a00,0x39e639,0xff4fd8][id%6]:kit.shirt;
     this.model.traverse(o=>{
       if(!(o as THREE.Mesh).isMesh)return;const mesh=o as THREE.Mesh;
       const original=mesh.material as THREE.MeshStandardMaterial;const mat=original.clone();mesh.material=mat;
       mat.roughness=.85;mat.metalness=0;mesh.castShadow=true;
-      if(player&&this.name!=='athlete-carol')this.physique(mesh,id);
+      if(player||staff)this.physique(mesh,id,staff?.belly);
       if(/Shirt/i.test(mesh.name))mat.color.setHex(shirt);
-      else if(/Shorts|Pants|Skirt/i.test(mesh.name))mat.color.setHex(a.role==='ref'?CONFIG.visuals.referee.shorts:a.role==='coach'?0x202938:costume??kit.shorts);
+      else if(/Shorts|Pants|Skirt/i.test(mesh.name))mat.color.setHex(a.role==='ref'?CONFIG.visuals.referee.shorts:staff?staff.legs:a.role==='coach'?0x202938:costume??kit.shorts);
       else if(/Socks/i.test(mesh.name))mat.color.setHex(a.role==='ref'?CONFIG.visuals.referee.socks:kit.socks);
-      else if(/Shoes/i.test(mesh.name)){mat.color.setHex(SHOES[id%SHOES.length]);if(player&&SPORT==='boxe')mesh.visible=false;}
+      else if(/Shoes/i.test(mesh.name)){mat.color.setHex(staff?.shoes??SHOES[id%SHOES.length]);if(player&&SPORT==='boxe')mesh.visible=false;}
       else if(/Body/i.test(mesh.name))mat.color.setHex(look.skin);
       else if(/Brow/i.test(mesh.name))mat.color.setHex(look.hair);
       else if(/Beard/.test(mesh.name)){mat.color.setHex(look.hair);mat.alphaTest=.45;mat.transparent=false;mesh.visible=false;}
       else if(/Hair/i.test(mesh.name)) {
         mat.color.setHex(look.hair);mat.alphaTest=.45;mat.transparent=false;
-        mesh.visible=this.name==='athlete-carol';
+        mesh.visible=false;
       }
       if(/Eyelashes/i.test(mesh.name)){mat.alphaTest=.4;mat.transparent=false;}
       // Capelli e barba dei pugili sono geometria piena: col ritaglio alfa restavano a chiazze sulla testa.
       if(this.name==='rpg-boxer'&&/Hair|Beard/.test(mesh.name))mat.alphaTest=0;
-      if(this.name!=='athlete-carol'&&/Body|Hair/.test(mesh.name))styleSkin(mat,mesh,this.model,this.norm,id,look.hair,
+      // Lo staff: barba dipinta (id%3===1) solo se il suo tipo la prevede, mai tatuaggi.
+      if(/Body|Hair/.test(mesh.name))styleSkin(mat,mesh,this.model,this.norm,staff?(staff.beard?1:2):id,look.hair,
         boxer&&/Body/.test(mesh.name)?this.trunks(kit):undefined,this.name==='rpg-boxer'&&/Body/.test(mesh.name)?(look.style===1?.82:.55):0);
       if(player&&/Shirt/.test(mesh.name))this.wardrobe.push(dressUniform(mesh,this.model,kit,
         ['calcio','basket','pallavolo','ciclismo'].includes(SPORT)?id%99+1:0,['basket','pallavolo'].includes(SPORT),a.role==='gk'));
@@ -398,7 +440,8 @@ export class Character {
 
   private sample(m: AssetMotion | null, target: THREE.Quaternion[], weight=1): number | null {
     const clip=resolveAssetClip(m);if(!m||!clip)return null;
-    const mirror=!!m.side&&(m.group==='keeperStep'?!!clip.travel&&Math.sign(clip.travel[0])!==m.side
+    // Kicks: the procedural wind-up loads the right leg, so a left-footed take is mirrored into a right-footed one.
+    const mirror=KICKS.test(m.group)?this.kickFoot(clip)==='Left':!!m.side&&(m.group==='keeperStep'?!!clip.travel&&Math.sign(clip.travel[0])!==m.side
       :!!clip.direction&&m.side!==clip.direction&&/keeper(Dive|Block)/.test(m.group));
     let u=m.loop?m.time%1:Math.min(1,Math.max(0,m.time/Math.max(.001,m.duration)));
     if(m.loop&&m.travel!==undefined&&clip.cycle)u=((m.travel/(clip.cycle*this.scale))%1+1)%1;
@@ -430,6 +473,28 @@ export class Character {
     }
     const y=clip.bones.length*4;
     return THREE.MathUtils.lerp(animationData[clip.offset+lo*clip.stride+y],animationData[clip.offset+hi*clip.stride+y],mix)/manifest.hipScale;
+  }
+
+  /** Which foot strikes the ball in a kick clip: the one that moves most in the last tenth of a second before the contact. */
+  private kickFoot(clip: Clip) {
+    let foot=kickFeet.get(clip.id);if(foot)return foot;
+    const indices=new Map(clip.bones.map((n,i)=>[n,i])),saved=this.joints.map(j=>j.bone.quaternion.clone());
+    const feet=(frame: number)=>{
+      for(const joint of this.joints){
+        const index=indices.get(joint.name);if(index===undefined)continue;
+        this.q0.fromArray(animationData,clip.offset+frame*clip.stride+index*4).normalize().premultiply(joint.parent).multiply(joint.world);
+        joint.bone.quaternion.copy(this.q0);
+      }
+      this.model.updateWorldMatrix(true,true);
+      // In the model's own space (+z forwards), where the feet are measured against the hips, not the ground.
+      return ['LeftFoot','RightFoot'].map(n=>this.model.worldToLocal(this.joints.find(j=>j.name===n)!.bone.getWorldPosition(new THREE.Vector3())));
+    };
+    const contact=Math.round(clip.contact/clip.duration*(clip.frames-1)),before=Math.max(0,contact-Math.max(2,Math.round(.1/clip.duration*(clip.frames-1))));
+    const [l0,r0]=feet(before),[l1,r1]=feet(contact);
+    // The kicking foot swings forwards into the ball; the standing foot is planted (or, in a run-up, moves back under the body).
+    foot=l1.z-l0.z>r1.z-r0.z?'Left':'Right';kickFeet.set(clip.id,foot);
+    this.joints.forEach((j,i)=>j.bone.quaternion.copy(saved[i]));this.model.updateWorldMatrix(true,true);
+    return foot;
   }
 
   private calibrateGolf(m: AssetMotion, actor: Actor, time: number, actorRoot: THREE.Group) {
@@ -477,11 +542,46 @@ export class Character {
     end.quaternion.copy(end.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep));
   }
 
+  /** Turns a bone about an axis of the model (x = the character's left, y = up, z = forwards), on top of its pose. */
+  private turnBone(name: string, axis: THREE.Vector3, angle: number) {
+    const bone=this.joints.find(j=>j.name===name)?.bone;if(!bone||!angle)return;
+    this.model.updateWorldMatrix(true,true);
+    const inverse=this.model.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const world=bone.getWorldQuaternion(new THREE.Quaternion()).premultiply(inverse).premultiply(this.q1.setFromAxisAngle(axis,angle));
+    const parent=bone.parent!.getWorldQuaternion(new THREE.Quaternion()).premultiply(inverse).invert();
+    bone.quaternion.copy(parent.multiply(world));
+  }
+
+  /**
+   * The physical answer to a blow, on top of the reaction clip: the head snaps away from the punch (back for a straight, round
+   * for a hook, up for an uppercut) or the trunk folds on a body shot, peaks after 70 ms and settles back with a damped rebound.
+   * It reads only the pose and its clock (and the punching hand), so a replay shows it the same.
+   */
+  private hitSnap(actor: Actor) {
+    const g=actor.gesture??'';if(g==='boxingBlock')return;
+    const t=actor.poseTime,tau=.07,k=(t/tau)*Math.exp(1-t/tau)-.18*Math.sin(Math.min(Math.PI,Math.max(0,(t-.16)/.3*Math.PI)));
+    if(Math.abs(k)<.005)return;
+    const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
+    const from=actor.faceTarget?live.get(actor.faceTarget)?.strikeHand:undefined;
+    // A blow from the attacker's left lands on this boxer's right: the head turns (and tilts) to his left.
+    const side=from==='Left'?1:from==='Right'?-1:0;
+    if(/Body|Kidney/.test(g)){
+      this.turnBone('Spine',X,.22*k);this.turnBone('Spine1',X,.16*k);this.turnBone('Head',X,.12*k);
+      this.turnBone('Spine1',Z,-side*.12*k);
+    }else{
+      const hook=/Side/.test(g),upper=/Upper/.test(g);
+      this.turnBone('Spine2',X,-(upper?.16:.09)*k);
+      this.turnBone('Neck',X,-(upper?.42:hook?.12:.3)*k);
+      this.turnBone('Head',Y,side*(hook?.55:.14)*k);
+      this.turnBone('Head',Z,-side*(hook?.22:.06)*k);
+    }
+  }
+
   /** Around the contact frame the punching glove meets the opponent's face (or body) instead of the clip's empty air. */
   private landPunch(m: AssetMotion, actor: Actor) {
     const clip=resolveAssetClip(m),target=actor.faceTarget,opponent=target&&live.get(target);
-    if(!clip?.hand||!opponent||['crouch','fall','getUp'].includes(target.pose))return;
-    const w=1-THREE.MathUtils.smoothstep(Math.abs(m.time-m.contact*m.duration),0,.16);if(w<=0)return;
+    if(!clip?.hand||!opponent||['crouch','fall','getUp'].includes(target.pose)||actor.pos.distanceTo(target.pos)>BOX_REACH)return;
+    const w=1-THREE.MathUtils.smootherstep(Math.abs(m.time-m.contact*m.duration),0,.24);if(w<=0)return;
     const side=clip.hand.startsWith('Left')?'Left':'Right',hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;
     const aim=opponent.joints.find(j=>j.name===(m.group==='boxingBodyJab'?'Spine1':'Head'))?.bone;if(!hand||!aim)return;
     this.model.updateWorldMatrix(true,true);
@@ -511,7 +611,8 @@ export class Character {
     for(const [side,target]of (touch.both?[['Left',left],['Right',right]]:[['Left',left]]) as [string,THREE.Vector3][]){
       const hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;if(!hand)continue;
       this.model.updateWorldMatrix(true,true);
-      this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand.getWorldPosition(new THREE.Vector3()).lerp(target,w));
+      const turn=touch.racket?hand.getWorldQuaternion(new THREE.Quaternion()).slerp(this.racketGrip,w):undefined;
+      this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand.getWorldPosition(new THREE.Vector3()).lerp(target,w),turn);
     }
   }
 
@@ -559,7 +660,6 @@ export class Character {
 
   /** ball = where the ball is while this actor holds it. */
   update(actor: Actor, time: number, carrying: boolean, driver: Athlete, actorRoot: THREE.Group, ball?: THREE.Vector3) {
-    this.carol?.apply(actor.appearance??actor.id);
     this.appearance?.apply(actor);
     this.root.position.y=0;this.scale=actorRoot.scale.y;
     actorRoot.updateWorldMatrix(true,true);
@@ -576,8 +676,12 @@ export class Character {
       }
     }
     const current=assetMotion(actor,time,carrying), previous=assetMotion(actor,time,carrying,true);
+    if(current&&TOUCH[current.group]?.racket){
+      this.model.updateWorldMatrix(true,true);this.joints.find(j=>j.name==='LeftHand')?.bone.getWorldQuaternion(this.racketGrip);
+    }
     // Strikes start already near contact: a long blend from the previous pose would land the boot or glove late.
-    const blend=THREE.MathUtils.smoothstep(actor.poseBlendTime,0,current&&STRIKES.includes(current.group)?.08:CONFIG.visuals.poseBlendSec);
+    // Pugni: un po' più lunga (il guantone va comunque sul bersaglio all'impatto, landPunch), altrimenti il braccio scattava a metà colpo.
+    const blend=THREE.MathUtils.smoothstep(actor.poseBlendTime,0,current&&STRIKES.includes(current.group)?(SPORT==='boxe'?.14:.08):CONFIG.visuals.poseBlendSec);
     const share=(m: AssetMotion|null)=>m?m.weight??1:0;
     // Looping gaits are cross-faded in time; a new gesture blends in from what was on screen when it started.
     const gaitNow=GAIT_POSES.includes(actor.pose)&&(!current||!!current.gait);
@@ -599,7 +703,7 @@ export class Character {
     if(!continuous)this.from.mode=0;
     else if(actor.poseBlendTime<this.shown.blend-1e-6){
       this.from.mode=gaitNow&&this.gaitPose?2:1;this.from.hip=this.shown.hip;this.from.floor=this.shown.floor;
-      for(let i=0;i<this.joints.length;i++)this.fromQ[i].copy(this.shownQ[i]);
+      for(let i=0;i<this.joints.length;i++){this.fromQ[i].copy(this.shownQ[i]);this.fromSign[i]=0;}
     }
     this.gaitPose=gaitNow;
     const fade=this.from.mode===2?1:blend;
@@ -636,7 +740,13 @@ export class Character {
     };
     let hipOffset=gaitNow?composeGaits(this.poseQ):compose(current,this.poseQ),floorWeight=gaitNow?gaitFloor:planted(current);
     if(fade<1&&this.from.mode===1){
-      for(let i=0;i<this.joints.length;i++)this.poseQ[i].copy(this.q0.copy(this.fromQ[i]).slerp(this.poseQ[i],fade));
+      for(let i=0;i<this.joints.length;i++){
+        // The way round is chosen on the first frame; after that the target only keeps the sign closest to its last frame
+        // (clip samples can flip between q and -q, the same turn).
+        const sign=this.fromSign[i]?(this.poseQ[i].dot(this.fromTarget[i])>=0?1:-1):(this.fromQ[i].dot(this.poseQ[i])>=0?1:-1);
+        const q=this.poseQ[i];this.fromSign[i]=sign;this.fromTarget[i].set(q.x*sign,q.y*sign,q.z*sign,q.w*sign);
+        slerpPath(this.fromQ[i],q,fade,sign,q);
+      }
       hipOffset=THREE.MathUtils.lerp(this.from.hip,hipOffset,fade);floorWeight=THREE.MathUtils.lerp(this.from.floor,floorWeight,fade);
     }else if(fade<1){
       const before=compose(previous,this.prevQ);
@@ -660,6 +770,8 @@ export class Character {
       this.root.position.y*=floorWeight;
       this.root.updateWorldMatrix(true,true);
     }
+    if(current&&STRIKES.includes(current.group)){const hand=resolveAssetClip(current)?.hand;if(hand)this.strikeHand=hand.startsWith('Left')?'Left':'Right';}
+    if(SPORT==='boxe'&&actor.pose==='recoil')this.hitSnap(actor);
     if(current&&/^boxing(Jab|BodyJab|Hook)$/.test(current.group))this.landPunch(current,actor);
     if(current&&TOUCH[current.group])this.touchBall(current,driver,blend);
     // Basket: la mano dal lato della palla accompagna il palleggio (su con la palla, ferma all'altezza del fianco quando scende).

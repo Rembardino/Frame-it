@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
-const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'});await server.listen();
+const server=await createServer({cacheDir:'node_modules/.vite-check-characters',server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error'});await server.listen();
 const browser=await chromium.launch({headless:true,...(existsSync(chromium.executablePath())?{}:{executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'})});
 const out='artifacts/characters';await mkdir(out,{recursive:true});
 const sports=process.argv.slice(2).length?process.argv.slice(2):['calcio','basket','boxe','tennis','pallavolo','golf','ciclismo','vela'];
@@ -72,7 +72,7 @@ try{
   });
   await page.screenshot({path:`${out}/${sport}.png`});assert.deepEqual(errors,[],`${sport}: browser errors`);assert(result.characters.length>0);assert(result.clips>=160);
   assert(result.soleDrift<.2,`${sport}: feet drift ${result.soleDrift.toFixed(2)} m from the floor between rendered frames`);assert.deepEqual(result.poolErrors,[],'Replay pools changed');assert(result.gloveGap<.15,`Jab glove stops ${result.gloveGap.toFixed(2)} m from the face`);assert(!result.guard4.includes('idle_1_'),'Catalog 4 boxing guard must not use the arms-down idle');assert(result.allHumans,`${sport}: fantasy athlete`);assert(result.crowdParts>0,`${sport}: procedural crowd`);assert(result.replayError<1e-7,`${sport}: replay changed imported joint transforms`);
-  assert.equal(result.selectedModel,sport==='boxe'?'rpg-boxer':['tennis','golf'].includes(sport)?'athlete-carol':sport==='calcio'?'footballer':'athlete-tee',`${sport}: expected imported body`);
+  assert.equal(result.selectedModel,sport==='boxe'?'rpg-boxer':sport==='golf'?'athlete-polo':sport==='calcio'?'footballer':'athlete-tee',`${sport}: expected imported body`);
   // The football kit stays in football: the other sports dress their men in a T-shirt or a polo.
   if(sport!=='calcio'&&sport!=='boxe')assert(result.characters.some(c=>c.name===(sport==='golf'?'athlete-polo':'athlete-tee')),`${sport}: sportswear body missing`);
   assert.equal(result.legacy,'cross_punch','Old recordings must preserve the original animation pool');assert(result.added.startsWith('quaternius_'),'New recordings must reach the added variations');

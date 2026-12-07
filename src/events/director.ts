@@ -398,7 +398,8 @@ export class Director {
       if (this.start(this.pendingDilemma.def)) this.dilemmas++;
       this.pendingDilemma = null;
     }
-    if (m.phase !== 'play' || this.active.some((i) => i.def.exclusive)) return;
+    // Giochi di rete: anche fra un punto e l'altro, quando tutti sono ai posti della battuta (i copioni che cominciano col servizio).
+    if ((m.phase !== 'play' && !m.sportSimulation?.atServe?.()) || this.active.some((i) => i.def.exclusive)) return;
 
     const mainActive = this.active.some((i) => i.def.category === 'main' && !i.def.trigger);
     // Evento raro: solo in un momento tranquillo, una volta a partita.
@@ -407,7 +408,10 @@ export class Director {
       // Se adesso non si può (nel golf: non si è su un tee di par 3), si riprova.
       if (def && this.start(def)) { this.rareAt = Infinity; return; }
     }
-    if (now >= this.nextMain && !mainActive) {
+    // Giochi di rete: i copioni col servizio possono partire solo a inizio punto; se il prossimo è vicino si usa questa battuta,
+    // invece di aspettare la fine di un intero scambio.
+    const serveWindow = !!m.sportSimulation?.atServe?.() && now >= this.nextMain - 6;
+    if ((now >= this.nextMain || serveWindow) && !mainActive) {
       const def = this.pick('main');
       const inst = def && this.start(def);
       if (inst) {
@@ -468,6 +472,18 @@ export class Director {
     } else {
       attack = SPORT === 'ciclismo' ? 0 : scorer ? scorer.team : Math.random() < 0.5 ? 0 : 1;
     }
+    // Giochi di rete: il primo colpo del copione spetta a chi toccherà davvero la palla. Prima la squadra era a caso, e la palla
+    // "scivolava" attraverso il campo fino a un giocatore che non l'aveva.
+    const first = def.steps.find((s): s is Extract<Step, { do: 'sport' }> => s.do === 'sport');
+    const next = first && !needsHolder ? m.sportSimulation?.nextToPlay?.() ?? null : null;
+    const role0 = first ? def.roles[first.who] : undefined, opener = next && role0?.pick === 'player' ? role0 : null;
+    if (next && opener) {
+      // Un copione che comincia col servizio parte solo a inizio punto (prima il ricevitore si metteva a battere a metà scambio);
+      // uno che comincia con un colpo di scambio, solo durante lo scambio.
+      const serving = first!.action === 'serve' || first!.action === 'ace';
+      if (serving !== !!m.sportSimulation?.atServe?.()) return null;
+      attack = opener.side === 'attack' ? next.team : (1 - next.team) as TeamId;
+    }
     const mirror = def.fixedSide || Math.random() < 0.5 ? 1 : -1;
     const roles = new Map<string, Actor>();
     const taken = new Set<Actor>();
@@ -495,7 +511,7 @@ export class Director {
           } else {
             c.sort(() => Math.random() - 0.5);
           }
-          a = c[0] ?? null;
+          a = opener && next && name === first!.who ? (c.includes(next) ? next : null) : c[0] ?? null;
           break;
         }
       }

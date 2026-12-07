@@ -349,7 +349,9 @@ export class Match {
     this.extras.push(this.referee);
     // Allenatori nell'area tecnica, sul lato lontano dalla camera.
     for (const team of [0, 1] as TeamId[]) {
-      const c = makeActor(id++, team, 'coach', { x: (team === 0 ? -7 : 7) * (L / 60), z: -(W / 2 + 1.8) });
+      // Tennis: verso il fondo del proprio lato, non sotto il seggiolone dove stanno le sedie dei giocatori.
+      const c = makeActor(id++, team, 'coach', SPORT === 'tennis' ? { x: (team === 0 ? -1 : 1) * (L / 2 - 2.5), z: -(W / 2 + 2.3) }
+        : { x: (team === 0 ? -7 : 7) * (L / 60), z: -(W / 2 + 1.8) });
       c.pos.set(c.base.x, 0, c.base.z);
       this.coaches.push(c);
       this.extras.push(c);
@@ -1094,7 +1096,8 @@ export class Match {
       if (c.scripted) continue;
       c.target.set(c.base.x + Math.sin(this.time * 0.25 + c.seed) * 2.5, 0, c.base.z);
       c.speedLimit = M.walkSpeed;
-      c.faceTarget = this.referee; // guardano verso il campo
+      // Camminando guardano dove vanno (prima scivolavano di lato coi passi da atleta), da fermi guardano il campo.
+      c.faceTarget = Math.hypot(c.vel.x, c.vel.z) > 0.25 ? null : this.referee;
       if (c.pose === 'normal' && Math.random() < 0.002) this.setPose(c, 'argue', 2, this.referee,c.team===1?'phone':undefined);
     }
   }
@@ -1323,7 +1326,10 @@ export class Match {
         const pose = receiver.pose === 'windUp' ? 'windUp' : 'receive';
         const contact = netContactPoint(receiver, this.time + remaining,
           pose === 'windUp' ? receiver.poseTime + remaining : 0.12, pose, 0.4);
-        f.arrival.lerpVectors(f.to, contact, THREE.MathUtils.smoothstep(u, 0.55, 1));
+        // Il punto d'arrivo segue le mani di chi riceve, ma a velocità limitata: quando girava col corpo la palla deviava anche
+        // di due metri in un fotogramma. Il poco che resta lo assorbe la presa (catchOffset).
+        const want = contact.lerp(f.to, 1 - THREE.MathUtils.smoothstep(u, 0.55, 1));
+        f.arrival.add(want.sub(f.arrival).clampLength(0, 9 * Math.max(flightDt, 1e-3)));
       }
       b.pos.lerpVectors(f.from, f.arrival ?? f.to, u);
       b.pos.y = Math.max(BALL_RADIUS, b.pos.y + 4 * f.arc * u * (1 - u));
@@ -1354,6 +1360,13 @@ export class Match {
       if (this.phase === 'play' && !this.ballScripted) {
         const c = this.nearest(b.pos, (a) => !a.scripted && !LOCKED.includes(a.pose));
         if (c && xzDist(c.pos, b.pos) < 0.9) this.giveBall(c);
+      }
+    } else if (b.state === 'dead' && BASKET && this.isStopped && !b.holder && (b.pos.y > BALL_RADIUS + 1e-3 || b.vel.y !== 0)) {
+      // Gioco fermo (invasione, fallo): la palla lasciata a mezz'aria cade e rimbalza sul parquet, non resta sospesa.
+      b.vel.y -= 9.8 * dt; b.pos.y += b.vel.y * dt;
+      if (b.pos.y < BALL_RADIUS) {
+        b.pos.y = BALL_RADIUS;
+        if (b.vel.y < -0.9) { b.vel.y *= -0.6; this.sound('bounce', b.pos, 0.4); } else b.vel.y = 0;
       }
     }
     b.spin += Math.hypot(b.pos.x - px, b.pos.z - pz) / BALL_RADIUS;
@@ -1428,7 +1441,9 @@ export class Match {
       const netPlayer = (SPORT === 'tennis' || SPORT === 'pallavolo') && this.actors.includes(a);
       const facingAction = freeThrowShooter || basketballRelease || (SPORT === 'boxe' && a.role === 'fwd') || (netPlayer && sp < 3.5) || !!a.faceTarget;
       const ownsBall = this.ball.holder === a;
-      const want = sp > 0.6 && !facingAction ? Math.atan2(a.vel.z, a.vel.x)
+      // Allenatori, steward e spettatori si girano verso dove camminano anche piano.
+      const stroller = ['coach', 'steward', 'spectator', 'fan'].includes(a.role);
+      const want = sp > (stroller ? 0.25 : 0.6) && !facingAction ? Math.atan2(a.vel.z, a.vel.x)
         : netPlayer && ownsBall && !a.faceTarget ? (a.team === 0 ? 0 : Math.PI)
         : Math.atan2(look.z - a.pos.z, look.x - a.pos.x);
       const turn = wrapAngle(want - a.heading) * (1 - Math.exp(-dt * 9));

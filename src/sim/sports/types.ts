@@ -24,6 +24,10 @@ export interface SportSimulation {
   readonly effects?: Effect[];
   update(dt: number): void;
   action(kind: SportAction, actor: Actor, target?: Actor): void;
+  /** Giochi di rete: chi toccherà la palla per primo (chi la riceve, chi la tiene, chi batterà): il primo colpo di un copione è suo. */
+  nextToPlay?(): Actor | null;
+  /** Giochi di rete: si è fra un punto e l'altro, pronti alla battuta (i copioni che cominciano col servizio partono solo ora). */
+  atServe?(): boolean;
   scoreText(): string;
   /** Maxischermo, quando il punteggio non è un solo numero (tennis: main = game vinti, extra = punti del game in corso). */
   board?(): { main: [string, string]; extra: [string, string] };

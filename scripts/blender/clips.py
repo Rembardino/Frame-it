@@ -33,14 +33,15 @@ def turn(*steps):
 
 
 def pose(lean=0, twist=0, side=0, head=0, look=0, hips=0, thigh=(0, 0), knee=(0, 0), foot=(0, 0), spread=(3, 3),
-         arm_l=(0, 8), elbow_l=10, wrist_l=0, arm_r=(0, 8), elbow_r=10, wrist_r=0, roll_l=0, roll_r=0):
+         arm_l=(0, 8), elbow_l=10, wrist_l=0, arm_r=(0, 8), elbow_r=10, wrist_r=0, roll_l=0, roll_r=0, pelvis=0):
     """
     One key pose. lean = trunk forwards, twist = trunk to its left, side = trunk tilted to its left, head = nod down, look = head to its left.
     thigh = knee raised forwards, knee = bend, foot = toes down (added to the angle that keeps the sole flat), spread = leg out to the side.
     arm = (raised forwards from hanging, away from the body), elbow = bend, wrist = bent palm-wards. Pairs are (left, right).
     roll = upper arm turned about its own length, so the elbow folds towards the middle of the body instead of straight ahead.
+    pelvis = hips turned to their left about the vertical (the legs turn with them: the feet pivot on the floor).
     """
-    p = {'Hips': turn(('x', hips))}
+    p = {'Hips': turn(('x', hips), ('y', pelvis))}
     for bone in ('Spine', 'Spine1', 'Spine2'):
         p[bone] = turn(('x', lean / 3), ('y', twist / 3), ('z', -side / 3))
     for bone in ('Neck', 'Head'):
@@ -156,7 +157,7 @@ CLIPS = {
     ]),
     # Volleyball spike (the game strikes with the rig's left hand): arms swing up, bow-and-arrow with the back arched and the heels up,
     # whip through the ball, follow-through across the body, landing on both feet.
-    'blender_volley_spike': dict(group='volleySpike', seconds=0.72, contact=0.32, hip=jump(0.98, 0.1), keys=[
+    'blender_volley_spike': dict(group='volleySpike', retired={'volleySpike': 7}, seconds=0.72, contact=0.32, hip=jump(0.98, 0.1), keys=[
         (0.00, pose(lean=16, head=-12, thigh=(30, 26), knee=(48, 44), arm_l=(-40, 10), elbow_l=15, arm_r=(-40, 10), elbow_r=15)),
         (0.13, pose(lean=2, head=-16, thigh=(4, 2), knee=(10, 8), foot=(36, 36), arm_l=(115, 14), elbow_l=30, arm_r=(120, 12), elbow_r=20)),
         (0.23, pose(lean=-13, twist=24, head=-14, thigh=(-6, -2), knee=(58, 46), foot=(30, 30), arm_l=(150, 34), elbow_l=105, wrist_l=-25, arm_r=(150, 10), elbow_r=12)),
@@ -164,6 +165,86 @@ CLIPS = {
         (0.44, pose(lean=16, twist=-26, head=2, thigh=(16, 18), knee=(26, 24), foot=(20, 20), arm_l=(64, -6), elbow_l=18, wrist_l=45, arm_r=(15, 14), elbow_r=40)),
         (0.70, pose(lean=9, twist=-8, head=0, thigh=(12, 12), knee=(18, 18), foot=(6, 6), arm_l=(28, 8), elbow_l=28, arm_r=(18, 10), elbow_r=30)),
         (1.00, pose(lean=12, head=2, thigh=(30, 28), knee=(50, 48), arm_l=(24, 10), elbow_l=34, arm_r=(22, 10), elbow_r=34)),
+    ]),
+    # Tennis (the rig's LEFT hand holds the racket, on the actor's -z side). Dritto: shoulders and hips coiled away, racket back and low,
+    # weight on the back leg; the legs and the hips start the swing, contact in front of the body, follow-through over the opposite shoulder.
+    'blender_tennis_forehand': dict(group='tennisForehand', since=7, seconds=0.55, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=14, twist=48, pelvis=16, head=-6, look=-30, thigh=(34, 22), knee=(56, 38), spread=(12, 10), foot=(0, 6),
+                    arm_l=(-12, 52), elbow_l=34, wrist_l=-20, roll_l=10, arm_r=(78, 16), elbow_r=24)),
+        (0.16, pose(lean=16, twist=34, pelvis=8, head=-8, look=-22, thigh=(36, 26), knee=(60, 44), spread=(12, 10), foot=(0, 6),
+                    arm_l=(-22, 46), elbow_l=26, wrist_l=-35, roll_l=14, arm_r=(70, 14), elbow_r=40)),
+        (0.32, pose(lean=14, twist=-4, pelvis=-10, head=-10, look=-14, thigh=(20, 34), knee=(32, 50), spread=(12, 10), foot=(18, 0),
+                    arm_l=(32, 44), elbow_l=14, wrist_l=-10, roll_l=-6, arm_r=(40, 18), elbow_r=80)),
+        (0.50, pose(lean=12, twist=-40, pelvis=-22, head=-6, look=-4, thigh=(12, 30), knee=(22, 44), spread=(11, 10), foot=(32, 0),
+                    arm_l=(78, -26), elbow_l=78, wrist_l=10, roll_l=-36, arm_r=(26, 22), elbow_r=95)),
+        (0.68, pose(lean=10, twist=-46, pelvis=-20, head=-4, look=0, thigh=(14, 28), knee=(24, 42), spread=(11, 10), foot=(26, 0),
+                    arm_l=(88, -44), elbow_l=118, wrist_l=20, roll_l=-50, arm_r=(22, 20), elbow_r=100)),
+        (1.00, pose(lean=12, twist=-6, pelvis=-4, head=-4, thigh=(26, 24), knee=(42, 40), spread=(11, 11),
+                    arm_l=(40, 14), elbow_l=60, arm_r=(36, 10), elbow_r=70)),
+    ]),
+    # Rovescio a una mano: shoulders turned the other way (the racket shoulder towards the ball), racket hand by the opposite hip with the
+    # free hand on the throat, step in, the arm uncoils straight through the ball and finishes high; the free arm opens behind for balance.
+    'blender_tennis_backhand': dict(group='tennisBackhand', since=7, seconds=0.55, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=16, twist=-58, pelvis=-18, head=-8, look=34, thigh=(24, 36), knee=(40, 58), spread=(10, 12), foot=(6, 0),
+                    arm_l=(34, -58), elbow_l=62, wrist_l=-10, roll_l=-20, arm_r=(22, -10), elbow_r=96, roll_r=10)),
+        (0.16, pose(lean=18, twist=-50, pelvis=-12, head=-10, look=28, thigh=(28, 38), knee=(46, 62), spread=(10, 12), foot=(6, 0),
+                    arm_l=(26, -60), elbow_l=50, wrist_l=-20, roll_l=-24, arm_r=(10, 2), elbow_r=70)),
+        (0.32, pose(lean=14, twist=-12, pelvis=4, head=-10, look=16, thigh=(36, 18), knee=(54, 28), spread=(10, 12), foot=(0, 16),
+                    arm_l=(56, -22), elbow_l=6, wrist_l=5, roll_l=-6, arm_r=(-20, 34), elbow_r=20)),
+        (0.50, pose(lean=10, twist=12, pelvis=12, head=-6, look=6, thigh=(32, 14), knee=(48, 24), spread=(10, 12), foot=(0, 24),
+                    arm_l=(118, 12), elbow_l=8, wrist_l=15, roll_l=10, arm_r=(-34, 48), elbow_r=14)),
+        (0.68, pose(lean=8, twist=16, pelvis=12, head=-4, thigh=(30, 16), knee=(46, 26), spread=(10, 12), foot=(0, 20),
+                    arm_l=(140, 22), elbow_l=14, wrist_l=20, roll_l=14, arm_r=(-30, 46), elbow_r=20)),
+        (1.00, pose(lean=12, twist=4, pelvis=2, head=-4, thigh=(26, 24), knee=(42, 40), spread=(11, 11),
+                    arm_l=(40, 14), elbow_l=60, arm_r=(36, 10), elbow_r=70)),
+    ]),
+    # Servizio: hands down together, the free arm tosses straight up while the racket swings back, trophy position on bent knees with the
+    # back arched, racket drop behind the head, the legs drive up into contact at full stretch, then the racket crosses down past the body.
+    'blender_tennis_serve': dict(group='tennisServe', since=7, seconds=1.5, contact=0.6, hip=lift((0, 0), (0.54, 0), (0.62, 0.16), (0.74, 0.02), (1, 0)), keys=[
+        (0.00, pose(lean=6, twist=26, pelvis=14, head=-6, thigh=(16, 10), knee=(26, 18), spread=(9, 9), foot=(0, 4),
+                    arm_l=(44, 12), elbow_l=40, arm_r=(46, 8), elbow_r=46)),
+        (0.16, pose(lean=4, twist=30, pelvis=16, head=-8, thigh=(12, 8), knee=(20, 14), spread=(9, 9), foot=(0, 4),
+                    arm_l=(12, 18), elbow_l=16, arm_r=(18, 8), elbow_r=10)),
+        (0.34, pose(lean=-6, twist=40, pelvis=18, side=-6, head=-26, thigh=(24, 22), knee=(40, 38), spread=(9, 9), foot=(10, 10),
+                    arm_l=(-24, 62), elbow_l=40, roll_l=20, arm_r=(150, 10), elbow_r=4, wrist_r=-10)),
+        (0.47, pose(lean=-14, twist=42, pelvis=16, side=-10, head=-32, thigh=(34, 36), knee=(58, 62), spread=(9, 9), foot=(18, 18),
+                    arm_l=(86, 82), elbow_l=104, wrist_l=-20, roll_l=40, arm_r=(162, 8), elbow_r=4)),
+        (0.55, pose(lean=-16, twist=30, pelvis=10, side=-8, head=-34, thigh=(10, 12), knee=(18, 20), spread=(8, 8), foot=(36, 36),
+                    arm_l=(118, 58), elbow_l=140, wrist_l=-30, roll_l=72, arm_r=(120, 8), elbow_r=20)),
+        (0.60, pose(lean=0, twist=-4, pelvis=-4, side=-4, head=-30, thigh=(2, 4), knee=(6, 8), spread=(7, 7), foot=(42, 42),
+                    arm_l=(176, 8), elbow_l=4, wrist_l=0, roll_l=10, arm_r=(70, 10), elbow_r=60)),
+        (0.74, pose(lean=30, twist=-40, pelvis=-20, head=-10, thigh=(34, 4), knee=(40, 12), spread=(8, 8), foot=(0, 30),
+                    arm_l=(30, -34), elbow_l=24, wrist_l=20, roll_l=-30, arm_r=(24, 12), elbow_r=70)),
+        (0.88, pose(lean=18, twist=-16, pelvis=-8, head=-4, thigh=(30, 22), knee=(44, 34), spread=(10, 10), foot=(0, 6),
+                    arm_l=(30, 4), elbow_l=40, arm_r=(30, 10), elbow_r=60)),
+        (1.00, pose(lean=12, twist=-4, pelvis=0, head=-4, thigh=(26, 24), knee=(42, 40), spread=(11, 11),
+                    arm_l=(40, 14), elbow_l=60, arm_r=(36, 10), elbow_r=70)),
+    ]),
+    # Schivata della boxe (slip), 0.45 s: from the guard the boxer dips on the knees and moves the head off the line, trunk tilted and
+    # a little forward, gloves still up at the chin, then comes back into the guard. Two takes, to its left and to its right.
+    'blender_boxing_slip_left': dict(group='boxingSlip', since=7, seconds=0.45, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=10, twist=-8, head=-6, thigh=(30, 24), knee=(46, 40), spread=(17, 17), arm_l=(52, 16), elbow_l=128, wrist_l=12, roll_l=18, arm_r=(48, 14), elbow_r=132, wrist_r=12, roll_r=18)),
+        (0.35, pose(lean=24, side=17, twist=10, head=-12, look=6, thigh=(52, 40), knee=(84, 66), spread=(18, 17), arm_l=(56, 12), elbow_l=134, wrist_l=12, roll_l=20, arm_r=(54, 12), elbow_r=136, wrist_r=12, roll_r=20)),
+        (0.62, pose(lean=21, side=13, twist=8, head=-10, look=4, thigh=(48, 38), knee=(76, 62), spread=(18, 17), arm_l=(55, 13), elbow_l=132, wrist_l=12, roll_l=20, arm_r=(52, 13), elbow_r=134, wrist_r=12, roll_r=20)),
+        (1.00, pose(lean=10, twist=-8, head=-6, thigh=(30, 24), knee=(46, 40), spread=(17, 17), arm_l=(52, 16), elbow_l=128, wrist_l=12, roll_l=18, arm_r=(48, 14), elbow_r=132, wrist_r=12, roll_r=18)),
+    ]),
+    'blender_boxing_slip_right': dict(group='boxingSlip', since=7, seconds=0.45, contact=0.32, hip=None, keys=[
+        (0.00, pose(lean=10, twist=-8, head=-6, thigh=(30, 24), knee=(46, 40), spread=(17, 17), arm_l=(52, 16), elbow_l=128, wrist_l=12, roll_l=18, arm_r=(48, 14), elbow_r=132, wrist_r=12, roll_r=18)),
+        (0.35, pose(lean=24, side=-17, twist=-22, head=-12, look=-6, thigh=(40, 52), knee=(66, 84), spread=(17, 18), arm_l=(54, 12), elbow_l=136, wrist_l=12, roll_l=20, arm_r=(56, 12), elbow_r=134, wrist_r=12, roll_r=20)),
+        (0.62, pose(lean=21, side=-13, twist=-18, head=-10, look=-4, thigh=(38, 48), knee=(62, 76), spread=(17, 18), arm_l=(52, 13), elbow_l=134, wrist_l=12, roll_l=20, arm_r=(55, 13), elbow_r=132, wrist_r=12, roll_r=20)),
+        (1.00, pose(lean=10, twist=-8, head=-6, thigh=(30, 24), knee=(46, 40), spread=(17, 17), arm_l=(52, 16), elbow_l=128, wrist_l=12, roll_l=18, arm_r=(48, 14), elbow_r=132, wrist_r=12, roll_r=18)),
+    ]),
+    # Schiacciata in salto (catalogo 7): the last step loads the legs with both arms swung back, the arms drive up at take-off, bow and
+    # arrow in the air, contact at the top of the jump (50%: the gesture now lasts 0.95 s), follow-through across the body, soft landing.
+    'blender_volley_spike_jump': dict(group='volleySpike', since=7, seconds=0.95, contact=0.5, hip=lift((0, 0), (0.3, 0), (0.5, 0.98), (0.8, 0.02), (1, 0)), keys=[
+        (0.00, pose(lean=18, head=-8, thigh=(34, 28), knee=(50, 44), spread=(9, 9), arm_l=(-28, 12), elbow_l=16, arm_r=(-28, 12), elbow_r=16)),
+        (0.18, pose(lean=30, head=-12, thigh=(56, 50), knee=(96, 90), spread=(10, 10), arm_l=(-58, 18), elbow_l=10, arm_r=(-58, 18), elbow_r=10)),
+        (0.30, pose(lean=8, head=-16, thigh=(8, 6), knee=(14, 12), foot=(36, 36), arm_l=(112, 12), elbow_l=24, arm_r=(118, 10), elbow_r=18)),
+        (0.42, pose(lean=-14, twist=26, head=-16, thigh=(-6, -2), knee=(56, 46), foot=(30, 30), arm_l=(150, 34), elbow_l=105, wrist_l=-25, arm_r=(150, 10), elbow_r=12)),
+        (0.50, pose(lean=4, twist=-8, head=-6, thigh=(6, 10), knee=(34, 30), foot=(28, 28), arm_l=(166, 8), elbow_l=4, wrist_l=5, arm_r=(70, 14), elbow_r=30)),
+        (0.62, pose(lean=16, twist=-26, head=2, thigh=(16, 18), knee=(26, 24), foot=(20, 20), arm_l=(64, -6), elbow_l=18, wrist_l=45, arm_r=(15, 14), elbow_r=40)),
+        (0.82, pose(lean=14, head=0, thigh=(40, 38), knee=(70, 66), spread=(9, 9), arm_l=(26, 10), elbow_l=30, arm_r=(20, 10), elbow_r=30)),
+        (1.00, pose(lean=10, head=2, thigh=(26, 24), knee=(42, 40), arm_l=(24, 10), elbow_l=34, arm_r=(22, 10), elbow_r=34)),
     ]),
 }
 
@@ -245,9 +326,9 @@ for clip_name, clip in CLIPS.items():
             # Blender axes -> character axes (x, y up, z forward).
             quats += [round(q.x, 5), round(q.z, 5), round(-q.y, 5), round(q.w, 5)]
         hip_track.append(round(heights[f] / hip_rest, 5))
-    result.append(dict(id=clip_name, group=clip['group'], since=clip.get('since', 5), duration=clip['seconds'], contact=clip['contact'] * clip['seconds'], frames=frames, bones=names, quats=quats, hip=hip_track))
+    result.append(dict(id=clip_name, group=clip['group'], since=clip.get('since', 5), retired=clip.get('retired'), duration=clip['seconds'], contact=clip['contact'] * clip['seconds'], frames=frames, bones=names, quats=quats, hip=hip_track))
     print('clip', clip_name, frames, 'frames, hip', round(min(heights), 3), '..', round(max(heights), 3))
-    if preview_dir:
+    if preview_dir and os.environ.get('PREVIEW', '') in clip_name:
         os.makedirs(preview_dir, exist_ok=True)
         scene.render.engine = 'CYCLES'
         scene.cycles.samples = 12

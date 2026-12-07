@@ -17,7 +17,9 @@ export function steerActor(a: Actor, neighbors: readonly Actor[], dt: number) {
   if (a.pose === 'windUp') limit = Math.min(limit, 2.2);
   if (a.pose === 'racket' || a.pose === 'backhand') limit = Math.min(limit, 1.1);
   if (SPORT === 'basket' && a.pose === 'throw') limit = Math.min(limit, 2);
-  if (planted.has(a.pose)) limit = Math.min(limit, a.pose === 'crouch' ? 0.45 : 0.3);
+  // Boxing: a punch steps in (the attacker closes to fist distance, BoxingSimulation), it is not planted like a volleyball spike.
+  const lunge = SPORT === 'boxe' && ['jab', 'hook', 'uppercut', 'combo'].includes(a.pose);
+  if (planted.has(a.pose)) limit = Math.min(limit, a.pose === 'crouch' ? 0.45 : lunge ? 1.9 : 0.3);
   const accel = CONFIG.match.accel;
   if (distance > 0.001) {
     desired.divideScalar(distance);

@@ -1,5 +1,5 @@
 /**
- * Sportswear cut in Blender out of the athlete model (scripts/blender/gear.py, src/assets/characters/gear-tee.glb): each piece is skinned
+ * Sportswear cut in Blender out of the athlete model (scripts/blender/gear.py, src/assets/characters/gear-tee.glb, gear-polo.glb): each piece is skinned
  * to the same skeleton, so it is bound to the character's own bones and bends with them.
  */
 import * as THREE from 'three';
@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SPORT } from '../config';
 import type { Actor } from '../sim/match';
 import type { TeamKit } from '../teams';
+import { staffLook } from './staff';
 
 const WHITE = 0xf1f0ea, BLACK = 0x1b1d22;
 export interface Outfit {
@@ -18,12 +19,21 @@ export interface Outfit {
 
 /** What a player of this sport wears on top of the T-shirt and shorts model; null = nothing. */
 export function outfitFor(actor: Actor, kit: TeamKit): Outfit | null {
-  if (['ref', 'coach', 'fan', 'steward', 'spectator'].includes(actor.role)) return null;
+  // Allenatori: i capi del loro tipo (render/staff.ts).
+  const staff = staffLook(actor);
+  if (staff) return { tank: false, pieces: staff.pieces };
+  // Arbitri di basket e pallavolo: fischietto al collo (il tennis ha il giudice di sedia, la boxe l'arbitro senza fischietto).
+  if (actor.role === 'ref') return SPORT === 'basket' || SPORT === 'pallavolo' ? { tank: false, pieces: [['Lanyard', BLACK], ['Whistle', 0xc9ced6]] } : null;
+  if (['coach', 'fan', 'steward', 'spectator'].includes(actor.role)) return null;
   const id = actor.id, soles: [string, number] = ['Soles', WHITE];
   if (SPORT === 'basket') return { tank: true, pieces: [['Socks_Crew', kit.socks], soles,
-    ...(id % 3 === 0 ? [['Sleeve_Arm', id % 2 ? WHITE : BLACK] as [string, number]] : []), ...(id % 4 === 1 ? [['Band_Wrist', kit.accent] as [string, number]] : [])] };
-  if (SPORT === 'pallavolo') return { tank: false, pieces: [['Pads_Knee', id % 3 === 0 ? BLACK : WHITE], ['Socks_Crew', kit.socks], soles] };
-  if (SPORT === 'tennis') return { tank: false, pieces: [['Band_Wrist', WHITE], ['Socks_Crew', WHITE], soles] };
+    ...(id % 3 === 0 ? [['Sleeve_Arm', id % 2 ? WHITE : BLACK] as [string, number]] : []), ...(id % 4 === 1 ? [['Band_Wrist', kit.accent] as [string, number]] : []),
+    // Qualcuno porta la fascia sulla fronte, nel colore della squadra.
+    ...(id % 5 === 2 ? [['Headband', kit.accent === kit.shirt ? WHITE : kit.accent] as [string, number]] : [])] };
+  if (SPORT === 'pallavolo') return { tank: false, pieces: [['Pads_Knee', id % 3 === 0 ? BLACK : WHITE], ['Socks_Crew', kit.socks], soles,
+    // Il capitano ha la fascia al braccio; ogni tanto qualcuno la fascia tra i capelli.
+    ...(id % 6 === 0 ? [['Armband', kit.accent] as [string, number]] : []), ...(id % 4 === 1 ? [['Headband', WHITE] as [string, number]] : [])] };
+  if (SPORT === 'tennis') return { tank: false, pieces: [['Band_Wrist', WHITE], ['Socks_Crew', WHITE], soles, ...(id % 2 === 0 ? [['Headband', WHITE] as [string, number]] : [])] };
   if (SPORT === 'ciclismo') return { tank: false, pieces: [['Socks_Crew', WHITE], soles] };
   if (SPORT === 'vela') return { tank: false, pieces: [soles] };
   return null;
@@ -54,7 +64,7 @@ export function gearGeometry(gear: THREE.Group, pieces: [string, number][]) {
 
 /**
  * Binds meshes of the gear file to a character cloned from the same model. The two files may put the skeleton in different spaces
- * (units, axes): the rest pose of the hips in each gives the transform between them.
+ * (units, axes): the rest pose of a bone both share (the hips) gives the transform between them.
  */
 export function gearBinder(model: THREE.Group, gear: THREE.Group) {
   let body: THREE.SkinnedMesh | undefined, source: THREE.SkinnedMesh | undefined;
@@ -64,9 +74,11 @@ export function gearBinder(model: THREE.Group, gear: THREE.Group) {
   const bones = new Map<string, THREE.Bone>();
   model.traverse(o => { if ((o as THREE.Bone).isBone) bones.set(o.name, o as THREE.Bone); });
   const reference = body, template = source;
-  const hips = (mesh: THREE.SkinnedMesh) => mesh.skeleton.boneInverses[mesh.skeleton.bones.findIndex(b => b.name === 'Hips')];
-  if (!hips(reference) || !hips(template) || template.skeleton.bones.some(b => !bones.has(b.name))) return null;
-  const toModel = hips(reference).clone().invert().multiply(hips(template)), toGear = toModel.clone().invert();
+  // The hips, or the first bone both skins share (the polo's body is not skinned to the hips).
+  const shared = ['Hips', 'Spine', 'Spine1', 'Spine2'].find(n => [reference, template].every(m => m.skeleton.bones.some(b => b.name === n)));
+  const inverse = (mesh: THREE.SkinnedMesh) => mesh.skeleton.boneInverses[mesh.skeleton.bones.findIndex(b => b.name === shared)];
+  if (!shared || template.skeleton.bones.some(b => !bones.has(b.name))) return null;
+  const toModel = inverse(reference).clone().invert().multiply(inverse(template)), toGear = toModel.clone().invert();
   const skeleton = new THREE.Skeleton(template.skeleton.bones.map(b => bones.get(b.name)!), template.skeleton.boneInverses.map(m => m.clone().multiply(toGear)));
   return (name: string, geometry?: THREE.BufferGeometry, material: THREE.Material = new THREE.MeshStandardMaterial({ roughness: .85 })) => {
     const piece = gear.getObjectByName(name) as THREE.SkinnedMesh | undefined;

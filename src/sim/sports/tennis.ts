@@ -15,11 +15,17 @@ export class TennisSimulation implements SportSimulation {
   private between = 1.2;
   /** Colpi dello scambio in corso: più si allunga, più è facile sbagliare. */
   private rally = 0;
-  get busy() { return this.ball.flying; }
+  /** Valore di `between` quando tutti sono arrivati ai posti della battuta (-1 = non ancora). */
+  private readyAt = -1;
+  /** Il copione aspetta la fine del volo, e che la palla morta sia tornata in mano a chi batte. */
+  get busy() { return this.ball.flying || this.ball.tossing || !this.match.ball.holder; }
+  nextToPlay() { return this.ball.receiver ?? this.match.ball.holder ?? this.match.actors[this.server]; }
+  /** Tutti ai posti e la palla in mano a chi batte: un copione col servizio può partire adesso. */
+  atServe() { return this.between >= 0 && this.readyAt >= 0 && this.ball.caught; }
   constructor(private match: Match) {
     this.ball = new NetBall(match);
     match.actors.forEach((a) => { a.pos.set(a.team === 0 ? -10.5 : 10.5, 0, 0); a.target.copy(a.pos); });
-    this.ball.hold(match.actors[0]);
+    this.ball.hold(match.actors[0], 1, true);
     match.phase = 'reset';
   }
 
@@ -32,6 +38,11 @@ export class TennisSimulation implements SportSimulation {
       const pose = this.ball.receiver === a && a.pose === 'normal' && this.ball.remaining < 0.85 ? this.ball.receivingPose : null;
       a.poseDir += ((pose === 'racket' ? 1 : pose === 'backhand' ? -1 : 0) - a.poseDir) * Math.min(1, dt * 7);
     }
+    // Un copione che parte a punto finito: la palla morta torna subito a chi batte (il copione aspetta che arrivi).
+    if (this.match.ballScripted && !this.match.ball.holder && !this.ball.flying && (this.between < 0 || this.between >= CONFIG.match.celebrateSec * 0.5)) {
+      this.ball.hold(this.match.actors[this.server]);
+    }
+    if (this.between >= 0) this.between += this.match.ballScripted ? dt : 0;
     // Mentre un copione ha la palla, comanda lui; la pausa tra i punti riprende dopo.
     if (this.between >= 0 && !this.match.ballScripted) return this.betweenPoints(dt);
     for (const a of this.match.actors) {
@@ -83,12 +94,15 @@ export class TennisSimulation implements SportSimulation {
       to.x = opponent.target.x - side * 0.45;
       to.z = THREE.MathUtils.clamp(opponent.target.z, -3.8, 3.8);
     }
+    // Batte chi ha la palla in mano: se il copione fa servire l'altro, la palla è già sua (niente scivolata attraverso il campo).
+    if (serve && this.match.ball.holder !== actor) this.ball.hold(actor, 1, true);
     this.strikePose(actor, serve ? 'serve' : kind === 'smash' ? 'spike' : kind === 'backhand' || kind === 'backhandWinner' ? 'backhand' : 'racket', opponent);
     const from = this.match.ball.pos;
     let duration = ambient ? Math.max(0.8, to.distanceTo(from) / rand(16, 23)) : serve && !finishing ? Math.max(0.75, to.distanceTo(actor.pos) / rand(24, 30)) : finishing ? 1.1 : 1.25;
     // Tempo che serve all'avversario per arrivarci. Se la palla è più veloce di lui, nello scambio libero è un vincente:
     // niente più palle che rallentano in aria per farsi raggiungere.
-    const need = Math.hypot(to.x - opponent.pos.x, to.z - opponent.pos.z) / CONFIG.match.sprintSpeed + 0.28;
+    // Più il tempo di accelerare fino alla corsa piena (scatto e frenata non sono istantanei).
+    const need = Math.hypot(to.x - opponent.pos.x, to.z - opponent.pos.z) / CONFIG.match.sprintSpeed + 0.09 + CONFIG.match.sprintSpeed / (2 * CONFIG.match.accel);
     const winner = finishing || (ambient && this.rally >= 2 && need > duration * 1.2 && (need > duration * 1.6 || Math.random() < 0.5));
     if (winner) {
       // Rimbalza in campo (per i colpi del regista nell'angolo lontano) e prosegue verso il fondo: l'avversario la rincorre invano.
@@ -100,7 +114,7 @@ export class TennisSimulation implements SportSimulation {
     this.ball.launch(actor, to, duration, kind === 'lob' ? 3.5 : serve ? 0.4 : kind === 'smash' ? 0.35 : ambient ? rand(0.6, 1.1) : 0.85,
       kind !== 'lob' && !(opponent.scripted && Math.abs(to.x) < 4), winner ? null : opponent, winner ? actor.team : null, winner ? null : nextPose,
       serve ? TENNIS_SERVE.duration * TENNIS_SERVE.contact : undefined);
-    this.between = -1;
+    this.between = -1; this.readyAt = -1;
     this.match.phase = 'play';
     this.match.excitement = finishing ? 0.95 : winner ? 0.8 : 0.5;
   }
@@ -142,14 +156,17 @@ export class TennisSimulation implements SportSimulation {
       a.speedLimit = B.jogSpeed;
       a.faceTarget = this.match.actors[1 - a.team];
     }
+    // Finita l'esultanza la palla (che intanto ha rimbalzato ed è rotolata) viene rilanciata a chi batte.
+    const server = this.match.actors[this.server];
+    if (this.between >= B.celebrateSec * 0.5 && this.match.ball.holder !== server) this.ball.hold(server);
     const ready = this.match.actors.every((a) => a.pos.distanceTo(a.target) < 0.4);
+    this.readyAt = ready && this.between >= B.celebrateSec * 0.5 ? this.readyAt >= 0 ? this.readyAt : this.between : -1;
     if (!ready && this.between > B.resetSec + B.resetCutSec) { this.match.cutToTargets(); this.between = B.resetSec - 0.6; }
-    if (!ready || this.between < B.resetSec) return;
-    this.between = -1;
+    // Almeno un attimo fermi ai posti prima della battuta: è il momento in cui il regista può far partire un servizio vincente.
+    if (!ready || this.between < B.resetSec || this.between - this.readyAt < 0.4 || !this.ball.caught) return;
+    this.between = -1; this.readyAt = -1;
     this.rally = 0;
     this.match.phase = 'play';
-    const server = this.match.actors[this.server];
-    this.ball.hold(server);
     this.action('serve', server, this.match.actors[1 - this.server]);
   }
 
@@ -162,7 +179,6 @@ export class TennisSimulation implements SportSimulation {
     }
     this.match.setPose(this.match.actors[team], 'celebrate', CONFIG.match.celebrateSec * 0.5);
     this.match.setPose(this.match.actors[1 - team], 'dejected', CONFIG.match.celebrateSec * 0.5);
-    this.ball.hold(this.match.actors[this.server]);
     this.between = 0;
     this.match.phase = 'reset';
   }

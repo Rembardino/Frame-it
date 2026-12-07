@@ -484,6 +484,54 @@ def lamp():
     return p.build()
 
 
+# ---------------------------------------------------------------- animals of the farms
+COW_WHITE, COW_BLACK, COW_PINK, HOOF, HORN = 0xf3f1ea, 0x1f1d1c, 0xd99c94, 0x2a2420, 0xe8e0c8
+
+
+def cow():
+    """Holstein cow without the legs (render/fauna.ts hangs four `cow_leg` at the hips): 2.2 m long, front towards +x, on the floor."""
+    p = Prop('cow', ao=0.42, ao_distance=0.7, ground=False)
+    # Barrel of the body, deeper chest and rump, hip bones and spine.
+    p.blob((0.0, 1.02, 0.0), (0.78, 0.36, 0.33), COW_WHITE, sub=3, noise=0.04, seed=1)
+    p.blob((-0.55, 1.08, 0.0), (0.36, 0.33, 0.31), COW_WHITE, sub=2, noise=0.04, seed=2)
+    p.blob((0.52, 1.0, 0.0), (0.38, 0.38, 0.3), COW_WHITE, sub=2, noise=0.04, seed=3)
+    for z in (-0.2, 0.2):
+        p.sphere((-0.62, 1.3, z), (0.1, 0.07, 0.08), COW_WHITE, u=8, v=6)
+    # Black patches, a little out of the skin so they read as markings, not holes.
+    for x, y, z, r in ((-0.35, 1.2, 0.23, 0.26), (0.3, 1.12, -0.27, 0.24), (-0.6, 1.0, -0.26, 0.2), (0.55, 1.18, 0.2, 0.2), (0.05, 1.33, 0.0, 0.22), (-0.15, 0.85, 0.3, 0.16)):
+        p.blob((x, y, z), (r, r * 0.75, r * 0.55), COW_BLACK, sub=2, noise=0.12, seed=int(x * 10))
+    # Udder with four teats.
+    p.sphere((-0.42, 0.72, 0.0), (0.16, 0.11, 0.13), COW_PINK, u=10, v=7)
+    for dx in (-0.06, 0.06):
+        for dz in (-0.06, 0.06):
+            p.cyl((-0.42 + dx, 0.66, dz), (-0.42 + dx, 0.6, dz), 0.016, COW_PINK, n=6)
+    # Neck, head tilted down towards the grass, muzzle, ears, horns, eyes.
+    p.blob((0.95, 1.08, 0.0), (0.27, 0.2, 0.17), COW_WHITE, sub=2, noise=0.03, seed=4)
+    p.blob((1.2, 1.06, 0.0), (0.16, 0.16, 0.14), COW_WHITE, sub=2, noise=0.04, seed=5)
+    p.blob((1.24, 1.1, 0.1), (0.1, 0.08, 0.06), COW_BLACK, sub=1, noise=0.1, seed=6)
+    p.sphere((1.4, 0.94, 0.0), (0.2, 0.13, 0.12), COW_WHITE, u=12, v=8, rot=RZ(-0.5))
+    p.sphere((1.55, 0.84, 0.0), (0.1, 0.09, 0.12), COW_PINK, u=10, v=7)
+    for s in (-1, 1):
+        p.sphere((1.27, 1.12, s * 0.17), (0.06, 0.035, 0.1), COW_BLACK, u=8, v=6, rot=RX(s * 0.5))
+        p.tube([(1.3, 1.13, s * 0.08), (1.3, 1.2, s * 0.14), (1.33, 1.24, s * 0.12)], 0.018, HORN, n=6)
+        p.sphere((1.42, 1.0, s * 0.11), 0.022, 0x111111, u=6, v=5)
+    # Tail with the dark tuft.
+    p.tube([(-0.9, 1.26, 0.0), (-0.98, 1.0, 0.0), (-0.98, 0.7, 0.02), (-0.96, 0.52, 0.03)], 0.025, COW_WHITE, n=6)
+    p.blob((-0.96, 0.46, 0.03), (0.04, 0.09, 0.04), COW_BLACK, sub=1, noise=0.1, seed=9)
+    return p.build()
+
+
+def cow_leg():
+    """One leg of the cow, hanging from the hip at the origin: thigh, knee, shin, fetlock and hoof, 0.72 m."""
+    p = Prop('cow_leg', ao=0.35, ao_distance=0.3, ground=False)
+    p.cyl((0, 0.06, 0), (0, -0.36, 0.0), 0.1, COW_WHITE, n=10, r2=0.07)
+    p.sphere((0, -0.37, 0), 0.065, COW_WHITE, u=8, v=6)
+    p.cyl((0, -0.37, 0), (0.01, -0.62, 0), 0.05, COW_WHITE, n=8, r2=0.045)
+    p.sphere((0.01, -0.63, 0), 0.05, COW_WHITE, u=8, v=6)
+    p.cyl((0.015, -0.65, 0), (0.025, -0.72, 0), 0.055, HOOF, n=8, r2=0.062)
+    return p.build()
+
+
 def build():
     return [
         stacked_module('village_ground', village_ground), stacked_module('village_upper', village_upper),
@@ -491,7 +539,7 @@ def build():
         stacked_module('alpine_ground', alpine_ground), stacked_module('alpine_upper', alpine_upper), stacked_module('alpine_roof', alpine_roof),
         stacked_module('coastal_ground', coastal_ground), stacked_module('coastal_upper', coastal_upper), stacked_module('coastal_roof', coastal_roof),
         barn(), church(), fountain(), awning(),
-        tree_oak(), tree_round(), tree_pine(), tree_cypress(), bush(), car(), roof_rack(), parasol(), lamp(),
+        tree_oak(), tree_round(), tree_pine(), tree_cypress(), bush(), car(), roof_rack(), parasol(), lamp(), cow(), cow_leg(),
     ]
 
 

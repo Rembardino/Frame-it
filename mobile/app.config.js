@@ -13,6 +13,7 @@ module.exports = ({ config }) => {
       ...(config.plugins ?? []),
       ['expo-sensors', { motionPermission: 'Allow Frame It to use phone motion for camera controls.' }],
       ['react-native-google-mobile-ads', { androidAppId: ads.appId, delayAppMeasurementInit: true }],
+      './plugins/withOptionalLandscape',
     ],
   };
 };
