@@ -1,0 +1,54 @@
+{
+  "day": 11,
+  "title": "The kiss cam couple caught you staring",
+  "feature": "Kiss cam",
+  "format": "Feature Spotlight",
+  "goal": "Show how the couple reacts to the camera",
+  "hook": "Your close-up just waved back.",
+  "callToAction": "Decide when to cut away",
+  "hashtags": [
+    "#frameit",
+    "#kisscam",
+    "#football",
+    "#crowdcam",
+    "#easteregg",
+    "#sportsbroadcast"
+  ],
+  "duration": 17.683,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "bacio",
+      "calcio-angolo",
+      "bacio-play"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T17:17:55.701Z"
+}

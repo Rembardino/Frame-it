@@ -17,7 +17,7 @@ export async function checkSports(server, sport) {
   const valid = (m) => {
     for (const a of m.actors) {
       assert(Number.isFinite(a.pos.x + a.pos.z), `${sport}: posizione non finita`);
-      assert(Math.abs(a.pos.x) < CONFIG.pitch.length / 2 + 0.2 && Math.abs(a.pos.z) < CONFIG.pitch.width / 2 + 0.2, `${sport}: atleta fuori campo`);
+      assert(Math.abs(a.pos.x) < CONFIG.pitch.length / 2 + (['tennis', 'pallavolo'].includes(sport) ? 1.7 : 0.2) /* si batte da dietro la linea */ && Math.abs(a.pos.z) < CONFIG.pitch.width / 2 + 0.2, `${sport}: atleta fuori campo`);
       if (sport !== 'boxe') assert(a.team === 0 ? a.pos.x < 0 : a.pos.x > 0, `${sport}: atleta oltre la rete`);
     }
     assert(Number.isFinite(m.ball.pos.length()), `${sport}: palla non finita`);

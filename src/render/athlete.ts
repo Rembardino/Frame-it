@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { CONFIG, SPORT } from '../config';
 import type { Actor } from '../sim/match';
-import { bicycle, golfBag, golfClub, quietSign, racket, ringBox } from './equipment';
+import { bicycle, golfBag, golfClub, quietSign, racket, ringBox, yellowCard } from './equipment';
 import { riderKit } from './cyclingKit';
 
 export interface Athlete {
@@ -12,6 +12,7 @@ export interface Athlete {
   wristL: THREE.Group; wristR: THREE.Group;
   mouth: THREE.Mesh;
   ring?: THREE.Group; sparkle?: THREE.Sprite;
+  card?: THREE.Mesh;
   bike?: { group: THREE.Group; crank: THREE.Object3D };
 }
 const mouthGeometry=new THREE.SphereGeometry(1,10,6).scale(.008,.006,.021);
@@ -35,10 +36,11 @@ export function createAthlete(actor: Actor): Athlete {
   if(SPORT==='tennis'&&player)armR.wrist.add(racket(team.shirt));
   if(SPORT==='golf'&&player){const club=golfClub();club.name='golf-club';armR.wrist.add(club);}
   if(SPORT==='golf'&&actor.role==='ref')armR.wrist.add(quietSign());
+  const card=SPORT==='calcio'&&actor.role==='ref'?yellowCard():undefined;if(card)armR.wrist.add(card);
   if(SPORT==='golf'&&actor.role==='coach')torso.add(golfBag(team.shirt));
   const ring=actor.role==='spectator'&&actor.look==='plain'?ringBox():undefined;
   if(ring)armR.wrist.add(ring.group);
   return{body,torso,head,legL:left.root,legR:right.root,kneeL:left.knee,kneeR:right.knee,
     armL:armL.root,armR:armR.root,elbowL:armL.elbow,elbowR:armR.elbow,wristL:armL.wrist,wristR:armR.wrist,mouth,
-    bike:SPORT==='ciclismo'&&player?bicycle(team.shirt):undefined,ring:ring?.group,sparkle:ring?.sparkle};
+    bike:SPORT==='ciclismo'&&player?bicycle(team.shirt):undefined,ring:ring?.group,sparkle:ring?.sparkle,card};
 }

@@ -1,0 +1,208 @@
+{
+  "day": 2,
+  "feature": "Secret moments: UFO abduction",
+  "format": "Easter Eggs",
+  "title": "A fan got abducted during the match",
+  "goal": "Shares and comments: the most surprising thing in the game",
+  "music": {
+    "seed": 22,
+    "style": "phonk",
+    "bpm": 132,
+    "key": "Em"
+  },
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "ufo",
+      "hit": 4,
+      "beats": 6,
+      "head": [
+        "WAIT…",
+        "*WHAT?!*"
+      ],
+      "headY": 620,
+      "headOut": 5.6,
+      "headBeat": 0.5,
+      "captions": false,
+      "zoom": [
+        1,
+        1.1
+      ],
+      "vo": [
+        "This football fan just got abducted.",
+        "Questo tifoso è appena stato rapito."
+      ]
+    },
+    {
+      "name": "reveal",
+      "enter": "glitch",
+      "clip": "ufo-wide",
+      "in": 0.4,
+      "beats": 8,
+      "lower": {
+        "small": "DAY 2 · FEATURE",
+        "text": "SECRET MOMENTS",
+        "at": 1,
+        "y": 1040
+      },
+      "vo": [
+        "Frame It hides secret moments in the crowd. Nobody warns you.",
+        "Frame It nasconde momenti segreti tra il pubblico. Nessuno ti avvisa."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "ufo-play",
+      "in": 1.2,
+      "beats": 10,
+      "focus": {
+        "at": 2,
+        "until": 9.5,
+        "text": "LOOK UP",
+        "size": 250
+      },
+      "capY": 1110,
+      "vo": [
+        "You’re filming the match, and suddenly one fan starts to float.",
+        "Stai riprendendo la partita, e all’improvviso un tifoso inizia a fluttuare."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "clip": "gabbiano",
+      "in": 0.5,
+      "beats": 4,
+      "voSpan": 9,
+      "zoom": [
+        1.5,
+        1.7
+      ],
+      "center": [
+        0.5,
+        0.36
+      ],
+      "head": [
+        "AND *MORE…*"
+      ],
+      "headY": 270,
+      "headBeat": 0.5,
+      "capY": 1180,
+      "vo": [
+        "There’s also a seagull thief, a clown, and a dancer.",
+        "Ci sono anche un gabbiano dispettoso, un clown e un ballerino."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "flash",
+      "clip": "costume",
+      "in": 1,
+      "beats": 2,
+      "zoom": [
+        1.55,
+        1.75
+      ],
+      "center": [
+        0.5,
+        0.3
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "ballerino",
+      "in": 0.6,
+      "beats": 3,
+      "zoom": [
+        1.1,
+        1.3
+      ],
+      "center": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "ufo",
+      "hit": 3,
+      "beats": 9,
+      "pulse": true,
+      "zoomTo": {
+        "scale": 1.25,
+        "at": 1,
+        "dur": 1.4
+      },
+      "head": [
+        "CATCH IT",
+        "[GO VIRAL]"
+      ],
+      "headY": 300,
+      "headBeat": 2,
+      "vo": [
+        "Catch it on camera, and your clip goes viral inside the game.",
+        "Riprendilo, e la tua clip diventa virale dentro il gioco."
+      ]
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "ufo-wide",
+      "in": 1.5,
+      "beats": 8,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          "WOULD YOU",
+          "HAVE *SEEN IT?*"
+        ],
+        "next": "Day 3: chase a golf ball with a drone"
+      },
+      "vo": [
+        "Be honest. Would you have seen it?",
+        "Sii sincero. Te ne saresti accorto?"
+      ]
+    }
+  ],
+  "cover": {
+    "clip": "ufo",
+    "at": 3,
+    "lines": [
+      "*ABDUCTED*",
+      "MID-MATCH"
+    ],
+    "y": 385,
+    "size": 140
+  },
+  "caption": {
+    "tiktok": [
+      "Nobody warns you about this one 👽 Would you have noticed?",
+      "Nessuno ti avvisa di questa cosa 👽 Te ne saresti accorto?"
+    ],
+    "instagram": [
+      "You’re filming a normal football match. Then one fan starts floating. 👽\n\nFrame It hides secret moments in the crowd: no hint, no warning. Catch one on camera and your clip goes viral on your in-game channel.\n\nDay 2 of ONE DAY. ONE GAME FEATURE.",
+      "Stai riprendendo una partita normale. Poi un tifoso inizia a fluttuare. 👽\n\nFrame It nasconde momenti segreti tra il pubblico: nessun indizio, nessun avviso. Riprendine uno e la clip diventa virale sul tuo canale dentro il gioco.\n\nGiorno 2 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "This fan got abducted during the match 👽 | Frame It Day 2",
+      "Tifoso rapito durante la partita 👽 | Frame It giorno 2"
+    ]
+  },
+  "hashtags": [
+    "#frameit",
+    "#easteregg",
+    "#ufo",
+    "#indiegame",
+    "#mobilegame",
+    "#gamingshorts",
+    "#hiddensecrets",
+    "#football"
+  ],
+  "cta": "Comment: would you have seen it?"
+}

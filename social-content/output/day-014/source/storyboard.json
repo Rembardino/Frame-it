@@ -1,0 +1,221 @@
+{
+  "day": 14,
+  "template": "cinematic",
+  "seq": "drone",
+  "feature": "Mountain stage",
+  "format": "Cinematic Gameplay",
+  "title": "From up here the whole climb fits in one shot",
+  "goal": "Let the mountain road tell the story",
+  "cta": "Choose how far to climb for the view",
+  "music": {
+    "seed": 154,
+    "style": "lofi",
+    "bpm": 82,
+    "key": "C"
+  },
+  "clips": {
+    "hook": [
+      "ciclismo-montagna",
+      {
+        "in": 0
+      }
+    ],
+    "reveal": [
+      "ciclismo-curva",
+      {
+        "hit": 4
+      }
+    ],
+    "demo": [
+      "ciclismo-cervi",
+      {
+        "in": 1
+      }
+    ],
+    "wow": [
+      "ciclismo-montagna",
+      {
+        "in": 2,
+        "rate": 0.8
+      }
+    ],
+    "end": [
+      "ciclismo-curva",
+      {
+        "in": 2.6
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "HIGH ABOVE",
+      "*THE CLIMB*"
+    ],
+    "name": "MOUNTAIN STAGE",
+    "wow": [
+      "THE LONG",
+      "*WAY UP*"
+    ],
+    "ask": [
+      "WORTH THE",
+      "*WALK UP?*"
+    ]
+  },
+  "say": {
+    "hook": [
+      "Up here, even the hairpins look gentle.",
+      "Da quassù persino i tornanti sembrano dolci."
+    ],
+    "reveal": [
+      "From your drone, the road folds back on itself.",
+      "Dal drone vedi la strada ripiegarsi su se stessa."
+    ],
+    "demo": [
+      "Down by the roadside, a few deer have the best view.",
+      "A bordo strada, i posti migliori se li sono presi i cervi."
+    ],
+    "wow": [
+      "Watch the whole bunch draw a line up the mountain.",
+      "Guarda il gruppo che disegna una linea sul fianco del monte."
+    ],
+    "end": [
+      "How far would you hike for the view those deer get?",
+      "Quanta salita faresti per la vista che hanno i cervi?"
+    ]
+  },
+  "next": "Day 15: the golf ball goes for a swim",
+  "cover": {
+    "clip": "ciclismo-montagna",
+    "at": 4.4,
+    "lines": [
+      "ABOVE THE",
+      "*HAIRPINS*"
+    ],
+    "y": 1060
+  },
+  "hashtags": [
+    "#frameit",
+    "#cycling",
+    "#mountainstage",
+    "#peloton",
+    "#dronefootage",
+    "#ciclismo",
+    "#cyclinggame"
+  ],
+  "caption": {
+    "tiktok": [
+      "A whole mountain stage in one bend 🚁 The deer got there first.",
+      "Una tappa di montagna in un tornante 🚁 I cervi sono arrivati prima."
+    ],
+    "instagram": [
+      "A strip of road, a line of riders, a few very quiet spectators. 🦌\n\nYou fly the drone for the last two kilometres. Up here I’d take the long way round.\n\nDay 14 of ONE DAY. ONE GAME FEATURE.",
+      "Un nastro d’asfalto, il gruppo in fila e qualche spettatore silenzioso. 🦌\n\nNegli ultimi due chilometri piloti tu il drone. Quassù farei volentieri il giro lungo.\n\nGiorno 14 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "The quiet side of a mountain stage 🚁 | Frame It Day 14",
+      "Il silenzio di una tappa di montagna 🚁 | Frame It giorno 14"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "ciclismo-montagna",
+      "beats": 5,
+      "in": 0,
+      "vo": [
+        "Up here, even the hairpins look gentle.",
+        "Da quassù persino i tornanti sembrano dolci."
+      ],
+      "head": [
+        "HIGH ABOVE",
+        "*THE CLIMB*"
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "seq": {
+        "name": "drone",
+        "at": 1
+      }
+    },
+    {
+      "name": "reveal",
+      "clip": "ciclismo-curva",
+      "beats": 6,
+      "hit": 4,
+      "vo": [
+        "From your drone, the road folds back on itself.",
+        "Dal drone vedi la strada ripiegarsi su se stessa."
+      ],
+      "enter": "whip",
+      "lower": {
+        "small": "DAY 14 · CINEMATIC GAMEPLAY",
+        "text": "MOUNTAIN STAGE",
+        "at": 1,
+        "y": 890
+      },
+      "capY": 1110
+    },
+    {
+      "name": "demo",
+      "clip": "ciclismo-cervi",
+      "beats": 6,
+      "in": 1,
+      "vo": [
+        "Down by the roadside, a few deer have the best view.",
+        "A bordo strada, i posti migliori se li sono presi i cervi."
+      ],
+      "enter": "cut"
+    },
+    {
+      "impact": true,
+      "shake": [
+        2
+      ],
+      "hitMusic": 2,
+      "headBeat": 2,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "ciclismo-montagna",
+      "beats": 6,
+      "rate": 0.8,
+      "in": 2,
+      "vo": [
+        "Watch the whole bunch draw a line up the mountain.",
+        "Guarda il gruppo che disegna una linea sul fianco del monte."
+      ],
+      "head": [
+        "THE LONG",
+        "*WAY UP*"
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "enter": "zoom"
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "ciclismo-curva",
+      "in": 2.6,
+      "beats": 5,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "How far would you hike for the view those deer get?",
+        "Quanta salita faresti per la vista che hanno i cervi?"
+      ],
+      "end": {
+        "ask": [
+          "WORTH THE",
+          "*WALK UP?*"
+        ],
+        "next": "Day 15: the golf ball goes for a swim"
+      }
+    }
+  ]
+}

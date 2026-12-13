@@ -21,7 +21,7 @@ import { SailingSimulation } from './sports/sailing';
 import { BasketballRules } from './sports/basketball';
 import type { SportSimulation } from './sports/types';
 import { Fauna } from './fauna';
-import { actorMotion, netContactPoint, type MotionPose } from '../animation/motion';
+import { actorMotion, netContactPoint, type MotionPose, TACKLE_HIT } from '../animation/motion';
 import { ANIMATION_CATALOG } from '../animation/assetMotion';
 import { steerActor, separateActors } from './locomotion';
 import type { Speech } from '../audio/speech';
@@ -191,6 +191,10 @@ const PARKING = new THREE.Vector3(0, 0, -80);
 export const UFO = { height: 10, arrive: 3.5, beamOn: 4, liftFrom: 4.6, liftTo: 7.6, beamOff: 7.9, leave: 8.6, gone: 11 };
 /** Pose durante le quali l'attore non corre (scivola o sta a terra). */
 const LOCKED: Pose[] = ['dive', 'fall', 'tackle'];
+/** Scivolata: metri dal bacino al piede teso, attrito sull'erba. */
+const TACKLE_REACH = 0.8, TACKLE_DRAG = 2;
+/** Durata del braccio alzato al triplice fischio (senza cartellino). */
+export const FINAL_WHISTLE_SEC = 2;
 /** Quota dei piedi del giudice di sedia nel tennis: i piedi pendono davanti alla seduta. */
 const TENNIS_UMPIRE_Y = 1.42;
 
@@ -526,6 +530,19 @@ export class Match {
     if ((pose === 'fall' || pose === 'tackle') && this.ball.holder === a) this.looseBall(3, a.heading);
   }
 
+  /**
+   * Entra in scivolata su victim, mirando a dove sarà al momento del contatto. false = ancora troppo lontano: chi corre continua
+   * ad avvicinarsi (prima si tuffava da qualunque distanza e l'altro cadeva da solo).
+   */
+  slideTackle(a: Actor, victim: Actor, dur: number): boolean {
+    tmp.copy(victim.pos).addScaledVector(victim.vel, TACKLE_HIT).sub(a.pos).setY(0);
+    const run = tmp.length() - TACKLE_REACH;
+    if (run > 2) return false;
+    this.setPose(a, 'tackle', dur);
+    a.vel.copy(tmp).normalize().multiplyScalar(Math.max(0.3, run) * TACKLE_DRAG / (1 - Math.exp(-TACKLE_DRAG * TACKLE_HIT)));
+    return true;
+  }
+
   /** Un suono nel punto at (power 0..1 = intensità). */
   sound(sound: SoundName, at: THREE.Vector3, power = 1) {
     this.pushCue({ type: 'sound', sound, at: at.clone(), power });
@@ -789,7 +806,7 @@ export class Match {
     this.stopPlay();
     this.restartTaker = null;
     if (this.sportSimulation) this.everyone.forEach((a) => { a.target.copy(a.pos); a.vel.set(0, 0, 0); });
-    this.setPose(this.referee, 'card', 2);
+    this.setPose(this.referee, 'card', FINAL_WHISTLE_SEC);
   }
 
   get isStopped() {
@@ -999,7 +1016,9 @@ export class Match {
     if (b.state === 'held' && b.holder) {
       const h = b.holder;
       const presser = this.nearest(b.pos, (a) => a.team !== h.team && a.role !== 'gk' && !a.scripted);
-      if (presser) {
+      // Se il copione ha già mandato un avversario su di lui, gli altri non gli si ammassano attorno.
+      const marked = this.ballScripted && this.actors.some((a) => a.scripted && a.team !== h.team && a.role !== 'gk' && xzDist(a.pos, h.pos) < 5);
+      if (presser && !marked) {
         // Close the passing lane while leaving room for the ball carrier's feet.
         tmp.subVectors(h.pos, presser.pos).setY(0).normalize();
         presser.target.copy(h.pos).addScaledVector(h.vel, 0.22).addScaledVector(tmp, -0.95).setY(0);
@@ -1427,9 +1446,11 @@ export class Match {
         continue;
       }
       if (a.pose === 'fall' || a.pose === 'tackle') {
-        // Scivola sull'erba e si ferma.
-        a.vel.multiplyScalar(Math.exp((a.pose === 'fall' ? -3 : -2) * dt));
+        // Scivola sull'erba e si ferma. Dopo il contatto chi entra si blocca: l'altro gli vola oltre.
+        a.vel.multiplyScalar(Math.exp((a.pose === 'fall' ? -3 : a.poseTime > TACKLE_HIT ? -3 * TACKLE_DRAG : -TACKLE_DRAG) * dt));
         a.pos.addScaledVector(a.vel, dt);
+        // La gamba tesa punta dove si scivola.
+        if (a.pose === 'tackle' && a.vel.lengthSq() > 1) a.heading += wrapAngle(Math.atan2(a.vel.z, a.vel.x) - a.heading) * (1 - Math.exp(-dt * 16));
         continue;
       }
       steerActor(a, all, dt);

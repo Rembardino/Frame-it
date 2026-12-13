@@ -1,0 +1,26 @@
+{
+  "name": "frame-it-content-factory",
+  "private": true,
+  "type": "module",
+  "description": "Videos, captions and covers for the social channels of Frame It, made from the real game",
+  "scripts": {
+    "setup": "node automation/setup.mjs",
+    "generate-video": "node factory.mjs generate-video",
+    "regenerate-video": "node factory.mjs regenerate-video",
+    "generate-batch": "node factory.mjs generate-batch",
+    "generate-daily-content": "node factory.mjs generate-daily-content",
+    "preview-video": "node factory.mjs preview-video",
+    "detect-new-features": "node factory.mjs detect-new-features",
+    "analyze-game": "node factory.mjs analyze-game",
+    "ideas": "node factory.mjs ideas",
+    "calendar": "node factory.mjs calendar",
+    "storyboard": "node factory.mjs storyboard",
+    "record": "node factory.mjs record",
+    "blender": "node factory.mjs blender",
+    "texts": "node factory.mjs texts",
+    "quality": "node factory.mjs quality",
+    "analytics": "node factory.mjs analytics",
+    "status": "node factory.mjs status",
+    "test": "node automation/test.mjs"
+  }
+}

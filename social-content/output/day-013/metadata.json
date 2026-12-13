@@ -1,0 +1,54 @@
+{
+  "day": 13,
+  "title": "The goal goes in while they’re still arguing",
+  "feature": "Simultaneous action",
+  "format": "Interactive Question",
+  "goal": "Make the viewer choose between two stories",
+  "hook": "Goal ahead, shouting match behind you.",
+  "callToAction": "Vote for the goal or the argument",
+  "hashtags": [
+    "#frameit",
+    "#football",
+    "#referee",
+    "#matchhighlights",
+    "#sportsdirector",
+    "#footballgame"
+  ],
+  "duration": 17.15,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "calcio-phone",
+      "calcio-gol-low",
+      "calcio-fallo"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T17:15:26.829Z"
+}

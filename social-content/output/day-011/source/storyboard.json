@@ -1,0 +1,215 @@
+{
+  "day": 11,
+  "template": "spotlight",
+  "feature": "Kiss cam",
+  "format": "Feature Spotlight",
+  "title": "The kiss cam couple caught you staring",
+  "goal": "Show how the couple reacts to the camera",
+  "cta": "Decide when to cut away",
+  "music": {
+    "seed": 121,
+    "style": "funk",
+    "bpm": 112,
+    "key": "F"
+  },
+  "clips": {
+    "hook": [
+      "bacio",
+      {
+        "in": 0,
+        "rate": 0.5
+      }
+    ],
+    "reveal": "calcio-angolo",
+    "demo": [
+      "bacio-play",
+      {
+        "in": 0
+      }
+    ],
+    "wow": "bacio",
+    "end": [
+      "bacio-play",
+      {
+        "in": 3
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "CAUGHT",
+      "*LOOKING BACK*"
+    ],
+    "name": "KISS CAM",
+    "demo": [
+      "2 FANS. *NO CUE.*"
+    ],
+    "wow": [
+      "[LIVE]",
+      "*ON A DATE*"
+    ],
+    "ask": [
+      "STAY ON THEM",
+      "OR *CUT AWAY?*"
+    ]
+  },
+  "say": {
+    "hook": [
+      "Your close-up just waved back.",
+      "Li inquadri e loro ti salutano."
+    ],
+    "reveal": [
+      "You’re supposed to be filming a corner.",
+      "Dovresti riprendere il calcio d’angolo."
+    ],
+    "demo": [
+      "No cue from the director. You have to find these two yourself.",
+      "Il regista non ti avvisa. Questi due devi trovarli da solo."
+    ],
+    "wow": [
+      "Now they’re kissing and you’re the third wheel.",
+      "Ora si baciano e tu fai il terzo incomodo."
+    ],
+    "end": [
+      "Keep filming the kiss or give them some privacy?",
+      "Continui a riprendere il bacio o li lasci in pace?"
+    ]
+  },
+  "next": "Day 12: blink and miss the uppercut",
+  "cover": {
+    "clip": "bacio",
+    "at": 2.8,
+    "lines": [
+      "THEY SAW",
+      "*YOU FIRST*"
+    ],
+    "y": 1030
+  },
+  "hashtags": [
+    "#frameit",
+    "#kisscam",
+    "#football",
+    "#crowdcam",
+    "#easteregg",
+    "#sportsbroadcast"
+  ],
+  "caption": {
+    "tiktok": [
+      "You went looking for the ball and ended up third-wheeling 💋📹",
+      "Cercavi la palla e sei finito a fare il terzo incomodo 💋📹"
+    ],
+    "instagram": [
+      "A wave from the stands. You’d wave back, but both hands are on the camera. 👋\n\nThen they kiss. How long do you stay on them?\n\nDay 11 of ONE DAY. ONE GAME FEATURE.",
+      "Ti salutano dagli spalti. Ricambieresti, ma hai tutte e due le mani sulla telecamera. 👋\n\nPoi si baciano. Quanto aspetti prima di staccare?\n\nGiorno 11 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "The kiss cam couple caught you looking 💋 | Frame It Day 11",
+      "Ti hanno beccato a fare la kiss cam 💋 | Frame It giorno 11"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "bacio",
+      "beats": 4,
+      "rate": 0.5,
+      "in": 0,
+      "vo": [
+        "Your close-up just waved back.",
+        "Li inquadri e loro ti salutano."
+      ],
+      "head": [
+        "CAUGHT",
+        "*LOOKING BACK*"
+      ],
+      "headY": 1080,
+      "headSize": 150,
+      "capY": 1420,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ]
+    },
+    {
+      "name": "reveal",
+      "clip": "calcio-angolo",
+      "beats": 6,
+      "hit": 4,
+      "vo": [
+        "You’re supposed to be filming a corner.",
+        "Dovresti riprendere il calcio d’angolo."
+      ],
+      "enter": "flash",
+      "lower": {
+        "small": "DAY 11 · FEATURE SPOTLIGHT",
+        "text": "KISS CAM",
+        "at": 1,
+        "y": 1040
+      }
+    },
+    {
+      "name": "demo",
+      "clip": "bacio-play",
+      "beats": 9,
+      "in": 0,
+      "vo": [
+        "No cue from the director. You have to find these two yourself.",
+        "Il regista non ti avvisa. Questi due devi trovarli da solo."
+      ],
+      "head": [
+        "2 FANS. *NO CUE.*"
+      ],
+      "headY": 490,
+      "headSize": 132,
+      "enter": "whip",
+      "capY": 1110
+    },
+    {
+      "impact": true,
+      "shake": [
+        3
+      ],
+      "hitMusic": 3,
+      "headBeat": 3,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "bacio",
+      "beats": 7,
+      "hit": 3,
+      "vo": [
+        "Now they’re kissing and you’re the third wheel.",
+        "Ora si baciano e tu fai il terzo incomodo."
+      ],
+      "head": [
+        "[LIVE]",
+        "*ON A DATE*"
+      ],
+      "headY": 1080,
+      "headSize": 150,
+      "capY": 1420,
+      "enter": "zoom"
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "bacio-play",
+      "in": 3,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "Keep filming the kiss or give them some privacy?",
+        "Continui a riprendere il bacio o li lasci in pace?"
+      ],
+      "end": {
+        "ask": [
+          "STAY ON THEM",
+          "OR *CUT AWAY?*"
+        ],
+        "next": "Day 12: blink and miss the uppercut"
+      }
+    }
+  ]
+}

@@ -9,11 +9,16 @@ import { CONFIG, SPORT } from '../config';
 import { terrainHeight } from '../sim/sports/cyclingRoute';
 import type { Match } from '../sim/match';
 import type { Effect } from '../sim/sports/types';
-import { seeded, type Poly, type Tree } from '../sim/sports/shapes';
+import { seeded, type Poly } from '../sim/sports/shapes';
 import { radialTexture } from './stage';
 import { surfaceGrain } from './surfaces';
+import { ambientReflections, panorama, photoDetail } from './atmosphere';
+import { horizonHills, wind } from './foliage';
+import dayURL from '../assets/world/sky-day.webp?url';
+import meadowURL from '../assets/world/meadow.webp?url';
+import turfURL from '../assets/world/turf.webp?url';
+import asphaltURL from '../assets/world/asphalt.webp?url';
 import { FaunaViews } from './fauna';
-import { propMaterial, withProps } from './props';
 
 const DEG = Math.PI / 180;
 /** Direzione del sole: basso, da ovest-sud-ovest. */
@@ -35,7 +40,7 @@ export function textCanvas(w: number, h: number, draw: (g: CanvasRenderingContex
   return c;
 }
 
-/** Erba, sabbia, asfalto... che si ripete senza cuciture: colore, strisce, macchie, grana. */
+/** Erba, sabbia, asfalto... che si ripete senza cuciture: colore, strisce, macchie tenui, grana. */
 export function turf(renderer: THREE.WebGLRenderer, base: string, stripe: string | null, stripes: number, grain: number, seed: number) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d')!;
@@ -43,14 +48,38 @@ export function turf(renderer: THREE.WebGLRenderer, base: string, stripe: string
   if (stripe) for (let i = 1; i < stripes; i += 2) { g.fillStyle = stripe; g.fillRect(0, (i * 256) / stripes, 256, 256 / stripes); }
   const rnd = seeded(seed);
   for (let i = 0; i < 60; i++) {
-    const x = rnd() * 256, y = rnd() * 256, r = 6 + rnd() * 24;
-    g.fillStyle = rnd() < 0.5 ? `rgba(0,0,0,${0.03 + rnd() * 0.04})` : `rgba(255,255,200,${0.03 + rnd() * 0.04})`;
+    // Appena accennate: il disegno si ripete ogni pochi metri e dall'alto le macchie forti facevano una griglia.
+    const x = rnd() * 256, y = rnd() * 256, r = 6 + rnd() * 24, soft = 0.008 + rnd() * 0.014;
+    g.fillStyle = rnd() < 0.5 ? `rgba(0,0,0,${soft})` : `rgba(255,255,200,${soft})`;
     // Ripetuta sui bordi, così la trama si ripete senza giunture.
     for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, Math.PI * 2); g.fill(); }
   }
   surfaceGrain(g, grain, seed);
   return canvasTexture(c, renderer);
 }
+
+/** Increspature dell'acqua: somma di onde che si ripetono nel riquadro, già come mappa delle normali (scorre nel tempo, vedi update). */
+function ripples() {
+  const N = 128, data = new Uint8Array(N * N * 4), rnd = seeded(17);
+  const waves = Array.from({ length: 14 }, () => { const k = [Math.round(rnd() * 10 - 5), Math.round(rnd() * 10 - 5) || 1]; return { k, phase: rnd() * 6.28, a: 1 / Math.hypot(...k) }; });
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let dx = 0, dy = 0;
+    for (const { k, phase, a } of waves) { const c = a * Math.cos((k[0] * x + k[1] * y) / N * Math.PI * 2 + phase); dx += k[0] * c; dy += k[1] * c; }
+    const n = new THREE.Vector3(-dx * 0.16, -dy * 0.16, 1).normalize();
+    data.set([n.x * 127 + 128, n.y * 127 + 128, n.z * 127 + 128, 255], (y * N + x) * 4);
+  }
+  const map = new THREE.DataTexture(data, N, N);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping; map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = true; map.anisotropy = 4; map.repeat.set(1.5, 1.5); map.needsUpdate = true;
+  return map;
+}
+
+/** Trama vera sopra una superficie: erba rasata, prato incolto, asfalto o ghiaia. */
+const GRAIN = { turf: [turfURL, 2.4, 0.7, 0.4], meadow: [meadowURL, 3.4, 0.6, 1.1], asphalt: [asphaltURL, 2.2, 0.85, 0.5] } as const;
+export const grained = <T extends THREE.Material>(material: T, kind: keyof typeof GRAIN, renderer: THREE.WebGLRenderer) => {
+  const [url, metres, strength, patches] = GRAIN[kind];
+  return photoDetail(material, url, renderer, metres, strength, patches);
+};
 
 export const surfaceMaterial = (map: THREE.Texture, color = 0xffffff, roughness = 0.95) => new THREE.MeshStandardMaterial({ map, color, roughness, metalness: 0 });
 
@@ -83,53 +112,21 @@ export function layer(polys: Poly[], material: THREE.MeshStandardMaterial, tile:
   return groundLayer(mesh, order);
 }
 
-function skyDome(radius: number) {
+/** soft = versione chiara e quasi neutra, per i riflessi: col blu pieno asfalto, bianchi e pallina diventavano azzurri. */
+function skyDome(radius: number, soft = false) {
   const geo = new THREE.SphereGeometry(radius, 32, 16), pos = geo.attributes.position, colors: number[] = [];
-  const zenith = new THREE.Color(0x3d73bd), mid = new THREE.Color(0x9cc4e6), horizon = new THREE.Color(0xeadcc0), c = new THREE.Color();
+  const zenith = new THREE.Color(0x1f74d2), mid = new THREE.Color(0x6fb8f2), horizon = new THREE.Color(0xcfeafa), ground = new THREE.Color(0x77805f), c = new THREE.Color();
+  if (soft) for (const tone of [zenith, mid, horizon]) tone.lerp(new THREE.Color(0xe9ebe6), 0.72);
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i) / radius;
-    if (y < 0.02) c.copy(horizon);
+    if (soft && y < 0) c.copy(ground);
+    else if (y < 0.02) c.copy(horizon);
     else if (y < 0.18) c.lerpColors(horizon, mid, (y - 0.02) / 0.16);
     else c.lerpColors(mid, zenith, Math.min(1, (y - 0.18) / 0.55));
     colors.push(c.r, c.g, c.b);
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-}
-
-/**
- * Alberi a centinaia, modellati in Blender (chioma con le ombre interne già cotte): abeti, due latifoglie e,
- * dove cypress > 0 (quota di latifoglie sostituite), cipressi. Ognuno ha la sua altezza, larghezza e sfumatura di verde.
- */
-export function forest(scene: THREE.Scene, trees: Tree[], elevation = (_x: number, _z: number) => 0, cypress = 0, only?: 'bush') {
-  const kindOf = (tr: Tree) => only ?? tr.pine ? 'tree_pine' : (tr.tint * 7) % 1 < cypress ? 'tree_cypress' : (tr.tint * 13) % 1 < 0.45 ? 'tree_round' : 'tree_oak';
-  // A riquadri di 400 m: camera e ombra disegnano solo i boschi inquadrati, non migliaia di alberi a ogni fotogramma.
-  const tiles = new Map<string, Tree[]>();
-  for (const tr of trees) {
-    const key = `${Math.floor(tr.x / 400)},${Math.floor(tr.z / 400)},${kindOf(tr)}`;
-    if (!tiles.has(key)) tiles.set(key, []);
-    tiles.get(key)!.push(tr);
-  }
-  withProps('country', (props) => {
-    const bark = propMaterial('trunk'), leaves = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), color = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
-    for (const [key, list] of tiles) {
-      const kind = key.split(',')[2], parts = props[kind];
-      const tops = new THREE.InstancedMesh(parts.leaf, leaves, list.length), trunks = parts.trunk ? new THREE.InstancedMesh(parts.trunk, bark, list.length) : null;
-      list.forEach((tr, i) => {
-        const h = kind === 'tree_pine' ? tr.h : kind === 'tree_cypress' ? tr.h * 1.05 : tr.h * 0.8, wide = h * (0.85 + ((tr.tint * 29) % 1) * 0.3);
-        q.setFromAxisAngle(up, tr.tint * 40);
-        m4.compose(new THREE.Vector3(tr.x, elevation(tr.x, tr.z), tr.z), q, new THREE.Vector3(wide, h, wide));
-        trunks?.setMatrixAt(i, m4); tops.setMatrixAt(i, m4);
-        if (kind === 'tree_pine') color.setHSL(0.33 + tr.tint * 0.04, 0.42, 0.22 + tr.tint * 0.07);
-        else if (kind === 'tree_cypress') color.setHSL(0.31 + tr.tint * 0.03, 0.4, 0.17 + tr.tint * 0.05);
-        else color.setHSL(0.24 + tr.tint * 0.09, 0.46, 0.28 + tr.tint * 0.13);
-        tops.setColorAt(i, color);
-      });
-      tops.name = kind;
-      for (const mesh of trunks ? [trunks, tops] : [tops]) { mesh.castShadow = true; mesh.computeBoundingSphere(); scene.add(mesh); }
-    }
-  });
 }
 
 /**
@@ -195,12 +192,12 @@ const FX: Record<Effect['kind'], { life: number; n: number; speed: [number, numb
   dust: { life: 1.6, n: 24, speed: [0.5, 2], up: [0.5, 1.5], g: 1, color: 0xb8a68a },
 };
 
-export function createOutdoor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground = '#3d6a31') {
+export function createOutdoor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, ground = '#3d6a31', rocky = false) {
   camera.far = 6000;
-  scene.background = new THREE.Color(0xeadcc0);
-  scene.fog = new THREE.Fog(0xdcd6c3, 380, 2400);
-  scene.add(new THREE.HemisphereLight(0xd8e8ff, 0x5b7a43, 1.25));
-  const sun = new THREE.DirectionalLight(0xffe4b8, 2.7);
+  scene.background = new THREE.Color(0xa9d3ee);
+  scene.fog = new THREE.Fog(0xb4d0da, 500, 3600);
+  scene.add(new THREE.HemisphereLight(0xe2ecf6, 0x7b8559, 0.95));
+  const sun = new THREE.DirectionalLight(0xffedcf, 3.1);
   sun.castShadow = CONFIG.render.shadows;
   sun.shadow.mapSize.setScalar(CONFIG.render.shadowMapSize);
   // L'ombra copre solo la zona inquadrata (il mondo è enorme): la luce segue la camera.
@@ -210,50 +207,29 @@ export function createOutdoor(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
   fill.position.set(1, 0.6, -0.8);
   scene.add(sun, sun.target, fill);
 
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTexture('255,236,200'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  glow.position.copy(SUN).multiplyScalar(2500); glow.scale.setScalar(520);
-  scene.add(skyDome(2800), glow);
-  const rnd = seeded(77);
-  const cloudTex = canvasTexture(textCanvas(256, 128, (g) => {
-    for (let i = 0; i < 14; i++) {
-      const x = 40 + rnd() * 176, y = 50 + rnd() * 40, r = 18 + rnd() * 30;
-      const grd = g.createRadialGradient(x, y, 0, x, y, r);
-      grd.addColorStop(0, 'rgba(255,255,255,0.75)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = grd; g.fillRect(0, 0, 256, 128);
-    }
-  }), renderer, false);
-  for (let i = 0; i < 16; i++) {
-    const a = rnd() * Math.PI * 2, e = (7 + rnd() * 18) * DEG;
-    const cloud = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, color: 0xfff6ea, transparent: true, opacity: 0.8, fog: false, depthWrite: false }));
-    cloud.position.set(Math.cos(a) * Math.cos(e) * 2300, Math.sin(e) * 2300, Math.sin(a) * Math.cos(e) * 2300);
-    cloud.scale.set(500 + rnd() * 500, 170 + rnd() * 120, 1);
-    scene.add(cloud);
-  }
-  const hills: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 44; i++) {
-    const a = (i / 44) * Math.PI * 2 + rnd() * 0.1, d = 1450 + rnd() * 750;
-    const g = new THREE.IcosahedronGeometry(1, 1).scale(220 + rnd() * 260, 70 + rnd() * 170, 220 + rnd() * 260).translate(Math.cos(a) * d, -25, Math.sin(a) * d);
-    const col = new THREE.Color().setHSL(0.27 + rnd() * 0.08, 0.25, 0.28 + rnd() * 0.1), colors: number[] = [];
-    for (let k = 0; k < g.attributes.position.count; k++) colors.push(col.r, col.g, col.b);
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    hills.push(g);
-  }
-  scene.add(new THREE.Mesh(mergeGeometries(hills)!, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTexture('255,240,214'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0.7, transparent: true }));
+  glow.position.copy(SUN).multiplyScalar(2700); glow.scale.setScalar(620);
+  const around = new THREE.Scene(); around.add(skyDome(50, true));
+  ambientReflections(renderer, scene, around, 0.5);
+  scene.add(panorama(dayURL, 2900, skyDome(2900), 70), glow, horizonHills(rocky ? 760 : 330, rocky));
 
   const rough = turf(renderer, ground, null, 0, 0.09, 3);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: rough, roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), grained(new THREE.MeshStandardMaterial({ map: rough, roughness: 1 }), 'meadow', renderer));
   rough.repeat.set(1000, 1000);
   floor.receiveShadow = true;
   floor.renderOrder = GROUND;
   scene.add(floor);
   // L'acqua riflette il cielo (una piccola mappa d'ambiente fatta dallo stesso cielo).
   let env: THREE.Texture | undefined;
-  const water = (color = 0x2b6884) => {
+  const waves = ripples();
+  const water = (color = 0x34748a) => {
     if (!env) {
-      const envScene = new THREE.Scene(); envScene.add(skyDome(50));
+      const envScene = new THREE.Scene(); envScene.add(skyDome(50, true));
+      // Le rive: di taglio l'acqua specchia boschi e colline, non l'orizzonte bianco (sembrava ghiaccio).
+      envScene.add(new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 16, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x3f7080, side: THREE.BackSide })));
       const generator = new THREE.PMREMGenerator(renderer); env = generator.fromScene(envScene, 0.03).texture; generator.dispose();
     }
-    return new THREE.MeshStandardMaterial({ color, roughness: 0.07, metalness: 0.2, envMap: env, envMapIntensity: 1.1 });
+    return new THREE.MeshStandardMaterial({ color, roughness: 0.09, metalness: 0.2, envMap: env, envMapIntensity: 0.5, normalMap: waves, normalScale: new THREE.Vector2(0.26, 0.26) });
   };
 
   const PARTS = 36, MAXP = 8 * PARTS;
@@ -270,6 +246,7 @@ export function createOutdoor(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     rough, water, sun,
     /** A ogni fotogramma (anche nei replay): ombre attorno a ciò che si inquadra, effetti, animali. */
     update(match: Match) {
+      wind.value = match.time; waves.offset.set(match.time * 0.05 % 1, match.time * 0.08 % 1);
       camera.updateMatrixWorld();
       camera.getWorldDirection(look);
       if (look.y < -0.05) aim.copy(camera.position).addScaledVector(look, Math.min(110, -camera.position.y / look.y));

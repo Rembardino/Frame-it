@@ -37,6 +37,8 @@ export class NetBall {
   get landing() { return this.flight?.to ?? null; }
   get hitter() { return this.flight?.actor ?? null; }
   get remaining() { return this.flight ? Math.max(0, this.flight.duration + this.flight.delay - this.flight.elapsed) : 0; }
+  /** Sta battendo, o aspetta di farlo con la palla in mano: resta dietro la linea di fondo. */
+  serving(a: Actor, between: number) { return a.pose === 'serve' || (between >= 0 && this.match.ball.holder === a); }
   /** La palla sta volando (lanciata da lontano) verso chi deve battere. */
   get tossing() { return !this.flight && !!this.match.ball.holder && this.catchArc > 0 && this.catchTime < this.catchDuration; }
   /** La palla è arrivata in mano a chi la tiene (non più in volo verso di lui). */

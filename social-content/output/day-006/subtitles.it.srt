@@ -1,0 +1,39 @@
+1
+00:00:00,050 --> 00:00:02,196
+Il tuo regista a volte sbaglia.
+
+2
+00:00:02,216 --> 00:00:02,755
+Apposta.
+
+3
+00:00:03,243 --> 00:00:04,263
+Ecco il regista.
+
+4
+00:00:04,283 --> 00:00:06,213
+Ti parla per tutta la partita.
+
+5
+00:00:07,381 --> 00:00:10,381
+Vede arrivare l’azione, e ti dice dove guardare.
+
+6
+00:00:12,036 --> 00:00:14,537
+Se segui gli ordini prendi punti bonus.
+
+7
+00:00:14,557 --> 00:00:16,605
+Ma a volte il momento è pessimo.
+
+8
+00:00:17,208 --> 00:00:18,547
+Lui vuole l’allenatore.
+
+9
+00:00:18,567 --> 00:00:20,732
+Intanto qualcuno sta per schiacciare.
+
+10
+00:00:21,863 --> 00:00:23,759
+Obbediresti, o ti fideresti di te?

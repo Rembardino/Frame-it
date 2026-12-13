@@ -1,0 +1,136 @@
+{
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "format": "webp, RGBA, straight alpha, %04d.webp from 0000",
+  "rendered_by": "blender --background --factory-startup --python social-content/blender/render.py -- <element>",
+  "elements": [
+    {
+      "name": "phone",
+      "folder": "phone",
+      "frames": 300,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Generic smartphone, landscape, spins in and settles in a slight 3/4 view. The display is a hole: put the gameplay UNDER these frames with the corners of phone/screen.json.",
+      "key_frames": {
+        "off_canvas": 0,
+        "display_turns_to_viewer": 0,
+        "settled": 48,
+        "loop_start": 48,
+        "loop_end": 299
+      }
+    },
+    {
+      "name": "phone_gloss",
+      "folder": "phone_gloss",
+      "frames": 300,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Moving reflection on the display only (white, low alpha). Stack: gameplay, phone_gloss, phone. Same frame numbers as phone.",
+      "key_frames": {
+        "loop_start": 48,
+        "loop_end": 299
+      }
+    },
+    {
+      "name": "logo",
+      "folder": "logo",
+      "frames": 150,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "End card: FRAME IT + LIVE SPORTS TV, viewfinder brackets, REC light as the full stop. For dark backgrounds.",
+      "key_frames": {
+        "letter_hits": [10, 14, 18, 22, 26, 30, 34],
+        "brackets_snap": 38,
+        "rec_on": 42,
+        "light_sweep": 60,
+        "hold_from": 75
+      }
+    },
+    {
+      "name": "stars",
+      "folder": "stars",
+      "frames": 120,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Five gold stars land one by one in dark sockets.",
+      "key_frames": {
+        "star_hits": [8, 17, 26, 35, 44],
+        "shimmer_from": 60
+      }
+    },
+    {
+      "name": "stars_4",
+      "folder": "stars_4",
+      "frames": 120,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Same timing with four gold stars, the fifth socket stays empty.",
+      "key_frames": {
+        "star_hits": [8, 17, 26, 35],
+        "shimmer_from": 60
+      }
+    },
+    {
+      "name": "iris",
+      "folder": "iris",
+      "frames": 40,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Nine-blade camera aperture, the scene transition: cut the scene underneath while it is shut.",
+      "key_frames": {
+        "shut_from": 18,
+        "cut_at": 20,
+        "shut_to": 21,
+        "empty_from": 38
+      }
+    },
+    {
+      "name": "drone",
+      "folder": "drone",
+      "frames": 90,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Quadcopter with gimbal camera: far top left, very close pass, out at the bottom right.",
+      "key_frames": {
+        "enters": 0,
+        "closest": 56,
+        "gone_from": 76
+      }
+    },
+    {
+      "name": "tvcam",
+      "folder": "tvcam",
+      "frames": 150,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Broadcast camera on a pan head with pedestal: 3/4 back view to 3/4 front view, focus ring turns, tally lights up.",
+      "key_frames": {
+        "full_size_from": 16,
+        "tally_on": 70,
+        "hold_from": 128
+      }
+    },
+    {
+      "name": "balls",
+      "folder": "balls",
+      "frames": 150,
+      "fps": 60,
+      "width": 1080,
+      "height": 1920,
+      "description": "Football, tennis ball, boxing glove, basketball, golf ball, cycling helmet and volleyball burst out of the centre and orbit in a ring.",
+      "key_frames": {
+        "burst": 1,
+        "ring_settled": 60
+      }
+    }
+  ]
+}

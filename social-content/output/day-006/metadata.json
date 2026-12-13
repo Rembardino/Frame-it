@@ -1,0 +1,58 @@
+{
+  "day": 6,
+  "title": "The director is sometimes wrong. On purpose.",
+  "feature": "The director’s voice",
+  "format": "Hidden Mechanics",
+  "goal": "Show a mechanic that makes people argue: obey or not?",
+  "hook": "Your director is sometimes wrong. On purpose.",
+  "callToAction": "Comment: obey or trust yourself?",
+  "hashtags": [
+    "#frameit",
+    "#basketball",
+    "#gamemechanics",
+    "#indiegame",
+    "#mobilegame",
+    "#gamedesign",
+    "#dunk",
+    "#gaming"
+  ],
+  "duration": 25.867,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "basket-schiacciata-play",
+      "calcio-stella",
+      "calcio-gol",
+      "basket-phone",
+      "basket-schiacciata"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T16:41:50.810Z"
+}

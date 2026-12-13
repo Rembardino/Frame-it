@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import manifest from '../assets/characters/animations.json';
 import animationURL from '../assets/characters/animations.bin.gz?url';
 import { CONFIG, SPORT } from '../config';
@@ -23,9 +24,9 @@ const urls = import.meta.glob('../assets/characters/*.glb', { eager: true, query
 const loader = new GLTFLoader();
 const templates = new Map<string,Promise<THREE.Group>>();
 /** Written by scripts/annotate-clips.mjs: loop ground travel, striking hand, catalog where a clip enters or leaves a group. */
-type Clip = typeof manifest.clips[number] & { cycle?: number; travel?: number[]; hand?: string; since?: number; retired?: Record<string,number>; added?: Record<string,number> };
+type Clip = Omit<typeof manifest.clips[number],'hits'> & { cycle?: number; travel?: number[]; hand?: string; hits?: [number, string][]; since?: number; retired?: Record<string,number>; added?: Record<string,number> };
 const pools = new Map<string,Clip[]>();
-for (const clip of manifest.clips as Clip[]) for (const group of clip.groups) pools.set(group,[...(pools.get(group) ?? []),clip]);
+for (const clip of manifest.clips as unknown as Clip[]) for (const group of clip.groups) pools.set(group,[...(pools.get(group) ?? []),clip]);
 /**
  * Boxing: the reaction follows the punch that landed. Before, one of a dozen head hits was picked at random, so a light jab
  * could stagger like a knockout hook and an uppercut could look like a slap from the side.
@@ -38,20 +39,27 @@ const HIT_REACTIONS: Record<string,string[]> = {
   boxingHitBody: ['hit_to_body','rib_hit_1_'],
   boxingHitKidney: ['kidney_hit','big_kidney_hit'],
 };
-for (const [group, ids] of Object.entries(HIT_REACTIONS)) pools.set(group, ids.map(id=>(manifest.clips as Clip[]).find(c=>c.id===id)).filter((c): c is Clip=>!!c));
+for (const [group, ids] of Object.entries(HIT_REACTIONS)) pools.set(group, ids.map(id=>(manifest.clips as unknown as Clip[]).find(c=>c.id===id)).filter((c): c is Clip=>!!c));
 export function resolveAssetClip(m: AssetMotion | null) {
   if(!m)return undefined;
   // A saved replay keeps the pool of its own catalog, so the modulo below picks the same clip it did when recorded.
   const catalog=m.catalog??3,pool=(pools.get(m.group)??[]).filter(c=>Math.max(c.since??2,c.added?.[m.group]??0)<=catalog&&!((c.retired?.[m.group]??Infinity)<=catalog));
   return pool.length?pool[((m.variant%pool.length)+pool.length)%pool.length]:undefined;
 }
+/** The punch of a clip closest to the present moment: seconds into the gesture, and the hand that throws it. */
+function nearestHit(clip: Clip|undefined, m: AssetMotion): {at:number;side:'Left'|'Right'}|undefined {
+  const side=(hand: string)=>hand.startsWith('Left')?'Left':'Right';
+  if(!clip?.hits?.length)return clip?.hand?{at:m.contact*m.duration,side:side(clip.hand)}:undefined;
+  const hits=clip.hits.map(([t,hand])=>({at:t*m.duration/clip.duration,side:side(hand)} as const));
+  return hits.reduce((a,b)=>Math.abs(m.time-b.at)<Math.abs(m.time-a.at)?b:a);
+}
 /** Played at their own speed around the contact instead of squeezing the whole clip into the gesture. */
-const STRIKES=['boxingJab','boxingHook','boxingBodyJab','footballShot','footballPass'];
+const STRIKES=['boxingJab','boxingHook','boxingBodyJab','footballShot','footballPass','footballFall'];
 const REACTIONS=['boxingRecoil','boxingRecoilHead','boxingRecoilBody','boxingBlock',...Object.keys(HIT_REACTIONS)];
 /** Expressive gestures keep close to their own pace (at most 1.4× faster or 0.6× slower) instead of filling the pose exactly. */
 const NATURAL=/^(celebration|golfVictory|dejected|golfBad|keeperDirect|officialYes|officialPoint|talk|phone|shove|refCount|trip|mascotReact|boxingEntry|entry|footballEntry|footballReceive|footballTrick|footballTurn)$/;
 /** Groups whose feet stay on the floor: the root follows the lowest sole. */
-const PLANTED=/^(golfDrive|golfChip|golfPutt|idle|sidelineIdle|talk|officialYes|shove|footballIdle|footballPass|footballShot|boxingJab|boxingBodyJab|boxingHook|boxingCombo|boxingRecoil|boxingRecoilHead|boxingRecoilBody|boxingBlock|boxingSlip|walk|backward|stepLeft|stepRight|backwardSlow|stepLeftSlow|stepRightSlow|keeperIdle|keeperStep|keeperCarry)$/;
+const PLANTED=/^(golfDrive|golfChip|golfPutt|idle|sidelineIdle|talk|officialYes|shove|footballIdle|footballWindUp|footballPass|footballShot|boxingJab|boxingBodyJab|boxingHook|boxingCombo|boxingRecoil|boxingRecoilHead|boxingRecoilBody|boxingBlock|boxingSlip|walk|backward|stepLeft|stepRight|backwardSlow|stepLeftSlow|stepRightSlow|keeperIdle|keeperStep|keeperCarry)$/;
 /** Seconds a gait takes to fade into the next one (walk, strafe, backpedal, idle...). */
 const GAIT_FADE=.24;
 const GAIT_POSES=['normal','guard','sprint','celebrate','dance'];
@@ -125,6 +133,12 @@ const FANTASY = Array.from({length:14},(_,i)=>`human-${i}`);
 const facing = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
 const inverseFacing = facing.clone().invert();
 const down = new THREE.Vector3(0,-1,0);
+const AXIS_X = new THREE.Vector3(1,0,0);
+const hood=(inwards: number)=>{
+  const along=new THREE.Vector3(.95,-.31,0).normalize(),palm=new THREE.Vector3(0,-.6,.8*inwards).addScaledVector(along,.6*along.y).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(along.clone().cross(palm),along,palm));
+};
+const hoodLeft=hood(1),hoodRight=hood(-1);
 /** Fascia dei pantaloncini da boxe: chiara sui colori scuri, scura su quelli chiari. */
 const bandColour=(shorts: number,gloves?: number)=>{
   const far=gloves!==undefined&&Math.abs((gloves>>16)-(shorts>>16))+Math.abs(((gloves>>8)&255)-((shorts>>8)&255))+Math.abs((gloves&255)-(shorts&255))>90;
@@ -132,6 +146,48 @@ const bandColour=(shorts: number,gloves?: number)=>{
   return far?gloves!:((shorts>>16)*.3+((shorts>>8)&255)*.59+(shorts&255)*.11)>150?0x1b1e26:0xf3f0e6;
 };
 const physiques=new Map<string,THREE.BufferGeometry>();
+
+/** Fingers: share of a full fist that each joint bends (radians at 1), from the knuckle to the tip. */
+const CURL: Record<string,number[]>={Thumb:[.3,.5,.6],Index:[1.2,1.45,.8],Middle:[1.3,1.5,.85],Ring:[1.38,1.5,.9],Pinky:[1.45,1.5,.9]};
+/**
+ * How closed the hands are (0 = flat, 1 = fist) wherever no clip moves the fingers: relaxed at rest, tighter while running, open to play a ball.
+ * hold: around a racket, a club or the bars, whatever the clip does with the fingers.
+ */
+function handShape(a: Actor, carrying: boolean) {
+  const athlete=!['ref','coach','fan','steward','spectator'].includes(a.role),v=a.gaitVel??a.vel;
+  let left=.27+.4*THREE.MathUtils.smoothstep(Math.hypot(v.x,v.z),1.5,6),right=left,holdLeft=false,holdRight=false;
+  if(athlete&&SPORT==='ciclismo'){if(a.pose!=='celebrate'&&a.pose!=='fall'){left=right=.72;holdLeft=holdRight=true;}}
+  else if(athlete&&SPORT==='boxe')left=right=1;
+  else if(athlete&&SPORT==='tennis'){left=.86;holdLeft=true;}
+  else if(athlete&&SPORT==='golf'){left=.9;holdLeft=true;if(['address','swing','practice','putt'].includes(a.pose)){right=.9;holdRight=true;}}
+  else if(athlete&&(a.role==='gk'||carrying&&SPORT!=='calcio'||['receive','set','block','spike','shoot','dunk','throw'].includes(a.pose)))left=right=.16;
+  return {left,right,holdLeft,holdRight};
+}
+
+/**
+ * Keeper gloves: the hands of the body mesh padded outwards, so every finger is inside and bends with them. The palm (which faces
+ * the floor in the rest pose) is pale latex, the back takes the colour of the material.
+ */
+function keeperGloves(body: THREE.SkinnedMesh, pad: number) {
+  const names=body.skeleton.bones.map(b=>/Hand/.test(b.name)),source=body.geometry,skin=source.getAttribute('skinIndex'),weight=source.getAttribute('skinWeight');
+  const inHand=(i: number)=>{let w=0;for(let k=0;k<4;k++)if(names[skin.getComponent(i,k)])w+=weight.getComponent(i,k);return w>.45;};
+  const all=source.index!,kept: number[]=[];
+  for(let i=0;i<all.count;i+=3){const t=[all.getX(i),all.getX(i+1),all.getX(i+2)];if(t.every(inHand))kept.push(...t);}
+  let g=new THREE.BufferGeometry();
+  // Plain copies: the model's attributes are interleaved and quantized, and mergeVertices cannot rewrite those.
+  for(const [name,size]of [['position',3],['skinIndex',4],['skinWeight',4]] as const){
+    const from=source.getAttribute(name),values=kept.flatMap(i=>Array.from({length:size},(_,k)=>from.getComponent(i,k)));
+    g.setAttribute(name,new THREE.BufferAttribute(name==='skinIndex'?new Uint16Array(values):new Float32Array(values),size));
+  }
+  g=mergeVertices(g,1e-5);g.computeVertexNormals();
+  const p=g.getAttribute('position'),n=g.getAttribute('normal'),colour=new Float32Array(p.count*3),up=new THREE.Vector3(),toWorld=new THREE.Matrix3().getNormalMatrix(body.matrixWorld);
+  for(let i=0;i<p.count;i++){
+    up.fromBufferAttribute(n,i);p.setXYZ(i,p.getX(i)+up.x*pad,p.getY(i)+up.y*pad,p.getZ(i)+up.z*pad);
+    const palm=up.applyMatrix3(toWorld).normalize().y<-.25;colour.set(palm?[.93,.93,.88]:[1,1,1],i*3);
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(colour,3));
+  return g;
+}
 
 interface Joint { bone: THREE.Bone; name: string; rest: THREE.Quaternion; world: THREE.Quaternion; parent: THREE.Quaternion;
   procedural: THREE.Quaternion; source?: THREE.Object3D; position: THREE.Vector3 }
@@ -167,10 +223,15 @@ export class Character {
   private gaits=new Map<string,{motion:AssetMotion;w:number;target:number}>();
   private gaitPose=false;
   private dribble=0;
+  private grasp=0;
+  /** Where the held ball was last, in the actor's own space: losing it lets the hands go gradually. */
+  private held=new THREE.Vector3();
   /** Boxing: the hand of the last punch thrown ('Left' | 'Right'), read by the opponent to know which side the blow came from. */
   private strikeHand: 'Left'|'Right'|undefined;
   /** World turn of the racket hand in the procedural pose (the one whose strings meet the ball), for the tennis clips. */
   private racketGrip=new THREE.Quaternion();
+  private fingers: {joint:Joint;index:number;base:THREE.Quaternion;left:boolean;bend:number}[]=[];
+  private curled=[-1,-1];
   private gear?: {source:THREE.Group;mesh?:THREE.SkinnedMesh};
   /** What was on screen in the last frame: a new gesture blends in from there, whatever was half-way through. */
   private shownQ: THREE.Quaternion[] = [];
@@ -225,6 +286,10 @@ export class Character {
       const correction=new THREE.Quaternion().setFromUnitVectors(direction,down);
       for(const joint of this.joints.filter(j=>[`${side}Arm`,`${side}ForeArm`,`${side}Hand`].includes(j.name))) joint.procedural.premultiply(correction);
     }
+    this.joints.forEach((joint,index)=>{
+      const part=/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(joint.name);
+      if(part)this.fingers.push({joint,index,base:joint.rest.clone(),left:part[1]==='Left',bend:CURL[part[2]][Number(part[3])-1]});
+    });
     this.poseQ=this.joints.map(()=>new THREE.Quaternion());
     this.procQ=this.joints.map(()=>new THREE.Quaternion());
     this.prevQ=this.joints.map(()=>new THREE.Quaternion());
@@ -368,7 +433,7 @@ export class Character {
       else if(/Shorts|Pants|Skirt/i.test(mesh.name))mat.color.setHex(a.role==='ref'?CONFIG.visuals.referee.shorts:staff?staff.legs:a.role==='coach'?0x202938:costume??kit.shorts);
       else if(/Socks/i.test(mesh.name))mat.color.setHex(a.role==='ref'?CONFIG.visuals.referee.socks:kit.socks);
       else if(/Shoes/i.test(mesh.name)){mat.color.setHex(staff?.shoes??SHOES[id%SHOES.length]);if(player&&SPORT==='boxe')mesh.visible=false;}
-      else if(/Body/i.test(mesh.name))mat.color.setHex(look.skin);
+      else if(/Body/i.test(mesh.name)){mat.color.setHex(look.skin);mat.roughness=boxer?.48:.64;}
       else if(/Brow/i.test(mesh.name))mat.color.setHex(look.hair);
       else if(/Beard/.test(mesh.name)){mat.color.setHex(look.hair);mat.alphaTest=.45;mat.transparent=false;mesh.visible=false;}
       else if(/Hair/i.test(mesh.name)) {
@@ -428,9 +493,18 @@ export class Character {
         if(boxing){
           const glove=boxingGlove(mat,wrap,name==='LeftHand'?1:-1);glove.traverse(o=>{o.castShadow=true;});this.accessory(name,glove);continue;
         }
-        const glove=new THREE.Mesh(new THREE.SphereGeometry(1,10,8).scale(.065,.11,.04),mat);
-        glove.name='team-glove';glove.position.y=.08;glove.castShadow=true;this.accessory(name,glove);
         const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.05,10),wrap);cuff.position.y=-.015;this.accessory(name,cuff);
+      }
+    }
+    if(a.role==='gk'){
+      const body=this.model.getObjectsByProperty('isSkinnedMesh',true).find(o=>/Body/.test(o.name)) as THREE.SkinnedMesh|undefined;
+      if(body){
+        this.model.updateMatrixWorld(true);
+        const unit=new THREE.Vector3().setFromMatrixScale(body.matrixWorld).x;
+        const glove=new THREE.SkinnedMesh(keeperGloves(body,.009/unit),new THREE.MeshStandardMaterial({color:kit.shirt,vertexColors:true,roughness:.7}));
+        glove.name='team-glove';glove.castShadow=true;glove.frustumCulled=false;
+        glove.position.copy(body.position);glove.quaternion.copy(body.quaternion);glove.scale.copy(body.scale);
+        body.parent!.add(glove);glove.bind(body.skeleton,body.bindMatrix);
       }
     }
     if(player&&SPORT==='boxe')for(const side of ['Left','Right']){
@@ -446,7 +520,7 @@ export class Character {
     let u=m.loop?m.time%1:Math.min(1,Math.max(0,m.time/Math.max(.001,m.duration)));
     if(m.loop&&m.travel!==undefined&&clip.cycle)u=((m.travel/(clip.cycle*this.scale))%1+1)%1;
     else if(m.loop&&(m.group.endsWith('Slow')||m.group==='celebrationDance'))u=m.time/clip.duration%1;
-    else if(STRIKES.includes(m.group)&&Number.isFinite(m.duration)){
+    else if((STRIKES.includes(m.group)||m.group==='footballTackle'&&(m.catalog??3)>=8)&&Number.isFinite(m.duration)){
       u=THREE.MathUtils.clamp((clip.contact+m.time-m.contact*m.duration)/clip.duration,0,1);
     }
     else if(REACTIONS.includes(m.group))u=Math.min(1,m.time*1.25/clip.duration);
@@ -460,7 +534,14 @@ export class Character {
     }
     const frame=u*(clip.frames-1), lo=Math.floor(frame),hi=Math.min(clip.frames-1,lo+1), mix=frame-lo;
     let indices=this.mappings.get(clip.id);
-    if(!indices){indices=new Map(clip.bones.map((n,i)=>[n,i]));this.mappings.set(clip.id,indices);}
+    if(!indices){
+      indices=new Map(clip.bones.map((n,i)=>[n,i]));this.mappings.set(clip.id,indices);
+      // Most supplied clips animate three fingers: the ring and the little finger follow the middle one instead of staying straight.
+      for(const side of ['Left','Right'])for(const n of [1,2,3]){
+        const middle=indices.get(`${side}HandMiddle${n}`);
+        if(middle!==undefined)for(const finger of ['Ring','Pinky'])if(!indices.has(`${side}Hand${finger}${n}`))indices.set(`${side}Hand${finger}${n}`,middle);
+      }
+    }
     for(let i=0;i<this.joints.length;i++) {
       const joint=this.joints[i], name=mirror?joint.name.replace(/Left|Right/,s=>s==='Left'?'Right':'Left'):joint.name;
       const index=indices.get(name);if(index===undefined)continue;
@@ -580,9 +661,11 @@ export class Character {
   /** Around the contact frame the punching glove meets the opponent's face (or body) instead of the clip's empty air. */
   private landPunch(m: AssetMotion, actor: Actor) {
     const clip=resolveAssetClip(m),target=actor.faceTarget,opponent=target&&live.get(target);
-    if(!clip?.hand||!opponent||['crouch','fall','getUp'].includes(target.pose)||actor.pos.distanceTo(target.pos)>BOX_REACH)return;
-    const w=1-THREE.MathUtils.smootherstep(Math.abs(m.time-m.contact*m.duration),0,.24);if(w<=0)return;
-    const side=clip.hand.startsWith('Left')?'Left':'Right',hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;
+    if(!opponent||['crouch','fall','getUp'].includes(target.pose)||actor.pos.distanceTo(target.pos)>BOX_REACH)return;
+    // A combination has its own list of punches; a single one lands at the contact of the gesture.
+    const punch=nearestHit(clip,m);if(!punch)return;
+    const w=1-THREE.MathUtils.smootherstep(Math.abs(m.time-punch.at),0,clip?.hits?.length?.19:.24);if(w<=0)return;
+    const side=punch.side,hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;
     const aim=opponent.joints.find(j=>j.name===(m.group==='boxingBodyJab'?'Spine1':'Head'))?.bone;if(!hand||!aim)return;
     this.model.updateWorldMatrix(true,true);
     const from=hand.getWorldPosition(new THREE.Vector3()),point=aim.getWorldPosition(new THREE.Vector3());
@@ -611,18 +694,35 @@ export class Character {
     for(const [side,target]of (touch.both?[['Left',left],['Right',right]]:[['Left',left]]) as [string,THREE.Vector3][]){
       const hand=this.joints.find(j=>j.name===`${side}Hand`)?.bone;if(!hand)continue;
       this.model.updateWorldMatrix(true,true);
+      // Held between the palms: the wrist stays behind the ball, by the length of the palm.
+      if(touch.grip&&touch.grip>.1)target.addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(hand.getWorldQuaternion(this.q0)),-.085*this.scale);
       const turn=touch.racket?hand.getWorldQuaternion(new THREE.Quaternion()).slerp(this.racketGrip,w):undefined;
       this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand.getWorldPosition(new THREE.Vector3()).lerp(target,w),turn);
     }
   }
 
+  /** Closes the fingers of the rest pose: every clip without fingers and every procedural pose then shows a living hand. */
+  private curlHands(left: number, right: number) {
+    const before=this.curled;if(Math.abs(before[0]-left)+Math.abs(before[1]-right)<.004)return;
+    this.curled=[left,right];
+    for(const f of this.fingers)f.joint.rest.copy(f.base).multiply(this.q0.setFromAxisAngle(AXIS_X,f.bend*(f.left?left:right)));
+  }
+
   /** Procedural pose: hands and feet on the choreography's contact points (ball, bike, racket). */
   private fitLimbs(actor: Actor, driver: Athlete, actorRoot: THREE.Group) {
+    const riding=!!driver.bike&&actor.pose!=='celebrate'&&actor.pose!=='fall',turn=(driver.bike?.group??actorRoot).getWorldQuaternion(new THREE.Quaternion());
+    if(riding){
+      // A rider's back is a bow, not a board; the neck lifts the eyes back to the road.
+      for(const [name,angle]of [['Spine',.1],['Spine1',.13],['Spine2',.12],['Neck',-.22],['Head',-.16]] as const)this.turnBone(name,AXIS_X,angle);
+    }
     for(const [side,wrist,knee]of [['Left',driver.wristR,driver.kneeR],['Right',driver.wristL,driver.kneeL]] as const){
-      const hand=driver.bike&&actor.pose!=='celebrate'?actorRoot.localToWorld(new THREE.Vector3(.62,1,side==='Left'?-.2:.2)):wrist.getWorldPosition(new THREE.Vector3());
-      this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand);
+      // On the brake hoods: fingers forwards, palms turned in and down (bone: y along the fingers, z out of the palm).
+      const hand=riding?driver.bike!.group.localToWorld(new THREE.Vector3(.69,1,side==='Left'?-.205:.205)):wrist.getWorldPosition(new THREE.Vector3());
+      this.reach(`${side}Arm`,`${side}ForeArm`,`${side}Hand`,hand,riding?turn.clone().multiply(side==='Left'?hoodLeft:hoodRight):undefined);
       const foot=this.joints.find(j=>j.name===`${side}Foot`);
-      const rotation=driver.bike&&foot?actorRoot.getWorldQuaternion(new THREE.Quaternion()).multiply(facing).multiply(foot.world):undefined;
+      const rotation=driver.bike&&foot?turn.clone().multiply(facing)
+        // The ankle works with the stroke: toes down while the pedal comes up, flat while it is pushed.
+        .multiply(new THREE.Quaternion().setFromAxisAngle(AXIS_X,.16-.2*Math.cos(actor.runPhase+(side==='Left'?Math.PI:0)))).multiply(foot.world):undefined;
       this.reach(`${side}UpLeg`,`${side}Leg`,`${side}Foot`,knee.localToWorld(new THREE.Vector3(0,-.4,0)),rotation);
     }
   }
@@ -665,6 +765,7 @@ export class Character {
     actorRoot.updateWorldMatrix(true,true);
     actorRoot.getWorldQuaternion(this.driverInverse).invert();
     this.model.getWorldQuaternion(this.modelInverse).invert();
+    const hands=handShape(actor,carrying);this.curlHands(hands.left,hands.right);
     // Procedural sport choreography still drives the imported skeleton where no supplied clip exists.
     for(const joint of this.joints){joint.bone.quaternion.copy(joint.rest);joint.bone.position.copy(joint.position);}
     for(const joint of this.joints){
@@ -753,6 +854,7 @@ export class Character {
       for(let i=0;i<this.joints.length;i++)this.poseQ[i].copy(this.prevQ[i].slerp(this.poseQ[i],fade));
       hipOffset=THREE.MathUtils.lerp(before,hipOffset,fade);floorWeight=THREE.MathUtils.lerp(planted(previous),floorWeight,fade);
     }
+    if(hands.holdLeft||hands.holdRight)for(const f of this.fingers)if(f.left?hands.holdLeft:hands.holdRight)this.poseQ[f.index].copy(f.joint.rest);
     for(let i=0;i<this.joints.length;i++)this.joints[i].bone.quaternion.copy(this.poseQ[i]);
     if(this.hip)this.hip.bone.position.copy(this.hip.position).addScaledVector(this.hipUp,hipOffset);
     if(floorWeight>0){
@@ -770,9 +872,9 @@ export class Character {
       this.root.position.y*=floorWeight;
       this.root.updateWorldMatrix(true,true);
     }
-    if(current&&STRIKES.includes(current.group)){const hand=resolveAssetClip(current)?.hand;if(hand)this.strikeHand=hand.startsWith('Left')?'Left':'Right';}
+    if(current&&(STRIKES.includes(current.group)||current.group==='boxingCombo'))this.strikeHand=nearestHit(resolveAssetClip(current),current)?.side??this.strikeHand;
     if(SPORT==='boxe'&&actor.pose==='recoil')this.hitSnap(actor);
-    if(current&&/^boxing(Jab|BodyJab|Hook)$/.test(current.group))this.landPunch(current,actor);
+    if(current&&/^boxing(Jab|BodyJab|Hook|Combo)$/.test(current.group))this.landPunch(current,actor);
     if(current&&TOUCH[current.group])this.touchBall(current,driver,blend);
     // Basket: la mano dal lato della palla accompagna il palleggio (su con la palla, ferma all'altezza del fianco quando scende).
     const bouncing=SPORT==='basket'&&carrying&&actor.pose==='normal'&&!!ball;
@@ -783,6 +885,21 @@ export class Character {
         this.model.updateWorldMatrix(true,true);
         const target=new THREE.Vector3(ball.x,Math.max(ball.y+CONFIG.visuals.ballRadius*CONFIG.visuals.ballScale+.03,actorRoot.position.y+.74*this.scale),ball.z);
         this.reach('RightArm','RightForeArm','RightHand',hand.getWorldPosition(new THREE.Vector3()).lerp(target,this.dribble*this.dribble*(3-2*this.dribble)));
+      }
+    }
+    // A ball that is held, not bounced, stays between the palms through every change of gesture.
+    const holding=SPORT==='basket'&&carrying&&!!ball;
+    this.grasp=continuous?THREE.MathUtils.clamp(this.grasp+(holding&&!bouncing?1:-1)*elapsed/.12,0,1):holding&&!bouncing?1:0;
+    if(holding)actorRoot.worldToLocal(this.held.copy(ball!));
+    // A shot or a pass: the gesture itself carries the hands on from the release.
+    else if(current&&TOUCH[current.group])this.grasp=0;
+    if(this.grasp>0){
+      const middle=actorRoot.localToWorld(this.held.clone()),side=new THREE.Vector3(0,0,1).applyQuaternion(actorRoot.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(CONFIG.visuals.ballRadius*CONFIG.visuals.ballScale+.015);
+      for(const [name,s]of [['Left',-1],['Right',1]] as const){
+        const hand=this.joints.find(j=>j.name===`${name}Hand`)?.bone;if(!hand)continue;
+        this.model.updateWorldMatrix(true,true);
+        const target=middle.clone().addScaledVector(side,s).addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(hand.getWorldQuaternion(this.q0)),-.085*this.scale);
+        this.reach(`${name}Arm`,`${name}ForeArm`,`${name}Hand`,hand.getWorldPosition(new THREE.Vector3()).lerp(target,this.grasp*this.grasp*(3-2*this.grasp)));
       }
     }
     if(current&&/^golf(Drive|Chip|Putt)$/.test(current.group))this.calibrateGolf(current,actor,time,actorRoot);

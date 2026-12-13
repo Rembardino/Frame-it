@@ -1,0 +1,643 @@
+{
+  "day": 13,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 17.15,
+  "frames": 1029,
+  "bpm": 126,
+  "title": "The goal goes in while they’re still arguing",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-phone",
+      "beats": 5,
+      "hit": 3,
+      "layout": "phone",
+      "head": [
+        [
+          {
+            "w": "ONE"
+          },
+          {
+            "w": "CAMERA"
+          }
+        ],
+        [
+          {
+            "w": "TWO",
+            "k": "hi"
+          },
+          {
+            "w": "STORIES",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "i": 0,
+      "t0": 0,
+      "t1": 2.381,
+      "beat": 0.47619047619047616,
+      "clips": [
+        {
+          "id": "calcio-phone",
+          "start": 2.538,
+          "rate": 1,
+          "frames": 540,
+          "width": 2340,
+          "height": 1080
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "clip": "calcio-gol-low",
+      "beats": 8,
+      "hit": 5,
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "A · THE GOAL",
+          "x": 70,
+          "y": 1010,
+          "at": 0.5
+        }
+      ],
+      "i": 1,
+      "t0": 2.381,
+      "t1": 6.191,
+      "beat": 0.47619047619047616,
+      "clips": [
+        {
+          "id": "calcio-gol-low",
+          "start": 0.519,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 2.381
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-fallo",
+      "beats": 8,
+      "hit": 5,
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "B · THE ROW",
+          "x": 70,
+          "y": 890,
+          "at": 0.5
+        }
+      ],
+      "capY": 1110,
+      "i": 2,
+      "t0": 6.191,
+      "t1": 10.001,
+      "beat": 0.47619047619047616,
+      "clips": [
+        {
+          "id": "calcio-fallo",
+          "start": 0,
+          "rate": 1,
+          "frames": 360,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 6.191
+    },
+    {
+      "name": "wow",
+      "enter": "bars",
+      "layout": "split",
+      "clip": [
+        [
+          "calcio-gol-low",
+          {
+            "hit": 4
+          }
+        ],
+        [
+          "calcio-fallo",
+          {
+            "hit": 4
+          }
+        ]
+      ],
+      "beats": 6,
+      "capY": 1330,
+      "tags": [
+        {
+          "text": "A",
+          "x": 70,
+          "y": 780,
+          "at": 0.5
+        },
+        {
+          "text": "B",
+          "x": 70,
+          "y": 1010,
+          "at": 1
+        }
+      ],
+      "hitMusic": 0,
+      "i": 3,
+      "t0": 10.001,
+      "t1": 13.334,
+      "beat": 0.47619047619047616,
+      "clips": [
+        {
+          "id": "calcio-gol-low",
+          "start": 0.995,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "id": "calcio-fallo",
+          "start": 0.079,
+          "rate": 1,
+          "frames": 360,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 10.001
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "calcio-fallo",
+      "in": 2,
+      "beats": 8,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "A"
+            },
+            {
+              "w": "·"
+            },
+            {
+              "w": "THE"
+            },
+            {
+              "w": "FINISH"
+            }
+          ],
+          [
+            {
+              "w": "B"
+            },
+            {
+              "w": "·"
+            },
+            {
+              "w": "THE",
+              "k": "hi"
+            },
+            {
+              "w": "DRAMA",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Day 14: a mountain road from the air"
+      },
+      "i": 4,
+      "t0": 13.334,
+      "t1": 17.144,
+      "beat": 0.47619047619047616,
+      "clips": [
+        {
+          "id": "calcio-fallo",
+          "start": 2,
+          "rate": 1,
+          "frames": 360,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 13.334
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "Pick",
+          "t0": 2.592,
+          "t1": 2.824
+        },
+        {
+          "w": "A",
+          "t0": 2.919,
+          "t1": 3.064
+        },
+        {
+          "w": "and",
+          "t0": 3.157,
+          "t1": 3.254
+        }
+      ],
+      "t0": 2.592,
+      "t1": 3.299
+    },
+    {
+      "words": [
+        {
+          "w": "you",
+          "t0": 3.299,
+          "t1": 3.376
+        },
+        {
+          "w": "catch",
+          "t0": 3.432,
+          "t1": 3.702
+        },
+        {
+          "w": "the",
+          "t0": 3.736,
+          "t1": 3.788
+        }
+      ],
+      "t0": 3.299,
+      "t1": 3.836
+    },
+    {
+      "words": [
+        {
+          "w": "striker",
+          "t0": 3.836,
+          "t1": 4.26
+        },
+        {
+          "w": "burying",
+          "t0": 4.334,
+          "t1": 4.776
+        }
+      ],
+      "t0": 3.836,
+      "t1": 4.827
+    },
+    {
+      "words": [
+        {
+          "w": "it.",
+          "t0": 4.827,
+          "t1": 4.894
+        }
+      ],
+      "t0": 4.827,
+      "t1": 5.144
+    },
+    {
+      "words": [
+        {
+          "w": "With",
+          "t0": 6.394,
+          "t1": 6.543
+        },
+        {
+          "w": "B,",
+          "t0": 6.629,
+          "t1": 7.1
+        }
+      ],
+      "y": 1110,
+      "t0": 6.394,
+      "t1": 7.151
+    },
+    {
+      "words": [
+        {
+          "w": "you",
+          "t0": 7.151,
+          "t1": 7.23
+        },
+        {
+          "w": "get",
+          "t0": 7.276,
+          "t1": 7.399
+        },
+        {
+          "w": "the",
+          "t0": 7.433,
+          "t1": 7.525
+        }
+      ],
+      "y": 1110,
+      "t0": 7.151,
+      "t1": 7.602
+    },
+    {
+      "words": [
+        {
+          "w": "argument",
+          "t0": 7.602,
+          "t1": 8.051
+        },
+        {
+          "w": "over",
+          "t0": 8.075,
+          "t1": 8.257
+        }
+      ],
+      "y": 1110,
+      "t0": 7.602,
+      "t1": 8.304
+    },
+    {
+      "words": [
+        {
+          "w": "that",
+          "t0": 8.304,
+          "t1": 8.474
+        },
+        {
+          "w": "foul.",
+          "t0": 8.545,
+          "t1": 8.945
+        }
+      ],
+      "y": 1110,
+      "t0": 8.304,
+      "t1": 9.195
+    },
+    {
+      "words": [
+        {
+          "w": "It’s",
+          "t0": 10.211,
+          "t1": 10.535
+        },
+        {
+          "w": "all",
+          "t0": 10.535,
+          "t1": 10.8
+        }
+      ],
+      "y": 1330,
+      "t0": 10.211,
+      "t1": 10.8
+    },
+    {
+      "words": [
+        {
+          "w": "happening",
+          "t0": 10.8,
+          "t1": 11.419
+        },
+        {
+          "w": "at",
+          "t0": 11.419,
+          "t1": 11.625
+        }
+      ],
+      "y": 1330,
+      "t0": 10.8,
+      "t1": 11.625
+    },
+    {
+      "words": [
+        {
+          "w": "once.",
+          "t0": 11.625,
+          "t1": 12.009
+        }
+      ],
+      "y": 1330,
+      "t0": 11.625,
+      "t1": 12.009
+    },
+    {
+      "words": [
+        {
+          "w": "You’ve",
+          "t0": 12.009,
+          "t1": 12.45
+        },
+        {
+          "w": "got",
+          "t0": 12.45,
+          "t1": 12.716
+        },
+        {
+          "w": "one",
+          "t0": 12.716,
+          "t1": 12.981
+        }
+      ],
+      "y": 1330,
+      "t0": 12.009,
+      "t1": 12.981
+    },
+    {
+      "words": [
+        {
+          "w": "camera.",
+          "t0": 12.981,
+          "t1": 13.022
+        }
+      ],
+      "y": 1330,
+      "t0": 12.981,
+      "t1": 13.272
+    }
+  ],
+  "cover": {
+    "scale": 1.5,
+    "center": [
+      0.6,
+      0.5
+    ],
+    "clip": "calcio-fallo",
+    "at": 3.7,
+    "lines": [
+      [
+        {
+          "w": "GOAL"
+        },
+        {
+          "w": "OR"
+        }
+      ],
+      [
+        {
+          "w": "GOSSIP?",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1010,
+    "frame": 222
+  },
+  "next": "Day 14: a mountain road from the air",
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 2.099,
+        "en": "Goal ahead, shouting match behind you.",
+        "it": "Davanti un gol, alle spalle una lite."
+      },
+      {
+        "id": "s1",
+        "t": 2.521,
+        "dur": 2.373,
+        "en": "Pick A and you catch the striker burying it.",
+        "it": "Scegli A e riprendi la punta che la mette dentro."
+      },
+      {
+        "id": "s2",
+        "t": 6.331,
+        "dur": 2.614,
+        "en": "With B, you get the argument over that foul.",
+        "it": "Con la B ti prendi la lite per quel fallo."
+      },
+      {
+        "id": "s3",
+        "t": 10.141,
+        "dur": 2.881,
+        "en": "It’s all happening at once. You’ve got one camera.",
+        "it": "Succede tutto insieme. Hai una sola telecamera."
+      },
+      {
+        "id": "s4",
+        "t": 13.474,
+        "dur": 2.299,
+        "en": "What makes the highlights, the goal or the row?",
+        "it": "Negli highlights metti il gol o la lite?"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 2.281,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 6.091,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 9.901,
+        "name": "whoosh_soft",
+        "gain": 0.6
+      },
+      {
+        "t": 13.034,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "calcio-phone",
+        "start": 2.538,
+        "rate": 1,
+        "t0": 0,
+        "t1": 2.381,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol-low",
+        "start": 0.519,
+        "rate": 1,
+        "t0": 2.381,
+        "t1": 6.191,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-fallo",
+        "start": 0,
+        "rate": 1,
+        "t0": 6.191,
+        "t1": 10.001,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol-low",
+        "start": 0.995,
+        "rate": 1,
+        "t0": 10.001,
+        "t1": 13.334,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-fallo",
+        "start": 0.079,
+        "rate": 1,
+        "t0": 10.001,
+        "t1": 13.334,
+        "gain": 0.5
+      }
+    ],
+    "duration": 17.15,
+    "music": {
+      "seed": 143,
+      "style": "house",
+      "bpm": 126,
+      "key": "Am",
+      "duration": 17.15,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.381,
+          "name": "reveal"
+        },
+        {
+          "t": 6.191,
+          "name": "demo"
+        },
+        {
+          "t": 10.001,
+          "name": "wow"
+        },
+        {
+          "t": 13.334,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        10.001
+      ]
+    }
+  },
+  "clips": [
+    "calcio-phone",
+    "calcio-gol-low",
+    "calcio-fallo"
+  ]
+}

@@ -1,0 +1,661 @@
+{
+  "day": 8,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 18.383,
+  "frames": 1103,
+  "bpm": 124,
+  "title": "From one free match to your own drone",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "boxe-wide-mistake",
+      "beats": 5,
+      "in": 0.6,
+      "head": [
+        [
+          {
+            "w": "ROOKIE"
+          }
+        ],
+        [
+          {
+            "w": "CAMERAMAN",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 880,
+      "headSize": 180,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "capY": 1110,
+      "i": 0,
+      "t0": 0,
+      "t1": 2.419,
+      "beat": 0.4838709677419355,
+      "clips": [
+        {
+          "id": "boxe-wide-mistake",
+          "start": 0.6,
+          "rate": 1,
+          "frames": 330,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "clip": "carriera",
+      "beats": 8,
+      "rate": 0.6,
+      "in": 0.9,
+      "head": [
+        [
+          {
+            "w": "TAKE"
+          },
+          {
+            "w": "THE"
+          }
+        ],
+        [
+          {
+            "w": "JOB",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 1110,
+      "headSize": 150,
+      "capY": 1420,
+      "shade": "panel",
+      "enter": "iris",
+      "i": 1,
+      "t0": 2.419,
+      "t1": 6.29,
+      "beat": 0.4838709677419355,
+      "clips": [
+        {
+          "id": "carriera",
+          "start": 0.9,
+          "rate": 0.6,
+          "frames": 600,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 2.419
+    },
+    {
+      "name": "demo",
+      "clip": "carriera",
+      "beats": 10,
+      "rate": 0.62,
+      "in": 3.6,
+      "head": [
+        [
+          {
+            "w": "BUY"
+          },
+          {
+            "w": "BETTER"
+          }
+        ],
+        [
+          {
+            "w": "GEAR",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 1110,
+      "headSize": 150,
+      "capY": 1420,
+      "shade": "panel",
+      "enter": "whip",
+      "i": 2,
+      "t0": 6.29,
+      "t1": 11.129,
+      "beat": 0.4838709677419355,
+      "clips": [
+        {
+          "id": "carriera",
+          "start": 3.6,
+          "rate": 0.62,
+          "frames": 600,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 6.29
+    },
+    {
+      "impact": true,
+      "shake": [],
+      "hitMusic": 0,
+      "headBeat": 0,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "golf-drive",
+      "beats": 7,
+      "in": 2.4,
+      "head": [
+        [
+          {
+            "w": "UNLOCK"
+          }
+        ],
+        [
+          {
+            "w": "THE DRONE",
+            "k": "block"
+          }
+        ]
+      ],
+      "headY": 490,
+      "headSize": 132,
+      "enter": "zoom",
+      "capY": 1110,
+      "i": 3,
+      "t0": 11.129,
+      "t1": 14.516,
+      "beat": 0.4838709677419355,
+      "clips": [
+        {
+          "id": "golf-drive",
+          "start": 2.4,
+          "rate": 1,
+          "frames": 570,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 11.129
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "golf-drive",
+      "in": 5,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "WHAT"
+            },
+            {
+              "w": "WOULD"
+            }
+          ],
+          [
+            {
+              "w": "YOU"
+            },
+            {
+              "w": "BUY",
+              "k": "hi"
+            },
+            {
+              "w": "FIRST?",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Day 9: can you find the sleeping fan?"
+      },
+      "i": 4,
+      "t0": 14.516,
+      "t1": 18.387,
+      "beat": 0.4838709677419355,
+      "clips": [
+        {
+          "id": "golf-drive",
+          "start": 5,
+          "rate": 1,
+          "frames": 570,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 14.516
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "Take",
+          "t0": 2.621,
+          "t1": 2.816
+        },
+        {
+          "w": "paid",
+          "t0": 2.862,
+          "t1": 3.068
+        },
+        {
+          "w": "jobs,",
+          "t0": 3.115,
+          "t1": 3.614
+        }
+      ],
+      "y": 1420,
+      "t0": 2.621,
+      "t1": 3.672
+    },
+    {
+      "words": [
+        {
+          "w": "film",
+          "t0": 3.672,
+          "t1": 3.868
+        },
+        {
+          "w": "the",
+          "t0": 3.897,
+          "t1": 3.948
+        },
+        {
+          "w": "match,",
+          "t0": 3.994,
+          "t1": 4.39
+        }
+      ],
+      "y": 1420,
+      "t0": 3.672,
+      "t1": 4.435
+    },
+    {
+      "words": [
+        {
+          "w": "get",
+          "t0": 4.435,
+          "t1": 4.553
+        },
+        {
+          "w": "your",
+          "t0": 4.593,
+          "t1": 4.689
+        },
+        {
+          "w": "money.",
+          "t0": 4.735,
+          "t1": 5.016
+        }
+      ],
+      "y": 1420,
+      "t0": 4.435,
+      "t1": 5.266
+    },
+    {
+      "words": [
+        {
+          "w": "Buy",
+          "t0": 6.478,
+          "t1": 6.674
+        },
+        {
+          "w": "a",
+          "t0": 6.706,
+          "t1": 6.742
+        },
+        {
+          "w": "better",
+          "t0": 6.789,
+          "t1": 7.023
+        }
+      ],
+      "y": 1420,
+      "t0": 6.478,
+      "t1": 7.082
+    },
+    {
+      "words": [
+        {
+          "w": "lens,",
+          "t0": 7.082,
+          "t1": 7.579
+        }
+      ],
+      "y": 1420,
+      "t0": 7.082,
+      "t1": 7.626
+    },
+    {
+      "words": [
+        {
+          "w": "a",
+          "t0": 7.626,
+          "t1": 7.671
+        },
+        {
+          "w": "stabiliser,",
+          "t0": 7.738,
+          "t1": 8.717
+        }
+      ],
+      "y": 1420,
+      "t0": 7.626,
+      "t1": 8.765
+    },
+    {
+      "words": [
+        {
+          "w": "and",
+          "t0": 8.765,
+          "t1": 8.837
+        },
+        {
+          "w": "the",
+          "t0": 8.861,
+          "t1": 8.91
+        },
+        {
+          "w": "passes",
+          "t0": 8.97,
+          "t1": 9.4
+        }
+      ],
+      "y": 1420,
+      "t0": 8.765,
+      "t1": 9.448
+    },
+    {
+      "words": [
+        {
+          "w": "for",
+          "t0": 9.448,
+          "t1": 9.549
+        },
+        {
+          "w": "new",
+          "t0": 9.597,
+          "t1": 9.737
+        },
+        {
+          "w": "sports.",
+          "t0": 9.803,
+          "t1": 10.355
+        }
+      ],
+      "y": 1420,
+      "t0": 9.448,
+      "t1": 10.605
+    },
+    {
+      "words": [
+        {
+          "w": "And",
+          "t0": 11.34,
+          "t1": 11.415
+        },
+        {
+          "w": "when",
+          "t0": 11.452,
+          "t1": 11.561
+        },
+        {
+          "w": "you",
+          "t0": 11.603,
+          "t1": 11.675
+        }
+      ],
+      "y": 1110,
+      "t0": 11.34,
+      "t1": 11.713
+    },
+    {
+      "words": [
+        {
+          "w": "can",
+          "t0": 11.713,
+          "t1": 11.793
+        },
+        {
+          "w": "afford",
+          "t0": 11.832,
+          "t1": 12.157
+        },
+        {
+          "w": "the",
+          "t0": 12.185,
+          "t1": 12.24
+        }
+      ],
+      "y": 1110,
+      "t0": 11.713,
+      "t1": 12.307
+    },
+    {
+      "words": [
+        {
+          "w": "drone,",
+          "t0": 12.307,
+          "t1": 12.98
+        }
+      ],
+      "y": 1110,
+      "t0": 12.307,
+      "t1": 13.05
+    },
+    {
+      "words": [
+        {
+          "w": "golf",
+          "t0": 13.05,
+          "t1": 13.373
+        },
+        {
+          "w": "opens",
+          "t0": 13.428,
+          "t1": 13.803
+        },
+        {
+          "w": "up.",
+          "t0": 13.851,
+          "t1": 14.11
+        }
+      ],
+      "y": 1110,
+      "t0": 13.05,
+      "t1": 14.36
+    }
+  ],
+  "cover": {
+    "scale": 1.36,
+    "center": [
+      0.5,
+      0.62
+    ],
+    "clip": "golf-drive",
+    "at": 4,
+    "lines": [
+      [
+        {
+          "w": "ROOKIE"
+        },
+        {
+          "w": "TO"
+        }
+      ],
+      [
+        {
+          "w": "DRONE",
+          "k": "hi"
+        },
+        {
+          "w": "PILOT",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1010,
+    "frame": 240
+  },
+  "next": "Day 9: can you find the sleeping fan?",
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 2.153,
+        "en": "You start as a nobody with a camera.",
+        "it": "Cominci da perfetto sconosciuto con una camera."
+      },
+      {
+        "id": "s1",
+        "t": 2.559,
+        "dur": 2.457,
+        "en": "Take paid jobs, film the match, get your money.",
+        "it": "Accetti lavori pagati, riprendi la partita, incassi."
+      },
+      {
+        "id": "s2",
+        "t": 6.43,
+        "dur": 3.925,
+        "en": "Buy a better lens, a stabiliser, and the passes for new sports.",
+        "it": "Compri un obiettivo migliore, uno stabilizzatore e gli accrediti per nuovi sport."
+      },
+      {
+        "id": "s3",
+        "t": 11.269,
+        "dur": 2.841,
+        "en": "And when you can afford the drone, golf opens up.",
+        "it": "E quando puoi permetterti il drone, si apre il golf."
+      },
+      {
+        "id": "s4",
+        "t": 14.656,
+        "dur": 3.513,
+        "en": "Lens, stabiliser or drone. What would you buy first?",
+        "it": "Obiettivo, stabilizzatore o drone. Cosa compreresti per primo?"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 2.119,
+        "name": "iris",
+        "gain": 0.8
+      },
+      {
+        "t": 2.419,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 6.19,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 6.29,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 11.029,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 11.129,
+        "name": "impact_big",
+        "gain": 0.45
+      },
+      {
+        "t": 14.216,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "boxe-wide-mistake",
+        "start": 0.6,
+        "rate": 1,
+        "t0": 0,
+        "t1": 2.419,
+        "gain": 1
+      },
+      {
+        "clip": "carriera",
+        "start": 0.9,
+        "rate": 0.6,
+        "t0": 2.419,
+        "t1": 6.29,
+        "gain": 1
+      },
+      {
+        "clip": "carriera",
+        "start": 3.6,
+        "rate": 0.62,
+        "t0": 6.29,
+        "t1": 11.129,
+        "gain": 1
+      },
+      {
+        "clip": "golf-drive",
+        "start": 2.4,
+        "rate": 1,
+        "t0": 11.129,
+        "t1": 14.516,
+        "gain": 1
+      }
+    ],
+    "duration": 18.383,
+    "music": {
+      "seed": 88,
+      "style": "house",
+      "bpm": 124,
+      "key": "Cm",
+      "duration": 18.383,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.419,
+          "name": "reveal"
+        },
+        {
+          "t": 6.29,
+          "name": "demo"
+        },
+        {
+          "t": 11.129,
+          "name": "wow"
+        },
+        {
+          "t": 14.516,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        11.129
+      ]
+    }
+  },
+  "clips": [
+    "boxe-wide-mistake",
+    "carriera",
+    "golf-drive"
+  ]
+}

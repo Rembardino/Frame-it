@@ -14,6 +14,8 @@ export interface MotionPose {
 export const RACKET_REACH = 0.46;
 /** Schiacciata della pallavolo: durata del gesto e frazione dell'impatto (in cima al salto, dopo carica e stacco). */
 export const SPIKE = { duration: 0.95, contact: 0.5 };
+/** Scivolata: secondi dall'entrata al contatto con l'avversario. */
+export const TACKLE_HIT = 0.35;
 /** Durata del servizio nel tennis e frazione in cui la racchetta incontra la palla (prima: lancio di palla e caricamento). */
 export const TENNIS_SERVE = { duration: 1.5, contact: 0.6 };
 

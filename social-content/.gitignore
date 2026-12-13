@@ -1,0 +1,10 @@
+# Heavy and reproducible: films, videos, logs. The storyboards, the texts and the code are what matters.
+gameplay-recordings/*
+!gameplay-recordings/.gitkeep
+output/**/*.mp4
+output/**/source/voice/
+output/**/source/preview.jpg
+output/**/source/texts.json
+logs/
+blender/scenes/
+__pycache__/

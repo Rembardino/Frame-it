@@ -104,6 +104,13 @@ export function golfBag(color: number) {
   return bag;
 }
 
+/** Cartellino giallo fra le dita dell'arbitro, un po' più grande del vero: si legge dalla tribuna. */
+export function yellowCard() {
+  const card = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.17, 0.12), new THREE.MeshStandardMaterial({ color: 0xffd400, emissive: 0xffd400, emissiveIntensity: 0.25, roughness: 0.5 }));
+  card.position.set(0, -0.23, 0); card.rotation.y = Math.PI / 4; /* di tre quarti: si vede da davanti e di fianco */ card.castShadow = true; card.visible = false;
+  return card;
+}
+
 /** Il cartello del marshal: quando lo alza, silenzio per il colpo. */
 export function quietSign() {
   const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 128;
@@ -138,7 +145,12 @@ export function bicycle(color: number) {
   group.add(mesh([
     shaped(tube(bb, seat, 0.02), color, [0, 0, 0]), shaped(tube(seat, head, 0.018), color, [0, 0, 0]), shaped(tube(bb, head, 0.022), color, [0, 0, 0]),
     shaped(tube(bb, rear, 0.012), color, [0, 0, 0]), shaped(tube(seat, rear, 0.012), color, [0, 0, 0]), shaped(tube(head, front, 0.014), 0x2b2f36, [0, 0, 0]),
-    shaped(tube(head, [0.68, 0.92, 0], 0.014), 0x2b2f36, [0, 0, 0]), shaped(tube([0.68, 0.92, -0.21], [0.68, 0.92, 0.21], 0.014), 0x2b2f36, [0, 0, 0]),
+    shaped(tube(head, [0.68, 0.92, 0], 0.014), 0x2b2f36, [0, 0, 0]), ...[-1, 1].flatMap((s): Part[] => [
+      // Piega da corsa: presa alta, manettini e curva bassa.
+      { geometry: dropBar, color: 0x1b1e24, at: [0, 0, 0], size: [1, 1, s] },
+      slab(0x15181d, [0.775, 0.945, s * 0.205], [0.085, 0.05, 0.034]), slab(0x8d959e, [0.825, 0.9, s * 0.205], [0.014, 0.1, 0.018]),
+    ]),
+    shaped(tube([0.45, 0.62, 0], [0.34, 0.49, 0], 0.034), 0xf1f3f5, [0, 0, 0]),
     slab(0x15181d, [0, 0.885, 0], [0.24, 0.03, 0.09]), band(0x9aa3ad, [0.16, 0.3, 0], [0.06, 0.03, 0.06]),
     ...wheel(rear), ...wheel(front),
   ], true));
@@ -154,6 +166,8 @@ export function bicycle(color: number) {
   group.add(crank);
   return { group, crank };
 }
+const dropBar = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.68, 0.92, 0], [0.68, 0.92, 0.16], [0.7, 0.922, 0.203], [0.77, 0.918, 0.205],
+  [0.815, 0.87, 0.205], [0.79, 0.805, 0.205], [0.7, 0.79, 0.205]].map(([x, y, z]) => new THREE.Vector3(x, y, z))), 22, 0.0145, 6);
 const tire = new THREE.TorusGeometry(0.33, 0.021, 6, 28), rim = new THREE.TorusGeometry(0.3, 0.012, 4, 28);
 const hub = new THREE.CylinderGeometry(0.03, 0.03, 0.07, 8).rotateX(Math.PI / 2), chainring = new THREE.TorusGeometry(0.095, 0.012, 4, 16);
 const spokeDiscs = mergeGeometries([new THREE.CircleGeometry(0.3, 20).translate(-0.36, 0.34, 0), new THREE.CircleGeometry(0.3, 20).translate(0.64, 0.34, 0)])!;

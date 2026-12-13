@@ -1,0 +1,59 @@
+{
+  "day": 2,
+  "title": "A fan got abducted during the match",
+  "feature": "Secret moments: UFO abduction",
+  "format": "Easter Eggs",
+  "goal": "Shares and comments: the most surprising thing in the game",
+  "hook": "This football fan just got abducted.",
+  "callToAction": "Comment: would you have seen it?",
+  "hashtags": [
+    "#frameit",
+    "#easteregg",
+    "#ufo",
+    "#indiegame",
+    "#mobilegame",
+    "#gamingshorts",
+    "#hiddensecrets",
+    "#football"
+  ],
+  "duration": 23.633,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "ufo",
+      "ufo-wide",
+      "ufo-play",
+      "gabbiano",
+      "costume",
+      "ballerino"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T16:12:26.672Z"
+}

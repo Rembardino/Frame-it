@@ -8,9 +8,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   BARRIERS, BENDS, BRIDGE_S, CYCLING_ROUTE, FARMS, FIELDS, FINISH_S, HOUSES, LENGTH, LINE, LINE_S, PASTURE, RIVER, RIVER_BANK, ROAD, ROAD_EDGE, ROAD_HALF, SUMMIT_S, TREES, VILLAGE, roadAt, roadCurve, roadDir, terrainHeight,
 } from '../sim/sports/cyclingRoute';
-import { inside, poly, strip } from '../sim/sports/shapes';
+import { inside, poly, seeded, strip } from '../sim/sports/shapes';
 import { stadiumSeats, type SeatRow } from './stage';
-import { canvasTexture, createOutdoor, forest, layer as flatLayer, surfaceMaterial as mat, textCanvas, turf } from './outdoor';
+import { canvasTexture, createOutdoor, layer as flatLayer, grained, surfaceMaterial as mat, textCanvas, turf } from './outdoor';
+import { forest, tufts } from './foliage';
 import { liftTerrain } from './terrain';
 import { propGeometry, propMaterial, withProps, type PropPack } from './props';
 import { t } from '../i18n';
@@ -106,7 +107,7 @@ function townModels(props: PropPack, church: THREE.Vector3 | null, churchAngle: 
 
 export function cyclingWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const alpine = CYCLING_ROUTE.style === 'alpine', coastal = CYCLING_ROUTE.style === 'coastal';
-  const world = createOutdoor(renderer, scene, camera, alpine ? '#7f9668' : coastal ? '#8aa85e' : '#6b9a45');
+  const world = createOutdoor(renderer, scene, camera, alpine ? '#7f9668' : coastal ? '#8aa85e' : '#6b9a45', alpine);
   const layer: typeof flatLayer = (polys, material, tile, order, y = 0) => {
     const mesh = flatLayer(polys, material, tile, order, y);
     const road = order >= 5 || order === 4.5;
@@ -143,7 +144,7 @@ export function cyclingWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     shade.lerpColors(dark, light, THREE.MathUtils.clamp(0.5 + n / 2.6, 0, 1)).toArray(shades, i * 3);
   }
   ground.setAttribute('color', new THREE.BufferAttribute(shades, 3));
-  const meadow = mat(world.rough, alpine ? 0xb4c2a2 : coastal ? 0xd2e0b0 : 0xcfe6a2); meadow.vertexColors = true;
+  const meadow = grained(mat(world.rough, alpine ? 0xa9ba96 : coastal ? 0xc3d2a2 : 0xb9cf92), 'meadow', renderer); meadow.vertexColors = true;
   // Da lontano i 6 cm fra prato e campi sono meno della precisione della profondità: il prato si tiene un passo indietro,
   // così i campi non si riempiono più di chiazze verdi (e il piano vicino della camera, più lontano, la rende più fine).
   Object.assign(meadow, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 });
@@ -151,19 +152,12 @@ export function cyclingWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   const relief = new THREE.Mesh(ground, meadow); relief.receiveShadow = true; relief.renderOrder = -100;
   scene.add(relief);
   if (coastal) {
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(2200, 650).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x338ca4, depthTest: false, depthWrite: false }));
+    // Stessa acqua del fiume, con le onde in metri (un riquadro ogni 22 m).
+    const surface = new THREE.PlaneGeometry(2200, 650).rotateX(-Math.PI / 2), uv = surface.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 100, uv.getY(i) * 30);
+    const material = world.water(0x2f93b0); material.depthTest = material.depthWrite = false;
+    const sea = new THREE.Mesh(surface, material);
     sea.name = 'cycling-coast'; sea.renderOrder = -99.5; sea.position.set(0, 0.06, -685); scene.add(sea);
-  }
-  if (alpine) {
-    const mountains = new THREE.Group(); mountains.name = 'cycling-alpine-peaks';
-    for (let i = 0; i < 6; i++) {
-      const height = 180 + (i % 3) * 48, x = -950 + i * 330, z = -630 - (i % 2) * 70;
-      const rock = new THREE.Mesh(new THREE.ConeGeometry(175, height, 7), new THREE.MeshLambertMaterial({ color: [0x7e8988, 0x879395, 0x657779][i % 3], flatShading: true }));
-      rock.position.set(x, height / 2, z); mountains.add(rock);
-      const snow = new THREE.Mesh(new THREE.ConeGeometry(62, height * 0.36, 7), new THREE.MeshLambertMaterial({ color: 0xf1f4ed, flatShading: true }));
-      snow.position.set(x, height * 0.82, z); mountains.add(snow);
-    }
-    scene.add(mountains);
   }
   // ---------------------------------------------------------------- campi, fiume, strada
   const crops = [
@@ -190,8 +184,8 @@ export function cyclingWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   ];
   // Un campo che tocca il pascolo delle mucche non si disegna: i due strati, quasi alla stessa quota, si mangiavano a chiazze.
   const fields = FIELDS.filter((f) => !f.poly.pts.some(([x, z]) => inside(PASTURE, x, z)) && !PASTURE.pts.some(([x, z]) => inside(f.poly, x, z)));
-  crops.forEach((tex, k) => scene.add(layer(fields.filter((f) => f.crop === k).map((f) => f.poly), mat(tex), k === 3 ? 9 : k === 4 ? 16 : 14, 1)));
-  const asphalt = turf(renderer, '#4a4d52', null, 0, 0.12, 24);
+  crops.forEach((tex, k) => scene.add(layer(fields.filter((f) => f.crop === k).map((f) => f.poly), grained(mat(tex), k === 2 ? 'asphalt' : 'meadow', renderer), k === 3 ? 9 : k === 4 ? 16 : 14, 1)));
+  const asphalt = turf(renderer, '#55585c', null, 0, 0.05, 24);
   // Selciato del paese: pietre sfalsate attorno alla via, fino alle soglie delle case.
   const cobbles = canvasTexture(textCanvas(256, 256, (g) => {
     g.fillStyle = '#8f8778'; g.fillRect(0, 0, 256, 256);
@@ -205,11 +199,11 @@ export function cyclingWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   }), renderer);
   scene.add(
     layer([strip(LINE, LINE_S, VILLAGE[0] - 8, VILLAGE[1] + 8, () => ROAD_HALF + 8.5)], mat(cobbles), 3.2, 4.5),
-    layer([PASTURE], mat(world.rough, 0xc8e6a8), 9, 2),
-    layer([RIVER_BANK], mat(world.rough, 0x8a9a6a), 9, 3),
-    layer([RIVER], new THREE.MeshStandardMaterial({ color: 0x4b8d9c, roughness: 0.65, metalness: 0 }), 10, 4),
-    layer([ROAD_EDGE], mat(turf(renderer, '#9c9384', null, 0, 0.12, 25)), 4, 5),
-    layer([ROAD], mat(asphalt, 0xffffff, 0.9), 6, 6),
+    layer([PASTURE], grained(mat(world.rough, 0xb6cf98), 'meadow', renderer), 9, 2),
+    layer([RIVER_BANK], grained(mat(world.rough, 0x8a9a6a), 'meadow', renderer), 9, 3),
+    layer([RIVER], world.water(0x3a7688), 10, 4),
+    layer([ROAD_EDGE], grained(mat(turf(renderer, '#9c9384', null, 0, 0.08, 25)), 'asphalt', renderer), 4, 5),
+    layer([ROAD], grained(mat(asphalt, 0xffffff, 0.82), 'asphalt', renderer), 6, 6),
   );
   // Linea di mezzeria tratteggiata, linee continue ai bordi e linea d'arrivo.
   const dashes = [];
@@ -223,6 +217,16 @@ export function cyclingWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   const fl = roadAt(FINISH_S), fdir = roadDir(FINISH_S), corner = (a: number, b: number): [number, number] => [fl.x + fdir.x * a - fdir.z * b, fl.z + fdir.z * a + fdir.x * b];
   scene.add(layer([poly([corner(-0.35, -ROAD_HALF), corner(0.35, -ROAD_HALF), corner(0.35, ROAD_HALF), corner(-0.35, ROAD_HALF)])], mat(turf(renderer, '#ffffff', null, 0, 0.02, 27)), 2, 8));
   forest(scene, TREES, terrainHeight, alpine ? 0 : coastal ? 0.3 : 0.22);
+  // Erba alta sul ciglio della strada, dalla ghiaia in fuori; niente davanti alle case e lungo le transenne.
+  const verge: [number, number, number][] = [], rnd = seeded(CYCLING_ROUTE.seed + 77);
+  for (let s = 2; s < BARRIERS[0] - 4; s += 0.11) {
+    if (s > VILLAGE[0] - 12 && s < VILLAGE[1] + 12 || Math.abs(s - BRIDGE_S) < 45) continue;
+    // A macchie lungo il ciglio: dove il rumore è basso l'erba manca.
+    const side = rnd() < 0.5 ? -1 : 1; if (Math.sin(s * 0.21 + side * 2) + Math.sin(s * 0.083) * 0.8 + rnd() * 0.9 < 0.1) continue;
+    const p = roadAt(s), d = roadDir(s), off = ROAD_HALF + 1.15 + rnd() ** 2 * 3, x = p.x - d.z * side * off, z = p.z + d.x * side * off;
+    if (!inside(RIVER_BANK, x, z)) verge.push([x, terrainHeight(x, z), z]);
+  }
+  tufts(scene, verge, 0.36, alpine ? 0xc9d8b8 : 0xc8e8b4);
   // Siepi lungo un lato dei campi (due campi su tre): cespugli in fila, ognuno un po' diverso.
   {
     let seed = CYCLING_ROUTE.seed * 13 + 5; const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

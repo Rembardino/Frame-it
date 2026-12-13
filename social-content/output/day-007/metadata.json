@@ -1,0 +1,60 @@
+{
+  "day": 7,
+  "title": "Seven sports, one camera: pick your first match",
+  "feature": "Seven sports",
+  "format": "Interactive Question",
+  "goal": "Comments: everyone has a favourite sport",
+  "hook": "Seven sports. Pick one.",
+  "callToAction": "Comment a number from 1 to 7",
+  "hashtags": [
+    "#frameit",
+    "#sportsgame",
+    "#football",
+    "#basketball",
+    "#tennis",
+    "#cycling",
+    "#indiegame",
+    "#mobilegame"
+  ],
+  "duration": 21.283,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "calcio-gol-low",
+      "basket-schiacciata",
+      "tennis-ace",
+      "pallavolo-schiacciata",
+      "boxe-montante",
+      "golf-drive",
+      "ciclismo-volata"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T17:11:13.002Z"
+}

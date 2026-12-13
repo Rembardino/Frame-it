@@ -1,0 +1,61 @@
+{
+  "day": 1,
+  "title": "You don’t score the goal. You film it.",
+  "feature": "Camera mode",
+  "format": "Feature Spotlight",
+  "goal": "Explain the idea of the game in 20 seconds to people who never heard of it",
+  "hook": "Everyone wants to score the goal.",
+  "callToAction": "Follow for day two; free on Google Play",
+  "hashtags": [
+    "#frameit",
+    "#indiegame",
+    "#mobilegame",
+    "#sportsgame",
+    "#football",
+    "#cameraman",
+    "#gamedev",
+    "#androidgames"
+  ],
+  "duration": 23.817,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "calcio-gol-low",
+      "calcio-gol",
+      "calcio-phone",
+      "pallavolo-schiacciata",
+      "boxe-knockdown",
+      "ciclismo-volata",
+      "ufo",
+      "golf-drive"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T16:25:45.458Z"
+}

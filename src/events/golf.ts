@@ -129,7 +129,7 @@ export const GOLF_EVENTS: EventDef[] = [
       { t: 3.0, do: 'pose', who: 'fan', pose: 'wave', dur: 1.4 },
       { t: 4.4, do: 'move', who: 'fan', to: { spot: 'pin', off: [-8, -5] }, speed: 'sprint' },
       { t: 5.4, do: 'follow', who: 's1', target: 'fan', off: [-0.4, 0], speed: 'sprint' },
-      { t: 5.9, do: 'pose', who: 's1', pose: 'tackle', dur: 1 },
+      { t: 5.75, do: 'tackle', who: 's1', target: 'fan', dur: 1 },
       { t: 6.1, do: 'pose', who: 'fan', pose: 'fall', dur: 2.2 },
       { t: 8.4, do: 'move', who: 'fan', to: { spot: 'stand', off: [2, 0] }, speed: 'jog' },
       { t: 8.4, do: 'follow', who: 's1', target: 'fan', off: [-0.8, 0.5], speed: 'jog' },

@@ -7,12 +7,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG } from '../config';
-import { CLUBHOUSE, COURSE, LAKE_BANK, LAKE_POLY, PATHS, TREES } from '../sim/sports/golfCourse';
+import { CLUBHOUSE, COURSE, LAKE_BANK, LAKE_POLY, PATHS, TREES, lieAt } from '../sim/sports/golfCourse';
+import { inside, seeded } from '../sim/sports/shapes';
 import type { Match } from '../sim/match';
 import type { GolfSimulation } from '../sim/sports/golf';
 import { createBall } from './ball';
 import { radialTexture, stadiumSeats, type SeatRow } from './stage';
-import { Ribbon, canvasTexture, createOutdoor, forest, groundLayer, layer, surfaceMaterial as mat, textCanvas, turf } from './outdoor';
+import { Ribbon, canvasTexture, createOutdoor, groundLayer, layer, grained, surfaceMaterial as mat, textCanvas, turf } from './outdoor';
+import { forest, tufts } from './foliage';
 import { t } from '../i18n';
 
 export function golfCourse(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
@@ -23,18 +25,32 @@ export function golfCourse(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   const sand = turf(renderer, '#e4d3a4', null, 0, 0.13, 9);
   const path = turf(renderer, '#bcb7a9', null, 0, 0.1, 11);
   const holes = COURSE;
+  const lawn = (map: THREE.Texture, color?: number) => grained(mat(map, color), 'turf', renderer), wild = (color: number) => grained(mat(rough, color), 'meadow', renderer);
   scene.add(
-    layer(PATHS, mat(path), 4, 1),
-    layer(holes.flatMap((h) => h.fairwayPoly ? [h.fairwayPoly] : []), mat(fairway), 18, 1),
-    layer(holes.map((h) => h.teePoly), mat(green, 0xf2fff0), 8, 2),
-    layer([LAKE_BANK, ...holes.flatMap((h) => h.bankPolys)], mat(rough, 0x93a070), 9, 2),
-    layer(holes.map((h) => h.fringePoly), mat(fairway, 0xe8f5df), 6, 2),
-    layer(holes.map((h) => h.greenPoly), mat(green), 8, 3),
-    layer(holes.flatMap((h) => h.lipPolys), mat(rough, 0xa7b392), 9, 4),
+    layer(PATHS, grained(mat(path), 'asphalt', renderer), 4, 1),
+    layer(holes.flatMap((h) => h.fairwayPoly ? [h.fairwayPoly] : []), lawn(fairway), 18, 1),
+    layer(holes.map((h) => h.teePoly), lawn(green, 0xf2fff0), 8, 2),
+    layer([LAKE_BANK, ...holes.flatMap((h) => h.bankPolys)], wild(0x93a070), 9, 2),
+    layer(holes.map((h) => h.fringePoly), lawn(fairway, 0xe8f5df), 6, 2),
+    layer(holes.map((h) => h.greenPoly), lawn(green), 8, 3),
+    layer(holes.flatMap((h) => h.lipPolys), wild(0xa7b392), 9, 4),
     layer(holes.flatMap((h) => h.bunkerPolys), mat(sand, 0xffffff, 1), 4, 5),
     layer([LAKE_POLY, ...holes.flatMap((h) => h.waterPolys)], world.water(), 10, 5),
   );
   forest(scene, TREES);
+  // Erba alta dove il prato rasato finisce: attorno a fairway, tee, bunker e laghi, mai sull'erba da gioco.
+  const tall: [number, number, number][] = [], rnd = seeded(58);
+  for (const p of holes.flatMap((h) => [...(h.fairwayPoly ? [h.fairwayPoly] : []), h.teePoly, ...h.lipPolys, ...h.bankPolys]).concat(LAKE_BANK)) p.pts.forEach(([x0, z0], i) => {
+    const [x1, z1] = p.pts[(i + 1) % p.pts.length], length = Math.hypot(x1 - x0, z1 - z0), nx = (z1 - z0) / length, nz = -(x1 - x0) / length;
+    // A mucchietti: qualche macchia fitta e qualche vuoto, non ciuffi sparsi a distanza regolare.
+    for (let d = rnd(); d < length; d += rnd() < 0.82 ? 0.12 + rnd() * 0.3 : 1.5 + rnd() * 4) {
+      // Il verso del contorno cambia da forma a forma: si tiene il lato che sta fuori.
+      const off = 0.45 + rnd() ** 2 * 2.6, x = x0 + (x1 - x0) * d / length, z = z0 + (z1 - z0) * d / length, side = inside(p, x + nx * 0.3, z + nz * 0.3) ? -1 : 1;
+      const at: [number, number] = [x + nx * off * side, z + nz * off * side];
+      if (lieAt(...at) === 'rough' && !PATHS.some((q) => inside(q, ...at))) tall.push([at[0], 0, at[1]]);
+    }
+  });
+  tufts(scene, tall, 0.3, 0xb4e0c8);
 
   // ---------------------------------------------------------------- bandiere, buche, tee
   const white = new THREE.MeshStandardMaterial({ color: 0xf7f7f2, roughness: 0.5 });

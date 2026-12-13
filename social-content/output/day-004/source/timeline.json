@@ -1,0 +1,785 @@
+{
+  "day": 4,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 21.583,
+  "frames": 1295,
+  "bpm": 114,
+  "title": "Same goal: one star vs five stars",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-gol-miss",
+      "hit": 4,
+      "beats": 5,
+      "bw": true,
+      "head": [
+        [
+          {
+            "w": "YOU"
+          },
+          {
+            "w": "MISSED",
+            "k": "hi"
+          }
+        ],
+        [
+          {
+            "w": "THE"
+          },
+          {
+            "w": "GOAL"
+          }
+        ]
+      ],
+      "headY": 860,
+      "captions": false,
+      "sfx": [
+        [
+          4,
+          "fail_buzz",
+          0.5
+        ]
+      ],
+      "i": 0,
+      "t0": 0,
+      "t1": 2.632,
+      "beat": 0.5263157894736842,
+      "clips": [
+        {
+          "id": "calcio-gol-miss",
+          "start": 0.361,
+          "rate": 1,
+          "frames": 330,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "enter": "bars",
+      "layout": "split",
+      "clip": [
+        [
+          "calcio-gol-miss",
+          {
+            "hit": 5
+          }
+        ],
+        [
+          "calcio-gol",
+          {
+            "hit": 5
+          }
+        ]
+      ],
+      "beats": 8,
+      "bw": [
+        0
+      ],
+      "center": [
+        [
+          0.5,
+          0.42
+        ],
+        [
+          0.5,
+          0.45
+        ]
+      ],
+      "tags": [
+        {
+          "text": "1 STAR",
+          "bad": true,
+          "x": 70,
+          "y": 780,
+          "at": 2
+        },
+        {
+          "text": "5 STARS",
+          "x": 70,
+          "y": 1010,
+          "at": 4
+        }
+      ],
+      "capY": 1330,
+      "i": 1,
+      "t0": 2.632,
+      "t1": 6.843,
+      "beat": 0.5263157894736842,
+      "clips": [
+        {
+          "id": "calcio-gol-miss",
+          "start": 0,
+          "rate": 1,
+          "frames": 330,
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "id": "calcio-gol",
+          "start": 1.335,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 2.632
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "clip": "calcio-gol",
+      "in": 0.6,
+      "beats": 12,
+      "shade": "low",
+      "listY": 560,
+      "list": [
+        {
+          "text": "COVERAGE",
+          "at": 3.4
+        },
+        {
+          "text": "SHOT SIZE",
+          "at": 4.9
+        },
+        {
+          "text": "COMPOSITION",
+          "at": 6.4
+        },
+        {
+          "text": "SMOOTHNESS",
+          "at": 8
+        },
+        {
+          "text": "TIMING",
+          "at": 9.6
+        }
+      ],
+      "i": 2,
+      "t0": 6.843,
+      "t1": 13.159,
+      "beat": 0.5263157894736842,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 0.6,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 6.843
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "calcio-gol",
+      "hit": 1,
+      "beats": 9,
+      "stars": {
+        "at": 2,
+        "n": 5,
+        "y": 560
+      },
+      "count": {
+        "from": 23,
+        "to": 90,
+        "at": 2,
+        "y": 760
+      },
+      "hitMusic": 0,
+      "capY": 1110,
+      "i": 3,
+      "t0": 13.159,
+      "t1": 17.896,
+      "beat": 0.5263157894736842,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 3.23,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 13.159
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "calcio-gol",
+      "in": 5.5,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "HOW"
+            },
+            {
+              "w": "MANY"
+            },
+            {
+              "w": "STARS",
+              "k": "hi"
+            }
+          ],
+          [
+            {
+              "w": "WOULD"
+            },
+            {
+              "w": "YOU"
+            },
+            {
+              "w": "GET?"
+            }
+          ]
+        ],
+        "next": "Day 5: a fan jumps into the ring"
+      },
+      "i": 4,
+      "t0": 17.896,
+      "t1": 21.58,
+      "beat": 0.5263157894736842,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 4.283,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 17.896
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "Same",
+          "t0": 2.875,
+          "t1": 3.112
+        },
+        {
+          "w": "goal,",
+          "t0": 3.169,
+          "t1": 3.559
+        }
+      ],
+      "y": 1330,
+      "t0": 2.875,
+      "t1": 3.62
+    },
+    {
+      "words": [
+        {
+          "w": "same",
+          "t0": 3.62,
+          "t1": 3.857
+        },
+        {
+          "w": "second.",
+          "t0": 3.933,
+          "t1": 4.639
+        }
+      ],
+      "y": 1330,
+      "t0": 3.62,
+      "t1": 4.711
+    },
+    {
+      "words": [
+        {
+          "w": "Two",
+          "t0": 4.711,
+          "t1": 4.851
+        },
+        {
+          "w": "very",
+          "t0": 4.898,
+          "t1": 5.125
+        }
+      ],
+      "y": 1330,
+      "t0": 4.711,
+      "t1": 5.175
+    },
+    {
+      "words": [
+        {
+          "w": "different",
+          "t0": 5.175,
+          "t1": 5.434
+        },
+        {
+          "w": "camera",
+          "t0": 5.495,
+          "t1": 5.827
+        }
+      ],
+      "y": 1330,
+      "t0": 5.175,
+      "t1": 5.873
+    },
+    {
+      "words": [
+        {
+          "w": "operators.",
+          "t0": 5.873,
+          "t1": 6.56
+        }
+      ],
+      "y": 1330,
+      "t0": 5.873,
+      "t1": 6.81
+    },
+    {
+      "words": [
+        {
+          "w": "Five",
+          "t0": 7.063,
+          "t1": 7.353
+        },
+        {
+          "w": "things",
+          "t0": 7.412,
+          "t1": 7.677
+        },
+        {
+          "w": "make",
+          "t0": 7.725,
+          "t1": 7.898
+        }
+      ],
+      "t0": 7.063,
+      "t1": 7.938
+    },
+    {
+      "words": [
+        {
+          "w": "your",
+          "t0": 7.938,
+          "t1": 8.044
+        },
+        {
+          "w": "rating.",
+          "t0": 8.096,
+          "t1": 8.852
+        }
+      ],
+      "t0": 7.938,
+      "t1": 8.925
+    },
+    {
+      "words": [
+        {
+          "w": "Coverage,",
+          "t0": 8.925,
+          "t1": 9.563
+        }
+      ],
+      "t0": 8.925,
+      "t1": 9.64
+    },
+    {
+      "words": [
+        {
+          "w": "shot",
+          "t0": 9.64,
+          "t1": 9.904
+        },
+        {
+          "w": "size,",
+          "t0": 9.977,
+          "t1": 10.468
+        }
+      ],
+      "t0": 9.64,
+      "t1": 10.516
+    },
+    {
+      "words": [
+        {
+          "w": "composition,",
+          "t0": 10.516,
+          "t1": 11.276
+        }
+      ],
+      "t0": 10.516,
+      "t1": 11.366
+    },
+    {
+      "words": [
+        {
+          "w": "smoothness",
+          "t0": 11.366,
+          "t1": 11.9
+        },
+        {
+          "w": "and",
+          "t0": 11.944,
+          "t1": 12.018
+        }
+      ],
+      "t0": 11.366,
+      "t1": 12.083
+    },
+    {
+      "words": [
+        {
+          "w": "timing.",
+          "t0": 12.083,
+          "t1": 12.534
+        }
+      ],
+      "t0": 12.083,
+      "t1": 12.784
+    },
+    {
+      "words": [
+        {
+          "w": "Get",
+          "t0": 13.349,
+          "t1": 13.454
+        },
+        {
+          "w": "all",
+          "t0": 13.503,
+          "t1": 13.681
+        },
+        {
+          "w": "five",
+          "t0": 13.762,
+          "t1": 14.073
+        }
+      ],
+      "y": 1110,
+      "t0": 13.349,
+      "t1": 14.12
+    },
+    {
+      "words": [
+        {
+          "w": "right",
+          "t0": 14.12,
+          "t1": 14.304
+        },
+        {
+          "w": "when",
+          "t0": 14.331,
+          "t1": 14.402
+        },
+        {
+          "w": "it",
+          "t0": 14.427,
+          "t1": 14.486
+        }
+      ],
+      "y": 1110,
+      "t0": 14.12,
+      "t1": 14.534
+    },
+    {
+      "words": [
+        {
+          "w": "matters,",
+          "t0": 14.534,
+          "t1": 15.282
+        }
+      ],
+      "y": 1110,
+      "t0": 14.534,
+      "t1": 15.332
+    },
+    {
+      "words": [
+        {
+          "w": "and",
+          "t0": 15.332,
+          "t1": 15.403
+        },
+        {
+          "w": "it’s",
+          "t0": 15.427,
+          "t1": 15.559
+        },
+        {
+          "w": "five",
+          "t0": 15.626,
+          "t1": 15.935
+        }
+      ],
+      "y": 1110,
+      "t0": 15.332,
+      "t1": 15.991
+    },
+    {
+      "words": [
+        {
+          "w": "stars.",
+          "t0": 15.991,
+          "t1": 16.578
+        }
+      ],
+      "y": 1110,
+      "t0": 15.991,
+      "t1": 16.828
+    }
+  ],
+  "cover": {
+    "scale": 1.36,
+    "center": [
+      0.56,
+      0.6
+    ],
+    "clip": "calcio-gol",
+    "at": 5.2,
+    "lines": [
+      [
+        {
+          "w": "1"
+        },
+        {
+          "w": "STAR"
+        },
+        {
+          "w": "OR"
+        }
+      ],
+      [
+        {
+          "w": "5",
+          "k": "hi"
+        },
+        {
+          "w": "STARS?",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1040,
+    "frame": 312
+  },
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 1.354,
+        "en": "Oh no. You missed the goal.",
+        "it": "Oh no. Ti sei perso il gol."
+      },
+      {
+        "id": "s1",
+        "t": 2.772,
+        "dur": 3.788,
+        "en": "Same goal, same second. Two very different camera operators.",
+        "it": "Stesso gol, stesso secondo. Due cameraman molto diversi."
+      },
+      {
+        "id": "s2",
+        "t": 6.983,
+        "dur": 5.551,
+        "en": "Five things make your rating. Coverage, shot size, composition, smoothness and timing.",
+        "it": "Cinque cose fanno il voto. Copertura, taglia, composizione, fluidità e tempismo."
+      },
+      {
+        "id": "s3",
+        "t": 13.299,
+        "dur": 3.279,
+        "en": "Get all five right when it matters, and it’s five stars.",
+        "it": "Falle bene tutte e cinque quando conta, e sono cinque stelle."
+      },
+      {
+        "id": "s4",
+        "t": 18.036,
+        "dur": 2.354,
+        "en": "How many stars would you get? Be honest.",
+        "it": "Quante stelle prenderesti? Sii sincero."
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 2.105,
+        "name": "fail_buzz",
+        "gain": 0.5
+      },
+      {
+        "t": 2.532,
+        "name": "whoosh_soft",
+        "gain": 0.6
+      },
+      {
+        "t": 6.543,
+        "name": "iris",
+        "gain": 0.8
+      },
+      {
+        "t": 8.632,
+        "name": "pop",
+        "gain": 0.45
+      },
+      {
+        "t": 9.422,
+        "name": "pop",
+        "gain": 0.45
+      },
+      {
+        "t": 10.211,
+        "name": "pop",
+        "gain": 0.45
+      },
+      {
+        "t": 11.054,
+        "name": "pop",
+        "gain": 0.45
+      },
+      {
+        "t": 11.896,
+        "name": "pop",
+        "gain": 0.45
+      },
+      {
+        "t": 13.059,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 14.345,
+        "name": "star_1",
+        "gain": 0.5
+      },
+      {
+        "t": 14.495,
+        "name": "star_2",
+        "gain": 0.5
+      },
+      {
+        "t": 14.645,
+        "name": "star_3",
+        "gain": 0.5
+      },
+      {
+        "t": 14.795,
+        "name": "star_4",
+        "gain": 0.5
+      },
+      {
+        "t": 14.945,
+        "name": "star_5",
+        "gain": 0.5
+      },
+      {
+        "t": 14.212,
+        "name": "riser_1s",
+        "gain": 0.3
+      },
+      {
+        "t": 17.596,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "calcio-gol-miss",
+        "start": 0.361,
+        "rate": 1,
+        "t0": 0,
+        "t1": 2.632,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol-miss",
+        "start": 0,
+        "rate": 1,
+        "t0": 2.632,
+        "t1": 6.843,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 1.335,
+        "rate": 1,
+        "t0": 2.632,
+        "t1": 6.843,
+        "gain": 0.5
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 0.6,
+        "rate": 1,
+        "t0": 6.843,
+        "t1": 13.159,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 3.23,
+        "rate": 1,
+        "t0": 13.159,
+        "t1": 17.896,
+        "gain": 1
+      }
+    ],
+    "duration": 21.583,
+    "music": {
+      "seed": 44,
+      "style": "funk",
+      "bpm": 114,
+      "key": "Dm",
+      "duration": 21.583,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.632,
+          "name": "reveal"
+        },
+        {
+          "t": 6.843,
+          "name": "demo"
+        },
+        {
+          "t": 13.159,
+          "name": "wow"
+        },
+        {
+          "t": 17.896,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        13.159
+      ]
+    }
+  },
+  "clips": [
+    "calcio-gol-miss",
+    "calcio-gol"
+  ]
+}

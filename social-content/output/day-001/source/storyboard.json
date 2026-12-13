@@ -1,0 +1,199 @@
+{
+  "day": 1,
+  "feature": "Camera mode",
+  "format": "Feature Spotlight",
+  "title": "You don’t score the goal. You film it.",
+  "goal": "Explain the idea of the game in 20 seconds to people who never heard of it",
+  "music": {
+    "seed": 11,
+    "style": "house",
+    "bpm": 126,
+    "key": "Am"
+  },
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-gol-low",
+      "hit": 3,
+      "beats": 4,
+      "head": [
+        "EVERYONE WANTS",
+        "TO *SCORE*"
+      ],
+      "headY": 212,
+      "headSize": 132,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "captions": false,
+      "vo": [
+        "Everyone wants to score the goal.",
+        "Tutti vogliono segnare il gol."
+      ]
+    },
+    {
+      "name": "reveal",
+      "enter": "flash",
+      "clip": "calcio-gol",
+      "hit": 6,
+      "beats": 6,
+      "head": [
+        "YOU’RE THE",
+        "[CAMERAMAN]"
+      ],
+      "headY": 900,
+      "headSize": 168,
+      "captions": false,
+      "vo": [
+        "In this game, you film it.",
+        "In questo gioco, tu lo riprendi."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "layout": "phone",
+      "clip": "calcio-phone",
+      "hit": 9,
+      "beats": 12,
+      "head": [
+        "*DRAG*. ZOOM.",
+        "FOLLOW."
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "vo": [
+        "Drag to follow the play. Zoom in. And don’t miss the moment.",
+        "Trascina per seguire l’azione. Stringi. E non perdere il momento."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "calcio-gol",
+      "hit": 1,
+      "beats": 8,
+      "stars": {
+        "at": 2,
+        "n": "real",
+        "y": 560
+      },
+      "count": {
+        "from": 0,
+        "to": "real",
+        "at": 2,
+        "y": 760
+      },
+      "capY": 1110,
+      "vo": [
+        "Every shot gets a rating. Live.",
+        "Ogni ripresa riceve un voto. In diretta."
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "pallavolo-schiacciata",
+      "hit": 1,
+      "beats": 2,
+      "voSpan": 5,
+      "shake": [
+        1
+      ],
+      "vo": [
+        "Seven sports, secret moments in the crowd, and a drone.",
+        "Sette sport, momenti segreti tra il pubblico, e un drone."
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "cut",
+      "clip": "boxe-knockdown",
+      "hit": 1,
+      "beats": 2,
+      "shake": [
+        1
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "cut",
+      "clip": "ciclismo-volata",
+      "hit": 1,
+      "beats": 2,
+      "pulse": true
+    },
+    {
+      "name": "wow",
+      "enter": "glitch",
+      "clip": "ufo",
+      "hit": 1,
+      "beats": 2
+    },
+    {
+      "name": "wow",
+      "enter": "cut",
+      "clip": "golf-drive",
+      "in": 1,
+      "rate": 1.4,
+      "beats": 3
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "golf-drive",
+      "in": 4,
+      "beats": 8,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          "COULD YOU",
+          "*FILM THIS?*"
+        ],
+        "next": "Day 2: something is above the stadium"
+      },
+      "vo": [
+        "Think you can film this? Follow for day two.",
+        "Pensi di saperlo riprendere? Seguici per il giorno due."
+      ]
+    }
+  ],
+  "cover": {
+    "clip": "calcio-gol-low",
+    "at": 2.4,
+    "lines": [
+      "DON’T SCORE.",
+      "[FILM] *IT*."
+    ],
+    "y": 1000
+  },
+  "caption": {
+    "tiktok": [
+      "In this game you don’t score the goal… you film it 🎥⚽ Could you be the cameraman?",
+      "In questo gioco il gol non lo segni: lo riprendi 🎥⚽ Saresti un bravo cameraman?"
+    ],
+    "instagram": [
+      "Everyone wants to be the striker. Nobody thinks about the person behind the camera.\n\nFrame It: Live Sports TV puts you there: follow the play, zoom at the right moment, get rated live. 7 sports, one camera.\n\nDay 1 of ONE DAY. ONE GAME FEATURE. 🎥",
+      "Tutti vogliono fare l’attaccante. Nessuno pensa a chi sta dietro la camera.\n\nFrame It: Live Sports TV ti mette lì: segui l’azione, stringi al momento giusto, ricevi il voto in diretta. 7 sport, una camera.\n\nGiorno 1 di ONE DAY. ONE GAME FEATURE. 🎥"
+    ],
+    "youtube": [
+      "You don’t score the goal. You film it. 🎥 | Frame It Day 1",
+      "Il gol non lo segni: lo riprendi. 🎥 | Frame It giorno 1"
+    ]
+  },
+  "hashtags": [
+    "#frameit",
+    "#indiegame",
+    "#mobilegame",
+    "#sportsgame",
+    "#football",
+    "#cameraman",
+    "#gamedev",
+    "#androidgames"
+  ],
+  "cta": "Follow for day two; free on Google Play"
+}

@@ -16,10 +16,13 @@ import { sailingWorld } from './sailing';
 import { FaunaViews } from './fauna';
 import { waveCloth } from './crowd';
 import { hall } from './hall';
+import { ambientReflections, hallSurroundings, panorama, photoDetail } from './atmosphere';
 import { t } from '../i18n';
 import sponsorsURL from '../assets/stadium/sponsors.webp?url';
 import towelURL from '../assets/stadium/towel.webp?url';
 import logoURL from '../assets/stadium/floor-logo.webp?url';
+import duskURL from '../assets/world/sky-dusk.webp?url';
+import turfURL from '../assets/world/turf.webp?url';
 
 const L = CONFIG.pitch.length;
 const W = CONFIG.pitch.width;
@@ -57,7 +60,7 @@ export function createStage(container: HTMLElement) {
   if (SPORT === 'vela') return { renderer, scene, camera, ...sailingWorld(renderer, scene, camera) };
 
   // Sera allo stadio: cielo freddo dall'alto, fari caldi incrociati da due torri (ombre dalla principale).
-  scene.add(new THREE.HemisphereLight(0xaec6ea, 0x3b4a3d, 1.25));
+  scene.add(new THREE.HemisphereLight(0xaec6ea, 0x3b4a3d, 0.95));
   const sun = new THREE.DirectionalLight(0xfff0d6, 2.7);
   sun.position.set(-L * 0.3, Math.max(18, L * 0.65), W * 0.65);
   sun.castShadow = true;
@@ -77,16 +80,16 @@ export function createStage(container: HTMLElement) {
     // Palazzetto: niente cielo serale, luce bianca dai fari del soffitto.
     scene.background = new THREE.Color(0x0b0f17); scene.fog = new THREE.Fog(0x0b0f17, 45, 170);
     const sky = scene.children.find((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight)!;
-    sky.color.set(0xe3ebf7); sky.groundColor.set(0x3b424e); sky.intensity = 1.15;
+    sky.color.set(0xe3ebf7); sky.groundColor.set(0x3b424e); sky.intensity = 0.85;
     sun.color.set(0xfff6e6); cross.color.set(0xf2f5ff); cross.intensity = 0.6; rim.intensity = 0.45;
   }
   if (SPORT === 'boxe') {
     // Palazzetto: platea in penombra, ring sotto un riflettore caldo.
-    const spot = new THREE.SpotLight(0xfff1dc, 380, 45, 0.5, 0.6, 1.4);
+    const spot = new THREE.SpotLight(0xfff1dc, 150, 45, 0.5, 0.6, 1.4);
     spot.position.set(0, 14, 2); spot.target.position.set(0, 0, 0);
     scene.add(spot, spot.target);
-    scene.children.filter((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight).forEach(h => { h.intensity = 1.05; });
-    cross.intensity = 0.55;
+    scene.children.filter((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight).forEach(h => { h.intensity = 0.8; });
+    sun.intensity = 1.9; cross.intensity = 0.5; rim.intensity = 0.9;
     // Luci di sala sopra le tribune: il pubblico si legge, il ring resta il punto più luminoso.
     for (const x of [-L / 2 - 9, L / 2 + 9]) for (const z of [-9, 5]) { const p = new THREE.PointLight(0xb8c8ff, 70, 26, 1.6); p.position.set(x, 7, z); scene.add(p); }
   }
@@ -95,7 +98,12 @@ export function createStage(container: HTMLElement) {
   const screen = bigScreen();
   // Tutto ciò che sta attorno al campo poggia sul pavimento dell'impianto (FLOOR_Y: nella boxe un metro sotto il ring).
   const venue = new THREE.Group(); venue.position.y = FLOOR_Y;
-  if (!INDOOR) scene.add(sky(), stars(), clouds(), moon(), skyline());
+  if (INDOOR) ambientReflections(renderer, scene, hallSurroundings(SPORT === 'boxe' ? 0xffe9c8 : 0xf6f7ff, 0x1c2536), SPORT === 'boxe' ? 0.35 : 0.5);
+  else {
+    const around = new THREE.Scene(); around.add(sky());
+    ambientReflections(renderer, scene, around, 0.9);
+    scene.add(panorama(duskURL, 450, sky()), stars(), moon());
+  }
   scene.add(venue);
   venue.add(ground(), boards.group, screen.group, venueDetails(), broadcastGear());
   if (INDOOR) venue.add(hall(screen.top, radialTexture(), screen.texture).group); else venue.add(floodlights());
@@ -159,60 +167,6 @@ function sky() {
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-}
-
-/** Velature sottili: macchie morbide su un disco alto, tinte dal bagliore della città. */
-function clouds() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d')!;
-  let seed = 7;
-  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let i = 0; i < 90; i++) {
-    const x = random() * 512, y = random() * 512, r = 30 + random() * 90;
-    const grd = g.createRadialGradient(x, y, 0, x, y, r);
-    const a = 0.05 + random() * 0.07;
-    grd.addColorStop(0, `rgba(190,170,175,${a})`); grd.addColorStop(1, 'rgba(190,170,175,0)');
-    g.fillStyle = grd; g.beginPath(); g.ellipse(x, y, r * (1.6 + random()), r * 0.5, random() * 0.6, 0, Math.PI * 2); g.fill();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(Math.PI / 2),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
-  mesh.position.y = 170;
-  return mesh;
-}
-
-/** Città all'orizzonte: sagome di palazzi con le finestre accese, dietro le tribune. Un solo cilindro con una texture. */
-function skyline() {
-  const c = document.createElement('canvas');
-  c.width = 2048; c.height = 256;
-  const g = c.getContext('2d')!;
-  let seed = 31;
-  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  // Due file di palazzi: quelli lontani più chiari (foschia), quelli vicini scuri con le finestre.
-  for (const layer of [0, 1]) {
-    for (let x = 0; x < 2048;) {
-      const w = 18 + random() * 46, h = (layer ? 26 : 50) + random() * random() * (layer ? 120 : 170);
-      const shade = g.createLinearGradient(0, 256 - h, 0, 256);
-      shade.addColorStop(0, layer ? '#141b2c' : '#3b3c55'); shade.addColorStop(1, layer ? '#2a3348' : '#86707a');
-      g.fillStyle = shade; g.fillRect(x, 256 - h, w, h);
-      if (random() < 0.18) g.fillRect(x + w * 0.4, 256 - h - 10 - random() * 14, 2, 26);
-      if (layer) for (let wy = 256 - h + 5; wy < 250; wy += 7) for (let wx = x + 3; wx < x + w - 4; wx += 6) {
-        if (random() > 0.3) continue;
-        g.fillStyle = random() < 0.8 ? 'rgba(255,214,140,0.85)' : 'rgba(190,225,255,0.8)';
-        g.fillRect(wx, wy, 3, 4);
-        g.fillStyle = shade;
-      }
-      x += w + (random() < 0.25 ? random() * 30 : 0);
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(2, 1);
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(390, 390, 64, 48, 1, true),
-    new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.BackSide, fog: false }));
-  mesh.position.y = 27;
-  return mesh;
 }
 
 function moon() {
@@ -310,7 +264,9 @@ function pitch(renderer: THREE.WebGLRenderer) {
   }
   // La vernice si posa sui fili d'erba: una grana leggera la rende meno "stampata".
   surfaceGrain(g, 0.03, 29);
-  return courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer, 0.9, { canvas: reliefTile('grass'), scale: 0.012 });
+  const field = courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer, 0.9, { canvas: reliefTile('grass'), scale: 0.012 });
+  photoDetail(field.material, turfURL, renderer, 2.2, 0.75, 0.5);
+  return field;
 }
 
 /** Fili d'erba: tratti corti e inclinati, toni di verde diversi, ripetuti con un pattern. */
@@ -591,7 +547,7 @@ function adBoards() {
   house.forEach(([slot, bg, fg, text]) => {
     g.fillStyle = bg; g.fillRect(slot * PANEL, 0, PANEL, 128);
     g.font = 'bold 76px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    g.fillStyle = fg; g.fillText(text, slot * PANEL + PANEL / 2, 68);
+    g.fillStyle = fg; g.fillText(text, slot * PANEL + PANEL / 2, 68, PANEL - 44);
   });
   const sponsors = new Image();
   sponsors.onload = () => {
@@ -800,7 +756,7 @@ export function stadiumSeats(rows: SeatRow[]) {
   const dummy = new THREE.Object3D(), color = new THREE.Color();
   positions.forEach(({ point, facing, index }, i) => {
     dummy.position.copy(point); dummy.rotation.y = facing; dummy.updateMatrix(); seats.setMatrixAt(i, dummy.matrix);
-    seats.setColorAt(i, color.setHex(index % 9 < 2 ? 0x7395a7 : index % 2 ? 0x254a64 : 0x315e78));
+    seats.setColorAt(i, color.setHex(index % 2 ? 0x27506c : 0x2c5874));
   });
   return seats;
 }

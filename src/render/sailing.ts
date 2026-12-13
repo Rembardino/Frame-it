@@ -10,7 +10,8 @@ import type { Match } from '../sim/match';
 import { MARKS, type SailingSimulation } from '../sim/sports/sailing';
 import { blob, inside, seeded, type Tree } from '../sim/sports/shapes';
 import { radialTexture, stadiumSeats, type SeatRow } from './stage';
-import { Ribbon, canvasTexture, createOutdoor, forest, groundLayer, layer, surfaceMaterial as mat, textCanvas, turf } from './outdoor';
+import { Ribbon, canvasTexture, createOutdoor, groundLayer, layer, surfaceMaterial as mat, textCanvas, turf } from './outdoor';
+import { forest } from './foliage';
 
 const LAND = [blob({ c: [900, 700], r: [420, 230], rot: 0.3 }, 0, 4), blob({ c: [-1250, -250], r: [520, 950], rot: 0.1 }, 0, 6), blob({ c: [300, -1150], r: [900, 300] }, 0, 8)];
 const BEACH = [blob({ c: [900, 700], r: [420, 230], rot: 0.3 }, 14, 4), blob({ c: [-1250, -250], r: [520, 950], rot: 0.1 }, 18, 6), blob({ c: [300, -1150], r: [900, 300] }, 18, 8)];

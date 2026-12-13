@@ -1,0 +1,55 @@
+{
+  "day": 12,
+  "title": "Blink once and the uppercut is over",
+  "feature": "Boxing uppercut",
+  "format": "What Happens If",
+  "goal": "Catch the instant the glove lands",
+  "hook": "Could one blink cost you the uppercut?",
+  "callToAction": "Call the punch before it lands",
+  "hashtags": [
+    "#frameit",
+    "#boxing",
+    "#uppercut",
+    "#ringside",
+    "#slowmotion",
+    "#camerawork",
+    "#boxinggame"
+  ],
+  "duration": 18.6,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "boxe-phone",
+      "boxe-montante",
+      "boxe-knockdown-play"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T17:07:01.001Z"
+}

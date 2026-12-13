@@ -1,0 +1,14 @@
+{
+  "gameRef": "7f08b40",
+  "gameVersion": "1.0.17",
+  "gameRefNote": "Code of the latest store build (1.0.17, 7 Dec 2026). After a new release set gameRef to its commit and gameVersion to its number, then run: npm run regenerate-video -- --day 1 --record",
+  "browser": "chrome",
+  "fps": 60,
+  "campaign": { "days": 90, "motto": "ONE DAY. ONE GAME FEATURE." },
+  "width": 1080,
+  "height": 1920,
+  "renderWorkers": 4,
+  "language": "en",
+  "voice": { "engine": "kokoro", "default": "am_michael", "speed": 1.08 },
+  "loudness": { "lufs": -14, "truePeak": -1.0 }
+}

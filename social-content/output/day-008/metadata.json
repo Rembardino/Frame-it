@@ -1,0 +1,55 @@
+{
+  "day": 8,
+  "title": "From one free match to your own drone",
+  "feature": "Career",
+  "format": "Progression Showcase",
+  "goal": "Show that there is something to build, not only single matches",
+  "hook": "You start as a nobody with a camera.",
+  "callToAction": "Comment: what would you buy first?",
+  "hashtags": [
+    "#frameit",
+    "#careermode",
+    "#indiegame",
+    "#mobilegame",
+    "#drone",
+    "#progression",
+    "#sportsgame"
+  ],
+  "duration": 18.383,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "boxe-wide-mistake",
+      "carriera",
+      "golf-drive"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T16:51:59.543Z"
+}

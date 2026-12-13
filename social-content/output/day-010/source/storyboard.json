@@ -1,0 +1,250 @@
+{
+  "day": 10,
+  "template": "tips",
+  "feature": "Shot rating: how to get five stars",
+  "format": "Gameplay Tips",
+  "title": "Three tips for a five-star goal",
+  "goal": "Useful video that people save",
+  "cta": "Save it and try it",
+  "music": {
+    "seed": 110,
+    "style": "synthwave",
+    "bpm": 108,
+    "key": "Dm"
+  },
+  "clips": {
+    "hook": [
+      "calcio-gol-low",
+      {
+        "hit": 4
+      }
+    ],
+    "tip1": [
+      "calcio-gol",
+      {
+        "in": 0.3
+      }
+    ],
+    "tip2": [
+      "calcio-phone",
+      {
+        "hit": 5
+      }
+    ],
+    "tip3": [
+      "calcio-gol",
+      {
+        "hit": 3
+      }
+    ],
+    "wow": "calcio-gol",
+    "end": [
+      "calcio-gol-low",
+      {
+        "in": 1
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "[5 STARS]",
+      "EVERY TIME"
+    ],
+    "tips": [
+      "LEAD THE BALL",
+      "ZOOM EARLY",
+      "DON’T SHAKE"
+    ],
+    "ask": [
+      "*SAVE THIS*",
+      "FOR LATER"
+    ]
+  },
+  "say": {
+    "hook": [
+      "Three tips for a five-star goal.",
+      "Tre consigli per un gol da cinque stelle."
+    ],
+    "tip1": [
+      "One. Move before the ball does. Look where it’s going.",
+      "Uno. Muoviti prima della palla. Guarda dove sta andando."
+    ],
+    "tip2": [
+      "Two. Zoom in before the shot, not during it.",
+      "Due. Stringi prima del tiro, non durante."
+    ],
+    "tip3": [
+      "Three. At the decisive moment, keep your hand still.",
+      "Tre. Nell’istante decisivo, mano ferma."
+    ],
+    "wow": [
+      "And that’s how you get this.",
+      "Ed ecco come si ottiene questo."
+    ],
+    "end": [
+      "Save this one, and try it tonight.",
+      "Salvalo, e provalo stasera."
+    ]
+  },
+  "next": "Day 11: the kiss cam",
+  "cover": {
+    "clip": "calcio-gol-low",
+    "at": 2.9,
+    "lines": [
+      "3 TIPS FOR",
+      "*5 STARS*"
+    ],
+    "y": 1010
+  },
+  "hashtags": [
+    "#frameit",
+    "#gamingtips",
+    "#football",
+    "#cameraman",
+    "#filmmaking",
+    "#mobilegame",
+    "#indiegame"
+  ],
+  "caption": {
+    "tiktok": [
+      "3 tips for a 5-star goal ⭐ Save it for your next match",
+      "3 consigli per un gol da 5 stelle ⭐ Salvalo per la prossima partita"
+    ],
+    "instagram": [
+      "Lead the ball. Zoom early. Don’t shake. ⭐\n\nThree habits that real camera operators use, and that Frame It rewards.\n\nDay 10 of ONE DAY. ONE GAME FEATURE.",
+      "Anticipa la palla. Stringi presto. Mano ferma. ⭐\n\nTre abitudini dei veri operatori di ripresa, che Frame It premia.\n\nGiorno 10 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "3 tips for a 5-star goal ⭐ | Frame It Day 10",
+      "3 consigli per un gol da 5 stelle ⭐ | Frame It giorno 10"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-gol-low",
+      "beats": 5,
+      "hit": 4,
+      "vo": [
+        "Three tips for a five-star goal.",
+        "Tre consigli per un gol da cinque stelle."
+      ],
+      "head": [
+        "[5 STARS]",
+        "EVERY TIME"
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ]
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-gol",
+      "beats": 6,
+      "in": 0.3,
+      "vo": [
+        "One. Move before the ball does. Look where it’s going.",
+        "Uno. Muoviti prima della palla. Guarda dove sta andando."
+      ],
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "1 · LEAD THE BALL",
+          "x": 60,
+          "y": 890,
+          "at": 1
+        }
+      ],
+      "capY": 1110
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-phone",
+      "beats": 6,
+      "hit": 5,
+      "layout": "phone",
+      "vo": [
+        "Two. Zoom in before the shot, not during it.",
+        "Due. Stringi prima del tiro, non durante."
+      ],
+      "enter": "iris",
+      "tags": [
+        {
+          "text": "2 · ZOOM EARLY",
+          "x": 60,
+          "y": 1010,
+          "at": 1
+        }
+      ]
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-gol",
+      "beats": 6,
+      "hit": 3,
+      "vo": [
+        "Three. At the decisive moment, keep your hand still.",
+        "Tre. Nell’istante decisivo, mano ferma."
+      ],
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "3 · DON’T SHAKE",
+          "x": 60,
+          "y": 890,
+          "at": 1
+        }
+      ],
+      "capY": 1110
+    },
+    {
+      "name": "wow",
+      "clip": "calcio-gol",
+      "beats": 7,
+      "hit": 1,
+      "vo": [
+        "And that’s how you get this.",
+        "Ed ecco come si ottiene questo."
+      ],
+      "enter": "zoom",
+      "hitMusic": 1,
+      "capY": 1110,
+      "stars": {
+        "at": 2,
+        "n": "real",
+        "y": 560
+      },
+      "count": {
+        "from": 0,
+        "to": "real",
+        "at": 2,
+        "y": 760
+      }
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "calcio-gol-low",
+      "in": 1,
+      "beats": 6,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "Save this one, and try it tonight.",
+        "Salvalo, e provalo stasera."
+      ],
+      "end": {
+        "ask": [
+          "*SAVE THIS*",
+          "FOR LATER"
+        ],
+        "next": "Day 11: the kiss cam"
+      }
+    }
+  ]
+}

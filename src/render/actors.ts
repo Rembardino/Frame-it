@@ -1,7 +1,7 @@
 /** Scene views: articulated motion, contact shadows and the existing ball rotation. */
 import * as THREE from 'three';
 import { CONFIG, SPORT } from '../config';
-import { Match, type Actor, BALL_RADIUS } from '../sim/match';
+import { Match, type Actor, BALL_RADIUS, FINAL_WHISTLE_SEC } from '../sim/match';
 import { radialTexture } from './stage';
 import { createAthlete, type Athlete } from './athlete';
 import { createBall } from './ball';
@@ -74,6 +74,9 @@ export class ActorViews {
 
   private apply(v: PlayerView) {
     const a = v.actor, p = actorMotion(a, this.match.time, this.match.ball.holder === a);
+    // Quanto il ciclista è fuori sella: passa da una posa all'altra insieme al resto del corpo, senza scatti.
+    const blend = THREE.MathUtils.smoothstep(a.poseBlendTime, 0, CONFIG.visuals.poseBlendSec);
+    const sprint = (a.pose === 'sprint' ? blend : 0) + (a.previousPose === 'sprint' ? 1 - blend : 0);
     if(v.characterChoices){
       const selected=v.characterChoices[(a.appearance??a.id)%v.characterChoices.length];
       if(selected!==v.character){v.character!.root.visible=false;v.character=selected;selected.root.visible=true;}
@@ -85,7 +88,7 @@ export class ActorViews {
       // Piega in curva (poseDir), bici sul fianco se cade, che dondola nello scatto; ruote che girano.
       const down = a.pose === 'fall';
       v.root.rotation.x = down ? 0 : a.poseDir;
-      v.bike.group.rotation.x = down ? a.poseDir : Math.sin(a.runPhase) * (a.pose === 'sprint' ? 0.14 : 0.015);
+      v.bike.group.rotation.x = down ? a.poseDir : Math.sin(a.runPhase) * (0.015 + 0.125 * sprint);
       v.bike.group.position.y = down ? 0.15 : 0;
       v.bike.crank.rotation.z = -a.runPhase;
     }
@@ -101,7 +104,7 @@ export class ActorViews {
     v.mouth.scale.set(1, 1 + open * 3.4, m.wide);
     v.head.rotation.set(0, -p.turn * 0.35, -p.lean * 0.25 * (1 - p.bodyWeight));
     if(v.bike&&a.pose!=='fall'){
-      v.torso.rotation.z=-.98;v.head.rotation.z=.7;
+      v.torso.rotation.z=-.98-.18*sprint;v.head.rotation.z=.7;
     }
     const left = p.legSwing + p.legL, right = -p.legSwing + p.legR;
     v.legL.rotation.set(-p.legSpread + p.strideSide, 0, left);
@@ -116,6 +119,7 @@ export class ActorViews {
       v.ring.visible = a.pose === 'kneel';
       v.sparkle!.scale.setScalar(0.32 + 0.12 * Math.sin(this.match.time * 9));
     }
+    if (v.card) v.card.visible = a.pose === 'card' && a.poseDur !== FINAL_WHISTLE_SEC;
     v.character?.update(a,this.match.time,this.match.ball.holder===a,v,v.root,this.match.ball.holder===a?this.match.ball.pos:undefined);
   }
 }

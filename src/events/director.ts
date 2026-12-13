@@ -180,6 +180,8 @@ export class EventInstance {
       case 'pose':
         m.setPose(role(s.who), s.pose, s.dur, s.face ? role(s.face) : null, s.gesture);
         return true;
+      case 'tackle':
+        return m.slideTackle(role(s.who), role(s.target), s.dur);
       case 'basketFoul':
         m.basketball?.foul(role(s.who), role(s.victim), s.shots);
         return true;

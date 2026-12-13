@@ -1,0 +1,839 @@
+{
+  "day": 6,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 25.867,
+  "frames": 1552,
+  "bpm": 116,
+  "title": "The director is sometimes wrong. On purpose.",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "basket-schiacciata-play",
+      "hit": 5,
+      "beats": 5,
+      "zoom": [
+        1,
+        1.1
+      ],
+      "head": [
+        [
+          {
+            "w": "HE’S"
+          },
+          {
+            "w": "WRONG",
+            "k": "hi"
+          }
+        ],
+        [
+          {
+            "w": "ON PURPOSE",
+            "k": "block"
+          }
+        ]
+      ],
+      "headY": 900,
+      "captions": false,
+      "i": 0,
+      "t0": 0,
+      "t1": 3.103,
+      "beat": 0.5172413793103449,
+      "clips": [
+        {
+          "id": "basket-schiacciata-play",
+          "start": 0.38,
+          "rate": 1,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "enter": "flash",
+      "seq": {
+        "name": "tvcam",
+        "at": 0,
+        "dy": 150,
+        "scale": 0.62
+      },
+      "clip": "calcio-stella",
+      "in": 0.2,
+      "beats": 8,
+      "zoom": [
+        1.6,
+        1.68
+      ],
+      "center": [
+        0.5,
+        0
+      ],
+      "lower": {
+        "small": "DAY 6 · FEATURE",
+        "text": "THE DIRECTOR",
+        "at": 1.5,
+        "y": 1110
+      },
+      "capY": 1305,
+      "i": 1,
+      "t0": 3.103,
+      "t1": 7.241,
+      "beat": 0.5172413793103449,
+      "clips": [
+        {
+          "id": "calcio-stella",
+          "start": 0.2,
+          "rate": 1,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 3.103
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "calcio-gol",
+      "hit": 7,
+      "beats": 9,
+      "zoomTo": null,
+      "center": [
+        0.5,
+        0.2
+      ],
+      "zoom": [
+        1,
+        1.45
+      ],
+      "tags": [
+        {
+          "text": "HE’S RIGHT",
+          "x": 90,
+          "y": 700,
+          "at": 5
+        }
+      ],
+      "i": 2,
+      "t0": 7.241,
+      "t1": 11.896,
+      "beat": 0.5172413793103449,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 0.346,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 7.241
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "layout": "phone",
+      "clip": "basket-phone",
+      "hit": 8,
+      "beats": 10,
+      "head": [
+        [
+          {
+            "w": "BONUS"
+          },
+          {
+            "w": "FOR"
+          }
+        ],
+        [
+          {
+            "w": "OBEYING",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "i": 3,
+      "t0": 11.896,
+      "t1": 17.068,
+      "beat": 0.5172413793103449,
+      "clips": [
+        {
+          "id": "basket-phone",
+          "start": 0,
+          "rate": 1,
+          "frames": 480,
+          "width": 2340,
+          "height": 1080
+        }
+      ],
+      "headAt": 11.896
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "basket-schiacciata",
+      "hit": 3,
+      "beats": 9,
+      "shake": [
+        3
+      ],
+      "hitMusic": 3,
+      "head": [
+        [
+          {
+            "w": "ORDER"
+          },
+          {
+            "w": "OR"
+          }
+        ],
+        [
+          {
+            "w": "DUNK?",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 300,
+      "headBeat": 3,
+      "i": 4,
+      "t0": 17.068,
+      "t1": 21.723,
+      "beat": 0.5172413793103449,
+      "clips": [
+        {
+          "id": "basket-schiacciata",
+          "start": 0,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 18.62
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "basket-schiacciata",
+      "in": 3,
+      "beats": 8,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "OBEY"
+            },
+            {
+              "w": "HIM,"
+            }
+          ],
+          [
+            {
+              "w": "OR"
+            },
+            {
+              "w": "TRUST",
+              "k": "hi"
+            },
+            {
+              "w": "YOURSELF?",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Day 7: seven sports, one camera"
+      },
+      "i": 5,
+      "t0": 21.723,
+      "t1": 25.861,
+      "beat": 0.5172413793103449,
+      "clips": [
+        {
+          "id": "basket-schiacciata",
+          "start": 0.829,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 21.723
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "Meet",
+          "t0": 3.335,
+          "t1": 3.628
+        },
+        {
+          "w": "the",
+          "t0": 3.628,
+          "t1": 3.868
+        }
+      ],
+      "y": 1305,
+      "t0": 3.335,
+      "t1": 3.868
+    },
+    {
+      "words": [
+        {
+          "w": "director.",
+          "t0": 3.868,
+          "t1": 4.427
+        }
+      ],
+      "y": 1305,
+      "t0": 3.868,
+      "t1": 4.427
+    },
+    {
+      "words": [
+        {
+          "w": "He",
+          "t0": 4.427,
+          "t1": 4.613
+        },
+        {
+          "w": "talks",
+          "t0": 4.613,
+          "t1": 4.959
+        },
+        {
+          "w": "to",
+          "t0": 4.959,
+          "t1": 5.145
+        }
+      ],
+      "y": 1305,
+      "t0": 4.427,
+      "t1": 5.145
+    },
+    {
+      "words": [
+        {
+          "w": "you",
+          "t0": 5.145,
+          "t1": 5.385
+        },
+        {
+          "w": "for",
+          "t0": 5.385,
+          "t1": 5.625
+        },
+        {
+          "w": "the",
+          "t0": 5.625,
+          "t1": 5.864
+        }
+      ],
+      "y": 1305,
+      "t0": 5.145,
+      "t1": 5.864
+    },
+    {
+      "words": [
+        {
+          "w": "whole",
+          "t0": 5.864,
+          "t1": 6.21
+        },
+        {
+          "w": "match.",
+          "t0": 6.21,
+          "t1": 6.233
+        }
+      ],
+      "y": 1305,
+      "t0": 5.864,
+      "t1": 6.483
+    },
+    {
+      "words": [
+        {
+          "w": "He",
+          "t0": 7.41,
+          "t1": 7.517
+        },
+        {
+          "w": "sees",
+          "t0": 7.599,
+          "t1": 7.853
+        },
+        {
+          "w": "the",
+          "t0": 7.889,
+          "t1": 7.984
+        }
+      ],
+      "t0": 7.41,
+      "t1": 8.07
+    },
+    {
+      "words": [
+        {
+          "w": "action",
+          "t0": 8.07,
+          "t1": 8.425
+        },
+        {
+          "w": "coming,",
+          "t0": 8.49,
+          "t1": 9.12
+        }
+      ],
+      "t0": 8.07,
+      "t1": 9.173
+    },
+    {
+      "words": [
+        {
+          "w": "and",
+          "t0": 9.173,
+          "t1": 9.247
+        },
+        {
+          "w": "tells",
+          "t0": 9.315,
+          "t1": 9.607
+        },
+        {
+          "w": "you",
+          "t0": 9.654,
+          "t1": 9.728
+        }
+      ],
+      "t0": 9.173,
+      "t1": 9.776
+    },
+    {
+      "words": [
+        {
+          "w": "where",
+          "t0": 9.776,
+          "t1": 9.923
+        },
+        {
+          "w": "to",
+          "t0": 9.966,
+          "t1": 10.038
+        },
+        {
+          "w": "look.",
+          "t0": 10.088,
+          "t1": 10.401
+        }
+      ],
+      "t0": 9.776,
+      "t1": 10.651
+    },
+    {
+      "words": [
+        {
+          "w": "Follow",
+          "t0": 12.138,
+          "t1": 12.473
+        },
+        {
+          "w": "his",
+          "t0": 12.505,
+          "t1": 12.627
+        },
+        {
+          "w": "orders",
+          "t0": 12.7,
+          "t1": 13.161
+        }
+      ],
+      "t0": 12.138,
+      "t1": 13.233
+    },
+    {
+      "words": [
+        {
+          "w": "and",
+          "t0": 13.233,
+          "t1": 13.311
+        },
+        {
+          "w": "you",
+          "t0": 13.357,
+          "t1": 13.479
+        },
+        {
+          "w": "earn",
+          "t0": 13.529,
+          "t1": 13.725
+        }
+      ],
+      "t0": 13.233,
+      "t1": 13.805
+    },
+    {
+      "words": [
+        {
+          "w": "bonus",
+          "t0": 13.805,
+          "t1": 14.155
+        },
+        {
+          "w": "points.",
+          "t0": 14.226,
+          "t1": 15.044
+        }
+      ],
+      "t0": 13.805,
+      "t1": 15.095
+    },
+    {
+      "words": [
+        {
+          "w": "But",
+          "t0": 15.095,
+          "t1": 15.192
+        },
+        {
+          "w": "the",
+          "t0": 15.223,
+          "t1": 15.288
+        },
+        {
+          "w": "timing",
+          "t0": 15.36,
+          "t1": 15.773
+        }
+      ],
+      "t0": 15.095,
+      "t1": 15.821
+    },
+    {
+      "words": [
+        {
+          "w": "can",
+          "t0": 15.821,
+          "t1": 15.926
+        },
+        {
+          "w": "be",
+          "t0": 15.965,
+          "t1": 16.056
+        },
+        {
+          "w": "terrible.",
+          "t0": 16.126,
+          "t1": 16.625
+        }
+      ],
+      "t0": 15.821,
+      "t1": 16.875
+    },
+    {
+      "words": [
+        {
+          "w": "He",
+          "t0": 17.245,
+          "t1": 17.33
+        },
+        {
+          "w": "wants",
+          "t0": 17.377,
+          "t1": 17.64
+        },
+        {
+          "w": "the",
+          "t0": 17.683,
+          "t1": 17.742
+        }
+      ],
+      "t0": 17.245,
+      "t1": 17.81
+    },
+    {
+      "words": [
+        {
+          "w": "coach.",
+          "t0": 17.81,
+          "t1": 18.576
+        }
+      ],
+      "t0": 17.81,
+      "t1": 18.641
+    },
+    {
+      "words": [
+        {
+          "w": "Behind",
+          "t0": 18.641,
+          "t1": 19.043
+        },
+        {
+          "w": "you,",
+          "t0": 19.092,
+          "t1": 19.295
+        }
+      ],
+      "t0": 18.641,
+      "t1": 19.364
+    },
+    {
+      "words": [
+        {
+          "w": "somebody",
+          "t0": 19.364,
+          "t1": 19.81
+        },
+        {
+          "w": "is",
+          "t0": 19.856,
+          "t1": 19.937
+        },
+        {
+          "w": "about",
+          "t0": 19.979,
+          "t1": 20.204
+        }
+      ],
+      "t0": 19.364,
+      "t1": 20.249
+    },
+    {
+      "words": [
+        {
+          "w": "to",
+          "t0": 20.249,
+          "t1": 20.319
+        },
+        {
+          "w": "dunk.",
+          "t0": 20.389,
+          "t1": 20.752
+        }
+      ],
+      "t0": 20.249,
+      "t1": 21.002
+    }
+  ],
+  "cover": {
+    "scale": 1.36,
+    "center": [
+      0.5,
+      0.62
+    ],
+    "clip": "basket-schiacciata-play",
+    "at": 3.1,
+    "lines": [
+      [
+        {
+          "w": "DON’T"
+        },
+        {
+          "w": "TRUST"
+        }
+      ],
+      [
+        {
+          "w": "THE",
+          "k": "hi"
+        },
+        {
+          "w": "DIRECTOR",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1040,
+    "frame": 186
+  },
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 2.725,
+        "en": "Your director is sometimes wrong. On purpose.",
+        "it": "Il tuo regista a volte sbaglia. Apposta."
+      },
+      {
+        "id": "s1",
+        "t": 3.243,
+        "dur": 2.99,
+        "en": "Meet the director. He talks to you for the whole match.",
+        "it": "Ecco il regista. Ti parla per tutta la partita."
+      },
+      {
+        "id": "s2",
+        "t": 7.381,
+        "dur": 3.02,
+        "en": "He sees the action coming, and tells you where to look.",
+        "it": "Vede arrivare l’azione, e ti dice dove guardare."
+      },
+      {
+        "id": "s3",
+        "t": 12.036,
+        "dur": 4.589,
+        "en": "Follow his orders and you earn bonus points. But the timing can be terrible.",
+        "it": "Se segui gli ordini prendi punti bonus. Ma a volte il momento è pessimo."
+      },
+      {
+        "id": "s4",
+        "t": 17.208,
+        "dur": 3.544,
+        "en": "He wants the coach. Behind you, somebody is about to dunk.",
+        "it": "Lui vuole l’allenatore. Intanto qualcuno sta per schiacciare."
+      },
+      {
+        "id": "s5",
+        "t": 21.863,
+        "dur": 1.916,
+        "en": "Would you obey, or trust yourself?",
+        "it": "Obbediresti, o ti fideresti di te?"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 3.003,
+        "name": "shutter",
+        "gain": 0.6
+      },
+      {
+        "t": 3.879,
+        "name": "whoosh_soft",
+        "gain": 0.4
+      },
+      {
+        "t": 7.141,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 11.596,
+        "name": "iris",
+        "gain": 0.8
+      },
+      {
+        "t": 11.896,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 16.968,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 18.62,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 21.423,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "basket-schiacciata-play",
+        "start": 0.38,
+        "rate": 1,
+        "t0": 0,
+        "t1": 3.103,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-stella",
+        "start": 0.2,
+        "rate": 1,
+        "t0": 3.103,
+        "t1": 7.241,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 0.346,
+        "rate": 1,
+        "t0": 7.241,
+        "t1": 11.896,
+        "gain": 1
+      },
+      {
+        "clip": "basket-phone",
+        "start": 0,
+        "rate": 1,
+        "t0": 11.896,
+        "t1": 17.068,
+        "gain": 1
+      },
+      {
+        "clip": "basket-schiacciata",
+        "start": 0,
+        "rate": 1,
+        "t0": 17.068,
+        "t1": 21.723,
+        "gain": 1
+      }
+    ],
+    "duration": 25.867,
+    "music": {
+      "seed": 66,
+      "style": "funk",
+      "bpm": 116,
+      "key": "Gm",
+      "duration": 25.867,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 3.103,
+          "name": "reveal"
+        },
+        {
+          "t": 7.241,
+          "name": "demo"
+        },
+        {
+          "t": 17.068,
+          "name": "wow"
+        },
+        {
+          "t": 21.723,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        18.62
+      ]
+    }
+  },
+  "clips": [
+    "basket-schiacciata-play",
+    "calcio-stella",
+    "calcio-gol",
+    "basket-phone",
+    "basket-schiacciata"
+  ]
+}

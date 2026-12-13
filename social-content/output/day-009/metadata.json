@@ -1,0 +1,55 @@
+{
+  "day": 9,
+  "title": "This fan is asleep on his feet",
+  "feature": "Secret moment: the sleeper",
+  "format": "Hidden Mechanics",
+  "goal": "Make people look at the stands and comment what else they would hide there",
+  "hook": "Wait. Is he sleeping standing up?",
+  "callToAction": "Comment: what would you hide in the crowd?",
+  "hashtags": [
+    "#frameit",
+    "#easteregg",
+    "#basketball",
+    "#gamingfunny",
+    "#indiegame",
+    "#mobilegame",
+    "#hiddensecrets"
+  ],
+  "duration": 18.833,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "dormiglione",
+      "basket-tripla",
+      "capitombolo"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T17:13:39.281Z"
+}

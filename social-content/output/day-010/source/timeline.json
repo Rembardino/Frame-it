@@ -1,0 +1,731 @@
+{
+  "day": 10,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 20,
+  "frames": 1200,
+  "bpm": 108,
+  "title": "Three tips for a five-star goal",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-gol-low",
+      "beats": 5,
+      "hit": 4,
+      "head": [
+        [
+          {
+            "w": "5 STARS",
+            "k": "block"
+          }
+        ],
+        [
+          {
+            "w": "EVERY"
+          },
+          {
+            "w": "TIME"
+          }
+        ]
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "i": 0,
+      "t0": 0,
+      "t1": 2.778,
+      "beat": 0.5555555555555556,
+      "clips": [
+        {
+          "id": "calcio-gol-low",
+          "start": 0.678,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-gol",
+      "beats": 6,
+      "in": 0.3,
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "1 · LEAD THE BALL",
+          "x": 60,
+          "y": 890,
+          "at": 1
+        }
+      ],
+      "capY": 1110,
+      "i": 1,
+      "t0": 2.778,
+      "t1": 6.111,
+      "beat": 0.5555555555555556,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 0.3,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 2.778
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-phone",
+      "beats": 6,
+      "hit": 5,
+      "layout": "phone",
+      "enter": "iris",
+      "tags": [
+        {
+          "text": "2 · ZOOM EARLY",
+          "x": 60,
+          "y": 1010,
+          "at": 1
+        }
+      ],
+      "i": 2,
+      "t0": 6.111,
+      "t1": 9.444,
+      "beat": 0.5555555555555556,
+      "clips": [
+        {
+          "id": "calcio-phone",
+          "start": 1.189,
+          "rate": 1,
+          "frames": 540,
+          "width": 2340,
+          "height": 1080
+        }
+      ],
+      "head": [],
+      "headAt": 6.111
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-gol",
+      "beats": 6,
+      "hit": 3,
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "3 · DON’T SHAKE",
+          "x": 60,
+          "y": 890,
+          "at": 1
+        }
+      ],
+      "capY": 1110,
+      "i": 3,
+      "t0": 9.444,
+      "t1": 12.777,
+      "beat": 0.5555555555555556,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 2.3,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 9.444
+    },
+    {
+      "name": "wow",
+      "clip": "calcio-gol",
+      "beats": 7,
+      "hit": 1,
+      "enter": "zoom",
+      "hitMusic": 1,
+      "capY": 1110,
+      "head": [],
+      "stars": {
+        "at": 2,
+        "n": 5,
+        "y": 560
+      },
+      "count": {
+        "from": 0,
+        "to": 90,
+        "at": 2,
+        "y": 760
+      },
+      "i": 4,
+      "t0": 12.777,
+      "t1": 16.666,
+      "beat": 0.5555555555555556,
+      "clips": [
+        {
+          "id": "calcio-gol",
+          "start": 3.411,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 12.777
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "calcio-gol-low",
+      "in": 1,
+      "beats": 6,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "SAVE",
+              "k": "hi"
+            },
+            {
+              "w": "THIS",
+              "k": "hi"
+            }
+          ],
+          [
+            {
+              "w": "FOR"
+            },
+            {
+              "w": "LATER"
+            }
+          ]
+        ],
+        "next": "Day 11: the kiss cam"
+      },
+      "i": 5,
+      "t0": 16.666,
+      "t1": 19.999,
+      "beat": 0.5555555555555556,
+      "clips": [
+        {
+          "id": "calcio-gol-low",
+          "start": 1,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 16.666
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "One.",
+          "t0": 3.003,
+          "t1": 3.251
+        }
+      ],
+      "y": 1110,
+      "t0": 3.003,
+      "t1": 3.313
+    },
+    {
+      "words": [
+        {
+          "w": "Move",
+          "t0": 3.313,
+          "t1": 3.523
+        },
+        {
+          "w": "before",
+          "t0": 3.559,
+          "t1": 3.792
+        },
+        {
+          "w": "the",
+          "t0": 3.818,
+          "t1": 3.872
+        }
+      ],
+      "y": 1110,
+      "t0": 3.313,
+      "t1": 3.923
+    },
+    {
+      "words": [
+        {
+          "w": "ball",
+          "t0": 3.923,
+          "t1": 4.18
+        },
+        {
+          "w": "does.",
+          "t0": 4.227,
+          "t1": 4.808
+        }
+      ],
+      "y": 1110,
+      "t0": 3.923,
+      "t1": 4.879
+    },
+    {
+      "words": [
+        {
+          "w": "Look",
+          "t0": 4.879,
+          "t1": 5.036
+        },
+        {
+          "w": "where",
+          "t0": 5.073,
+          "t1": 5.188
+        },
+        {
+          "w": "it’s",
+          "t0": 5.215,
+          "t1": 5.344
+        }
+      ],
+      "y": 1110,
+      "t0": 4.879,
+      "t1": 5.403
+    },
+    {
+      "words": [
+        {
+          "w": "going.",
+          "t0": 5.403,
+          "t1": 5.789
+        }
+      ],
+      "y": 1110,
+      "t0": 5.403,
+      "t1": 6.039
+    },
+    {
+      "words": [
+        {
+          "w": "Two.",
+          "t0": 6.336,
+          "t1": 6.73
+        }
+      ],
+      "t0": 6.336,
+      "t1": 6.806
+    },
+    {
+      "words": [
+        {
+          "w": "Zoom",
+          "t0": 6.806,
+          "t1": 7.042
+        },
+        {
+          "w": "in",
+          "t0": 7.09,
+          "t1": 7.169
+        },
+        {
+          "w": "before",
+          "t0": 7.199,
+          "t1": 7.417
+        }
+      ],
+      "t0": 6.806,
+      "t1": 7.44
+    },
+    {
+      "words": [
+        {
+          "w": "the",
+          "t0": 7.44,
+          "t1": 7.498
+        },
+        {
+          "w": "shot,",
+          "t0": 7.579,
+          "t1": 8.021
+        }
+      ],
+      "t0": 7.44,
+      "t1": 8.07
+    },
+    {
+      "words": [
+        {
+          "w": "not",
+          "t0": 8.07,
+          "t1": 8.281
+        },
+        {
+          "w": "during",
+          "t0": 8.33,
+          "t1": 8.613
+        },
+        {
+          "w": "it.",
+          "t0": 8.661,
+          "t1": 8.736
+        }
+      ],
+      "t0": 8.07,
+      "t1": 8.986
+    },
+    {
+      "words": [
+        {
+          "w": "Three.",
+          "t0": 9.692,
+          "t1": 10.143
+        }
+      ],
+      "y": 1110,
+      "t0": 9.692,
+      "t1": 10.205
+    },
+    {
+      "words": [
+        {
+          "w": "At",
+          "t0": 10.205,
+          "t1": 10.272
+        },
+        {
+          "w": "the",
+          "t0": 10.303,
+          "t1": 10.354
+        },
+        {
+          "w": "decisive",
+          "t0": 10.401,
+          "t1": 10.96
+        }
+      ],
+      "y": 1110,
+      "t0": 10.205,
+      "t1": 11.008
+    },
+    {
+      "words": [
+        {
+          "w": "moment,",
+          "t0": 11.008,
+          "t1": 11.424
+        }
+      ],
+      "y": 1110,
+      "t0": 11.008,
+      "t1": 11.472
+    },
+    {
+      "words": [
+        {
+          "w": "keep",
+          "t0": 11.472,
+          "t1": 11.635
+        },
+        {
+          "w": "your",
+          "t0": 11.665,
+          "t1": 11.752
+        },
+        {
+          "w": "hand",
+          "t0": 11.799,
+          "t1": 12.096
+        }
+      ],
+      "y": 1110,
+      "t0": 11.472,
+      "t1": 12.16
+    },
+    {
+      "words": [
+        {
+          "w": "still.",
+          "t0": 12.16,
+          "t1": 12.515
+        }
+      ],
+      "y": 1110,
+      "t0": 12.16,
+      "t1": 12.765
+    },
+    {
+      "words": [
+        {
+          "w": "And",
+          "t0": 13.007,
+          "t1": 13.09
+        },
+        {
+          "w": "that’s",
+          "t0": 13.137,
+          "t1": 13.379
+        },
+        {
+          "w": "how",
+          "t0": 13.428,
+          "t1": 13.587
+        }
+      ],
+      "y": 1110,
+      "t0": 13.007,
+      "t1": 13.635
+    },
+    {
+      "words": [
+        {
+          "w": "you",
+          "t0": 13.635,
+          "t1": 13.717
+        },
+        {
+          "w": "get",
+          "t0": 13.767,
+          "t1": 13.935
+        },
+        {
+          "w": "this.",
+          "t0": 13.984,
+          "t1": 14.331
+        }
+      ],
+      "y": 1110,
+      "t0": 13.635,
+      "t1": 14.581
+    }
+  ],
+  "cover": {
+    "clip": "calcio-gol-low",
+    "at": 2.9,
+    "lines": [
+      [
+        {
+          "w": "3"
+        },
+        {
+          "w": "TIPS"
+        },
+        {
+          "w": "FOR"
+        }
+      ],
+      [
+        {
+          "w": "5",
+          "k": "hi"
+        },
+        {
+          "w": "STARS",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1010,
+    "frame": 174
+  },
+  "next": "Day 11: the kiss cam",
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 1.883,
+        "en": "Three tips for a five-star goal.",
+        "it": "Tre consigli per un gol da cinque stelle."
+      },
+      {
+        "id": "s1",
+        "t": 2.918,
+        "dur": 2.871,
+        "en": "One. Move before the ball does. Look where it’s going.",
+        "it": "Uno. Muoviti prima della palla. Guarda dove sta andando."
+      },
+      {
+        "id": "s2",
+        "t": 6.251,
+        "dur": 2.485,
+        "en": "Two. Zoom in before the shot, not during it.",
+        "it": "Due. Stringi prima del tiro, non durante."
+      },
+      {
+        "id": "s3",
+        "t": 9.584,
+        "dur": 2.931,
+        "en": "Three. At the decisive moment, keep your hand still.",
+        "it": "Tre. Nell’istante decisivo, mano ferma."
+      },
+      {
+        "id": "s4",
+        "t": 12.917,
+        "dur": 1.414,
+        "en": "And that’s how you get this.",
+        "it": "Ed ecco come si ottiene questo."
+      },
+      {
+        "id": "s5",
+        "t": 16.806,
+        "dur": 1.752,
+        "en": "Save this one, and try it tonight.",
+        "it": "Salvalo, e provalo stasera."
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 2.678,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 5.811,
+        "name": "iris",
+        "gain": 0.8
+      },
+      {
+        "t": 9.344,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 12.677,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 14.021,
+        "name": "star_1",
+        "gain": 0.5
+      },
+      {
+        "t": 14.171,
+        "name": "star_2",
+        "gain": 0.5
+      },
+      {
+        "t": 14.321,
+        "name": "star_3",
+        "gain": 0.5
+      },
+      {
+        "t": 14.471,
+        "name": "star_4",
+        "gain": 0.5
+      },
+      {
+        "t": 14.621,
+        "name": "star_5",
+        "gain": 0.5
+      },
+      {
+        "t": 13.888,
+        "name": "riser_1s",
+        "gain": 0.3
+      },
+      {
+        "t": 16.366,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "calcio-gol-low",
+        "start": 0.678,
+        "rate": 1,
+        "t0": 0,
+        "t1": 2.778,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 0.3,
+        "rate": 1,
+        "t0": 2.778,
+        "t1": 6.111,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-phone",
+        "start": 1.189,
+        "rate": 1,
+        "t0": 6.111,
+        "t1": 9.444,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 2.3,
+        "rate": 1,
+        "t0": 9.444,
+        "t1": 12.777,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol",
+        "start": 3.411,
+        "rate": 1,
+        "t0": 12.777,
+        "t1": 16.666,
+        "gain": 1
+      }
+    ],
+    "duration": 20,
+    "music": {
+      "seed": 110,
+      "style": "synthwave",
+      "bpm": 108,
+      "key": "Dm",
+      "duration": 20,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.778,
+          "name": "demo"
+        },
+        {
+          "t": 12.777,
+          "name": "wow"
+        },
+        {
+          "t": 16.666,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        13.333
+      ]
+    }
+  },
+  "clips": [
+    "calcio-gol-low",
+    "calcio-gol",
+    "calcio-phone"
+  ]
+}

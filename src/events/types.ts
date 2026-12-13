@@ -45,6 +45,8 @@ export type Step = { t: number } & (
   | { do: 'shoot'; who: string; outcome?: ShotOutcome; goalChance?: number; style?: 'dunk' }    // senza esito decide il Director
   | { do: 'basketFoul'; who: string; victim: string; shots: 0 | 1 | 2 | 3 }
   | { do: 'pose'; who: string; pose: Pose; dur: number; face?: string; gesture?: string }
+  /** Scivolata: aspetta di essere vicino, poi tocca la vittima TACKLE_HIT (motion.ts) secondi dopo. */
+  | { do: 'tackle'; who: string; target: string; dur: number }
   | { do: 'whistle' }                                      // gioco fermo
   | { do: 'restart'; side: Side }                          // riprende il gioco
   | { do: 'release'; who?: string[] }                      // restituisce gli attori al gioco automatico (tutti se omesso)

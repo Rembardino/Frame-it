@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG, SPORT } from '../config';
 import { courtSurface, surfaceGrain, rod } from './surfaces';
 import { propObject, withProps } from './props';
+import { photoDetail } from './atmosphere';
+import clayURL from '../assets/world/clay.webp?url';
 import canvasURL from '../assets/stadium/canvas.webp?url';
 import logoURL from '../assets/stadium/floor-logo.webp?url';
 import emblemsURL from '../assets/stadium/gym-emblems.webp?url';
@@ -62,6 +64,7 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
     ctx.restore();
   }
   const floor = courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer);
+  if (SPORT === 'tennis') photoDetail(floor.material, clayURL, renderer, 1.6, 0.7, 0.35);
   group.add(floor);
   // Logo FRAME IT (immagine generata) al centro del campo e, per pallavolo e basket, sulle due linee di fondo; se manca, scritte.
   void load(logoURL).then((img) => {

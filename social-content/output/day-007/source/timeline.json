@@ -1,0 +1,768 @@
+{
+  "day": 7,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 21.283,
+  "frames": 1277,
+  "bpm": 172,
+  "title": "Seven sports, one camera: pick your first match",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-gol-low",
+      "hit": 5,
+      "beats": 6,
+      "seq": {
+        "name": "balls",
+        "at": 0
+      },
+      "head": [
+        [
+          {
+            "w": "PICK"
+          }
+        ],
+        [
+          {
+            "w": "ONE",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 780,
+      "headSize": 250,
+      "captions": false,
+      "i": 0,
+      "t0": 0,
+      "t1": 2.093,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "calcio-gol-low",
+          "start": 1.156,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "enter": "zoom",
+      "clip": "calcio-gol-low",
+      "hit": 2,
+      "beats": 5,
+      "shake": [
+        2
+      ],
+      "tags": [
+        {
+          "text": "1 · FOOTBALL",
+          "x": 70,
+          "y": 1040,
+          "at": 0.5
+        }
+      ],
+      "i": 1,
+      "t0": 2.093,
+      "t1": 3.837,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "calcio-gol-low",
+          "start": 2.202,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 2.093
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "basket-schiacciata",
+      "hit": 2,
+      "beats": 5,
+      "shake": [
+        2
+      ],
+      "tags": [
+        {
+          "text": "2 · BASKETBALL",
+          "x": 70,
+          "y": 1040,
+          "at": 0.5
+        }
+      ],
+      "i": 2,
+      "t0": 3.837,
+      "t1": 5.581,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "basket-schiacciata",
+          "start": 0,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 3.837
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "tennis-ace",
+      "hit": 3,
+      "beats": 5,
+      "tags": [
+        {
+          "text": "3 · TENNIS",
+          "x": 70,
+          "y": 1040,
+          "at": 0.5
+        }
+      ],
+      "i": 3,
+      "t0": 5.581,
+      "t1": 7.325,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "tennis-ace",
+          "start": 1.82,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 5.581
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "pallavolo-schiacciata",
+      "hit": 2,
+      "beats": 5,
+      "shake": [
+        2
+      ],
+      "tags": [
+        {
+          "text": "4 · VOLLEYBALL",
+          "x": 70,
+          "y": 1040,
+          "at": 0.5
+        }
+      ],
+      "i": 4,
+      "t0": 7.325,
+      "t1": 9.069,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "pallavolo-schiacciata",
+          "start": 1.602,
+          "rate": 1,
+          "frames": 300,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 7.325
+    },
+    {
+      "name": "demo",
+      "enter": "flash",
+      "clip": "boxe-montante",
+      "hit": 2,
+      "beats": 5,
+      "shake": [
+        2
+      ],
+      "tags": [
+        {
+          "text": "5 · BOXING",
+          "x": 70,
+          "y": 1040,
+          "at": 0.5
+        }
+      ],
+      "i": 5,
+      "t0": 9.069,
+      "t1": 10.813,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "boxe-montante",
+          "start": 1.286,
+          "rate": 1,
+          "frames": 270,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 9.069
+    },
+    {
+      "name": "wow",
+      "enter": "iris",
+      "clip": "golf-drive",
+      "in": 1.6,
+      "rate": 1.3,
+      "beats": 8,
+      "tags": [
+        {
+          "text": "6 · GOLF",
+          "small": "by drone",
+          "x": 70,
+          "y": 1010,
+          "at": 0.5
+        }
+      ],
+      "capY": 1200,
+      "i": 6,
+      "t0": 10.813,
+      "t1": 13.604,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "golf-drive",
+          "start": 1.6,
+          "rate": 1.3,
+          "frames": 570,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 10.813
+    },
+    {
+      "name": "wow",
+      "enter": "whip",
+      "clip": "ciclismo-volata",
+      "hit": 5,
+      "beats": 9,
+      "pulse": true,
+      "tags": [
+        {
+          "text": "7 · CYCLING",
+          "small": "by drone",
+          "x": 70,
+          "y": 620,
+          "at": 0.5
+        }
+      ],
+      "capY": 1200,
+      "i": 7,
+      "t0": 13.604,
+      "t1": 17.441,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "ciclismo-volata",
+          "start": 2.239,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 13.604
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "ciclismo-volata",
+      "in": 4,
+      "beats": 11,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "WHICH"
+            },
+            {
+              "w": "ONE"
+            }
+          ],
+          [
+            {
+              "w": "FIRST?",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Comment a number from 1 to 7"
+      },
+      "i": 8,
+      "t0": 17.441,
+      "t1": 21.278,
+      "beat": 0.3488372093023256,
+      "clips": [
+        {
+          "id": "ciclismo-volata",
+          "start": 4,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 17.441
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "Football.",
+          "t0": 2.368,
+          "t1": 2.955
+        }
+      ],
+      "t0": 2.368,
+      "t1": 3.205
+    },
+    {
+      "words": [
+        {
+          "w": "Basketball.",
+          "t0": 4.091,
+          "t1": 4.887
+        }
+      ],
+      "t0": 4.091,
+      "t1": 5.137
+    },
+    {
+      "words": [
+        {
+          "w": "Tennis.",
+          "t0": 5.802,
+          "t1": 6.366
+        }
+      ],
+      "t0": 5.802,
+      "t1": 6.616
+    },
+    {
+      "words": [
+        {
+          "w": "Volleyball.",
+          "t0": 7.594,
+          "t1": 8.282
+        }
+      ],
+      "t0": 7.594,
+      "t1": 8.532
+    },
+    {
+      "words": [
+        {
+          "w": "Boxing.",
+          "t0": 9.329,
+          "t1": 9.929
+        }
+      ],
+      "t0": 9.329,
+      "t1": 10.179
+    },
+    {
+      "words": [
+        {
+          "w": "Golf,",
+          "t0": 11.047,
+          "t1": 11.39
+        }
+      ],
+      "y": 1200,
+      "t0": 11.047,
+      "t1": 11.451
+    },
+    {
+      "words": [
+        {
+          "w": "filmed",
+          "t0": 11.451,
+          "t1": 11.724
+        },
+        {
+          "w": "by",
+          "t0": 11.771,
+          "t1": 11.917
+        },
+        {
+          "w": "drone.",
+          "t0": 11.982,
+          "t1": 12.398
+        }
+      ],
+      "y": 1200,
+      "t0": 11.451,
+      "t1": 12.648
+    },
+    {
+      "words": [
+        {
+          "w": "And",
+          "t0": 13.824,
+          "t1": 13.901
+        },
+        {
+          "w": "a",
+          "t0": 13.926,
+          "t1": 13.97
+        },
+        {
+          "w": "cycling",
+          "t0": 14.061,
+          "t1": 14.492
+        }
+      ],
+      "y": 1200,
+      "t0": 13.824,
+      "t1": 14.54
+    },
+    {
+      "words": [
+        {
+          "w": "race,",
+          "t0": 14.54,
+          "t1": 15.156
+        }
+      ],
+      "y": 1200,
+      "t0": 14.54,
+      "t1": 15.225
+    },
+    {
+      "words": [
+        {
+          "w": "all",
+          "t0": 15.225,
+          "t1": 15.417
+        },
+        {
+          "w": "the",
+          "t0": 15.457,
+          "t1": 15.526
+        },
+        {
+          "w": "way",
+          "t0": 15.584,
+          "t1": 15.802
+        }
+      ],
+      "y": 1200,
+      "t0": 15.225,
+      "t1": 15.85
+    },
+    {
+      "words": [
+        {
+          "w": "to",
+          "t0": 15.85,
+          "t1": 15.902
+        },
+        {
+          "w": "the",
+          "t0": 15.929,
+          "t1": 15.993
+        },
+        {
+          "w": "final",
+          "t0": 16.067,
+          "t1": 16.428
+        }
+      ],
+      "y": 1200,
+      "t0": 15.85,
+      "t1": 16.499
+    },
+    {
+      "words": [
+        {
+          "w": "sprint.",
+          "t0": 16.499,
+          "t1": 16.957
+        }
+      ],
+      "y": 1200,
+      "t0": 16.499,
+      "t1": 17.207
+    }
+  ],
+  "cover": {
+    "clip": "ciclismo-volata",
+    "scale": 1.3,
+    "center": [
+      0.42,
+      0.615
+    ],
+    "at": 3.4,
+    "lines": [
+      [
+        {
+          "w": "7"
+        },
+        {
+          "w": "SPORTS."
+        }
+      ],
+      [
+        {
+          "w": "PICK",
+          "k": "hi"
+        },
+        {
+          "w": "ONE.",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1040,
+    "frame": 204
+  },
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 1.545,
+        "en": "Seven sports. Pick one.",
+        "it": "Sette sport. Scegline uno."
+      },
+      {
+        "id": "s1",
+        "t": 2.233,
+        "dur": 0.722,
+        "en": "Football.",
+        "it": "Calcio."
+      },
+      {
+        "id": "s2",
+        "t": 3.977,
+        "dur": 0.91,
+        "en": "Basketball.",
+        "it": "Basket."
+      },
+      {
+        "id": "s3",
+        "t": 5.721,
+        "dur": 0.645,
+        "en": "Tennis.",
+        "it": "Tennis."
+      },
+      {
+        "id": "s4",
+        "t": 7.465,
+        "dur": 0.817,
+        "en": "Volleyball.",
+        "it": "Pallavolo."
+      },
+      {
+        "id": "s5",
+        "t": 9.209,
+        "dur": 0.72,
+        "en": "Boxing.",
+        "it": "Boxe."
+      },
+      {
+        "id": "s6",
+        "t": 10.953,
+        "dur": 1.445,
+        "en": "Golf, filmed by drone.",
+        "it": "Golf, ripreso col drone."
+      },
+      {
+        "id": "s7",
+        "t": 13.744,
+        "dur": 3.213,
+        "en": "And a cycling race, all the way to the final sprint.",
+        "it": "E una gara di ciclismo, fino alla volata finale."
+      },
+      {
+        "id": "s8",
+        "t": 17.581,
+        "dur": 2.527,
+        "en": "Which one do you film first? Comment the number.",
+        "it": "Quale riprendi per primo? Scrivi il numero nei commenti."
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 1.993,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 3.737,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 5.481,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 7.225,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 8.969,
+        "name": "shutter",
+        "gain": 0.6
+      },
+      {
+        "t": 10.513,
+        "name": "iris",
+        "gain": 0.8
+      },
+      {
+        "t": 13.504,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 17.141,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "calcio-gol-low",
+        "start": 1.156,
+        "rate": 1,
+        "t0": 0,
+        "t1": 2.093,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-gol-low",
+        "start": 2.202,
+        "rate": 1,
+        "t0": 2.093,
+        "t1": 3.837,
+        "gain": 1
+      },
+      {
+        "clip": "basket-schiacciata",
+        "start": 0,
+        "rate": 1,
+        "t0": 3.837,
+        "t1": 5.581,
+        "gain": 1
+      },
+      {
+        "clip": "tennis-ace",
+        "start": 1.82,
+        "rate": 1,
+        "t0": 5.581,
+        "t1": 7.325,
+        "gain": 1
+      },
+      {
+        "clip": "pallavolo-schiacciata",
+        "start": 1.602,
+        "rate": 1,
+        "t0": 7.325,
+        "t1": 9.069,
+        "gain": 1
+      },
+      {
+        "clip": "boxe-montante",
+        "start": 1.286,
+        "rate": 1,
+        "t0": 9.069,
+        "t1": 10.813,
+        "gain": 1
+      },
+      {
+        "clip": "golf-drive",
+        "start": 1.6,
+        "rate": 1.3,
+        "t0": 10.813,
+        "t1": 13.604,
+        "gain": 1
+      },
+      {
+        "clip": "ciclismo-volata",
+        "start": 2.239,
+        "rate": 1,
+        "t0": 13.604,
+        "t1": 17.441,
+        "gain": 1
+      }
+    ],
+    "duration": 21.283,
+    "music": {
+      "seed": 77,
+      "style": "dnb",
+      "bpm": 172,
+      "key": "Am",
+      "duration": 21.283,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.093,
+          "name": "reveal"
+        },
+        {
+          "t": 3.837,
+          "name": "demo"
+        },
+        {
+          "t": 10.813,
+          "name": "wow"
+        },
+        {
+          "t": 17.441,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        2.093,
+        10.813
+      ]
+    }
+  },
+  "clips": [
+    "calcio-gol-low",
+    "basket-schiacciata",
+    "tennis-ace",
+    "pallavolo-schiacciata",
+    "boxe-montante",
+    "golf-drive",
+    "ciclismo-volata"
+  ]
+}

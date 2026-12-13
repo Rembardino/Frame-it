@@ -6,7 +6,7 @@ import { staffLook } from './staff';
 export const PLAYER_HAIRSTYLES = ['original', 'short', 'side-swept', 'trimmed-fringe', 'brushed-back'] as const;
 const styleOrder = [0, 1, 2, 0, 3, 4, 1, 2, 1, 4, 3, 0, 2, 1];
 const hairColours = [0x211b17, 0x473123, 0x17191e, 0x795638, 0xa78657, 0x625b54, 0x704c37, 0x302521];
-const skinColours = [0xe9bd9b, 0xd3a17c, 0xa87553, 0x80533b, 0xf0ceb0, 0x613e2c, 0xb88965, 0xe0aa85];
+const skinColours = [0xdba584, 0xc4906b, 0xa06c4b, 0x7a4d35, 0xe2b394, 0x5d3a29, 0xad7c58, 0xd0966f];
 const hash = (n: number) => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
 
 export function playerLook(actor: Actor) {

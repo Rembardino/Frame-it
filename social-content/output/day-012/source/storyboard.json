@@ -1,0 +1,219 @@
+{
+  "day": 12,
+  "template": "whatif",
+  "feature": "Boxing uppercut",
+  "format": "What Happens If",
+  "title": "Blink once and the uppercut is over",
+  "goal": "Catch the instant the glove lands",
+  "cta": "Call the punch before it lands",
+  "music": {
+    "seed": 132,
+    "style": "trap",
+    "bpm": 142,
+    "key": "Fm"
+  },
+  "clips": {
+    "hook": [
+      "boxe-phone",
+      {
+        "in": 0
+      }
+    ],
+    "tension": [
+      "boxe-montante",
+      {
+        "in": 0,
+        "rate": 0.38
+      }
+    ],
+    "wow": [
+      "boxe-montante",
+      {
+        "in": 0.2,
+        "rate": 0.9
+      }
+    ],
+    "demo": "boxe-knockdown-play",
+    "end": [
+      "boxe-montante",
+      {
+        "in": 0
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "EYES",
+      "*OPEN*"
+    ],
+    "wow": [
+      "THERE’S THE",
+      "*UPPERCUT*"
+    ],
+    "name": "RINGSIDE TIMING",
+    "ask": [
+      "CALL IT",
+      "*BEFORE IT HITS*"
+    ]
+  },
+  "say": {
+    "hook": [
+      "Could one blink cost you the uppercut?",
+      "Ti perdi il montante in un battito di ciglia?"
+    ],
+    "tension": [
+      "Two gloves up. Plenty of time, right?",
+      "Guardia alta. Hai tutto il tempo, vero?"
+    ],
+    "wow": [
+      "That was the uppercut. You missed the shot of the night.",
+      "Era il montante. Ti sei perso la ripresa della serata."
+    ],
+    "demo": [
+      "Get both boxers in early or all you’ll film is the landing.",
+      "Inquadra subito entrambi o riprendi solo la caduta."
+    ],
+    "end": [
+      "Say “now” just before the glove connects.",
+      "Di’ «ora» un attimo prima del colpo."
+    ]
+  },
+  "next": "Day 13: a goal or a furious argument?",
+  "cover": {
+    "clip": "boxe-montante",
+    "at": 1.65,
+    "lines": [
+      "ONE BLINK",
+      "*TOO LATE*"
+    ],
+    "y": 1050
+  },
+  "hashtags": [
+    "#frameit",
+    "#boxing",
+    "#uppercut",
+    "#ringside",
+    "#slowmotion",
+    "#camerawork",
+    "#boxinggame"
+  ],
+  "caption": {
+    "tiktok": [
+      "My eyelids picked the worst possible time to take a break 🥊",
+      "Le mie palpebre hanno scelto proprio il momento giusto per una pausa 🥊"
+    ],
+    "instagram": [
+      "I got the build-up. I got the aftermath. Anyone see a glove go past? 🥊\n\nAt ringside, get both boxers in the shot before the uppercut starts.\n\nDay 12 of ONE DAY. ONE GAME FEATURE.",
+      "Ho ripreso il prima e il dopo. Qualcuno ha visto passare un guantone? 🥊\n\nA bordo ring inquadra entrambi i pugili prima che parta il montante.\n\nGiorno 12 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "I blinked through the punch of the night 🥊 | Frame It Day 12",
+      "Un battito di ciglia e mi perdo il montante 🥊 | Frame It giorno 12"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "boxe-phone",
+      "beats": 7,
+      "in": 0,
+      "layout": "phone",
+      "vo": [
+        "Could one blink cost you the uppercut?",
+        "Ti perdi il montante in un battito di ciglia?"
+      ],
+      "head": [
+        "EYES",
+        "*OPEN*"
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ]
+    },
+    {
+      "name": "reveal",
+      "clip": "boxe-montante",
+      "beats": 7,
+      "rate": 0.38,
+      "in": 0,
+      "vo": [
+        "Two gloves up. Plenty of time, right?",
+        "Guardia alta. Hai tutto il tempo, vero?"
+      ],
+      "enter": "cut",
+      "zoom": [
+        1.1,
+        1.22
+      ]
+    },
+    {
+      "impact": true,
+      "shake": [
+        2
+      ],
+      "hitMusic": 2,
+      "headBeat": 2,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "boxe-montante",
+      "beats": 10,
+      "rate": 0.9,
+      "in": 0.2,
+      "vo": [
+        "That was the uppercut. You missed the shot of the night.",
+        "Era il montante. Ti sei perso la ripresa della serata."
+      ],
+      "head": [
+        "THERE’S THE",
+        "*UPPERCUT*"
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "enter": "zoom",
+      "voDelay": 1
+    },
+    {
+      "name": "demo",
+      "clip": "boxe-knockdown-play",
+      "beats": 11,
+      "hit": 7,
+      "vo": [
+        "Get both boxers in early or all you’ll film is the landing.",
+        "Inquadra subito entrambi o riprendi solo la caduta."
+      ],
+      "enter": "whip",
+      "lower": {
+        "small": "DAY 12 · WHAT HAPPENS IF",
+        "text": "RINGSIDE TIMING",
+        "at": 1,
+        "y": 890
+      },
+      "capY": 1110
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "boxe-montante",
+      "in": 0,
+      "beats": 9,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "Say “now” just before the glove connects.",
+        "Di’ «ora» un attimo prima del colpo."
+      ],
+      "end": {
+        "ask": [
+          "CALL IT",
+          "*BEFORE IT HITS*"
+        ],
+        "next": "Day 13: a goal or a furious argument?"
+      }
+    }
+  ]
+}

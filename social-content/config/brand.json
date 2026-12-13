@@ -1,0 +1,9 @@
+{
+  "name": "FRAME IT",
+  "tagline": "LIVE SPORTS TV",
+  "motto": "BE THE BEST CAMERAMAN",
+  "store": "Free on Google Play",
+  "colors": { "navy": "#0B1230", "deep": "#07112B", "yellow": "#FFD23F", "red": "#FF2D2D", "green": "#3DDC84", "white": "#FFFFFF" },
+  "fonts": { "display": "Barlow Condensed Black Italic", "text": "Barlow Condensed Bold" },
+  "safeArea": { "top": 220, "bottom": 400, "left": 64, "right": 150 }
+}

@@ -1,0 +1,54 @@
+{
+  "day": 15,
+  "title": "Your drone followed the golf ball a little too well",
+  "feature": "Golf water hazards",
+  "format": "What Happens If",
+  "goal": "Follow a wayward drive into the water",
+  "hook": "What if this drive needs a lifeguard?",
+  "callToAction": "Write commentary for the splash",
+  "hashtags": [
+    "#frameit",
+    "#golf",
+    "#waterhazard",
+    "#dronepilot",
+    "#golffail",
+    "#golfgame"
+  ],
+  "duration": 18.467,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "golf-tee",
+      "golf-phone",
+      "golf-acqua"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T20:53:54.048Z"
+}

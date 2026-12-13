@@ -138,22 +138,21 @@ const CALCIO: EventDef[] = [
       mate: { label: 'Compagno', pick: 'player', side: 'attack', roles: [...OUTFIELD], near: 'victim' },
     },
     steps: [
-      { t: 0, do: 'move', who: 'victim', to: { near: 'victim', off: [8, 1] }, speed: 'run' },
-      { t: 0, do: 'follow', who: 'fouler', target: 'victim', off: [-0.6, -0.4], speed: 'sprint' },
-      { t: 1.9, do: 'pose', who: 'fouler', pose: 'tackle', dur: 0.9 },
-      { t: 2.0, do: 'pose', who: 'victim', pose: 'fall', dur: 2.8 },
+      { t: 0, do: 'move', who: 'victim', to: { near: 'victim', off: [13, 1] }, speed: 'jog' },
+      { t: 0, do: 'follow', who: 'fouler', target: 'victim', off: [0.8, -1.7], speed: 'sprint' }, // di fianco e un passo avanti: chi insegue resta sempre un po' indietro
+      { t: 1.65, do: 'tackle', who: 'fouler', target: 'victim', dur: 1.6 },
+      { t: 2.0, do: 'pose', who: 'victim', pose: 'fall', dur: 2.8 }, // TACKLE_HIT dopo
       { t: 2.3, do: 'whistle' },
       { t: 2.4, do: 'move', who: 'referee', to: { near: 'victim', off: [-1.5, -2.5] }, speed: 'run' },
       { t: 2.9, do: 'move', who: 'mate', to: { near: 'fouler', off: [1.2, 0.8] }, speed: 'run' },
-      { t: 3.0, do: 'pose', who: 'fouler', pose: 'protest', dur: 3, face: 'referee' },
+      { t: 3.3, do: 'pose', who: 'fouler', pose: 'protest', dur: 2.7, face: 'referee' },
       { t: 3.8, do: 'pose', who: 'mate', pose: 'argue', dur: 2.6, face: 'fouler' },
-      { t: 4.6, do: 'pose', who: 'referee', pose: 'card', dur: 1.8 },
+      { t: 4.6, do: 'pose', who: 'referee', pose: 'card', dur: 1.8, face: 'fouler' },
       { t: 7.0, do: 'restart', side: 'attack' },
       { t: 7.0, do: 'release' },
     ],
     cues: [
       { t: 1.2, signal: 'crowdRise', who: 'victim' },
-      { t: 1.3, signal: 'crouch', who: 'fouler', dur: 0.5 },   // si abbassa per entrare in scivolata
     ],
     decisive: 2.0,
     duration: 7.5,
@@ -346,7 +345,7 @@ const CALCIO: EventDef[] = [
       { t: 2.0, do: 'move', who: 'fan', to: { pitch: [-3, -3] }, speed: 'sprint' },
       { t: 3.6, do: 'move', who: 'fan', to: { pitch: [5, 5] }, speed: 'sprint' },
       { t: 5.3, do: 'follow', who: 's1', target: 'fan', off: [-0.4, 0], speed: 'sprint' },
-      { t: 5.6, do: 'pose', who: 's1', pose: 'tackle', dur: 1.0 },
+      { t: 5.45, do: 'tackle', who: 's1', target: 'fan', dur: 1.0 },
       { t: 5.8, do: 'pose', who: 'fan', pose: 'fall', dur: 2.2 },
       { t: 8.0, do: 'move', who: 'fan', to: { pitch: [2, -25] }, speed: 'jog' },
       { t: 8.0, do: 'follow', who: 's1', target: 'fan', off: [-0.8, 0.5], speed: 'jog' },

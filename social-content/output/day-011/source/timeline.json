@@ -1,0 +1,643 @@
+{
+  "day": 11,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 17.683,
+  "frames": 1061,
+  "bpm": 112,
+  "title": "The kiss cam couple caught you staring",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "bacio",
+      "beats": 4,
+      "rate": 0.5,
+      "in": 0,
+      "head": [
+        [
+          {
+            "w": "CAUGHT"
+          }
+        ],
+        [
+          {
+            "w": "LOOKING",
+            "k": "hi"
+          },
+          {
+            "w": "BACK",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 1080,
+      "headSize": 150,
+      "capY": 1420,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "i": 0,
+      "t0": 0,
+      "t1": 2.143,
+      "beat": 0.5357142857142857,
+      "clips": [
+        {
+          "id": "bacio",
+          "start": 0,
+          "rate": 0.5,
+          "frames": 330,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "clip": "calcio-angolo",
+      "beats": 6,
+      "hit": 4,
+      "enter": "flash",
+      "lower": {
+        "small": "DAY 11 · FEATURE SPOTLIGHT",
+        "text": "KISS CAM",
+        "at": 1,
+        "y": 1040
+      },
+      "i": 1,
+      "t0": 2.143,
+      "t1": 5.357,
+      "beat": 0.5357142857142857,
+      "clips": [
+        {
+          "id": "calcio-angolo",
+          "start": 0.324,
+          "rate": 1,
+          "frames": 360,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 2.143
+    },
+    {
+      "name": "demo",
+      "clip": "bacio-play",
+      "beats": 9,
+      "in": 0,
+      "head": [
+        [
+          {
+            "w": "2"
+          },
+          {
+            "w": "FANS."
+          },
+          {
+            "w": "NO",
+            "k": "hi"
+          },
+          {
+            "w": "CUE.",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 490,
+      "headSize": 132,
+      "enter": "whip",
+      "capY": 1110,
+      "i": 2,
+      "t0": 5.357,
+      "t1": 10.178,
+      "beat": 0.5357142857142857,
+      "clips": [
+        {
+          "id": "bacio-play",
+          "start": 0,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 5.357
+    },
+    {
+      "impact": true,
+      "shake": [
+        2.551111111111111
+      ],
+      "hitMusic": 2.551111111111111,
+      "headBeat": 2.551111111111111,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "bacio",
+      "beats": 7,
+      "hit": 3,
+      "head": [
+        [
+          {
+            "w": "LIVE",
+            "k": "block"
+          }
+        ],
+        [
+          {
+            "w": "ON",
+            "k": "hi"
+          },
+          {
+            "w": "A",
+            "k": "hi"
+          },
+          {
+            "w": "DATE",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 1080,
+      "headSize": 150,
+      "capY": 1420,
+      "enter": "zoom",
+      "i": 3,
+      "t0": 10.178,
+      "t1": 13.928,
+      "beat": 0.5357142857142857,
+      "clips": [
+        {
+          "id": "bacio",
+          "start": 0,
+          "rate": 1,
+          "frames": 330,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 11.545
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "bacio-play",
+      "in": 3,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "STAY"
+            },
+            {
+              "w": "ON"
+            },
+            {
+              "w": "THEM"
+            }
+          ],
+          [
+            {
+              "w": "OR"
+            },
+            {
+              "w": "CUT",
+              "k": "hi"
+            },
+            {
+              "w": "AWAY?",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Day 12: blink and miss the uppercut"
+      },
+      "i": 4,
+      "t0": 13.928,
+      "t1": 17.678,
+      "beat": 0.5357142857142857,
+      "clips": [
+        {
+          "id": "bacio-play",
+          "start": 3,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 13.928
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "You’re",
+          "t0": 2.336,
+          "t1": 2.728
+        },
+        {
+          "w": "supposed",
+          "t0": 2.728,
+          "t1": 3.226
+        }
+      ],
+      "t0": 2.336,
+      "t1": 3.226
+    },
+    {
+      "words": [
+        {
+          "w": "to",
+          "t0": 3.226,
+          "t1": 3.41
+        },
+        {
+          "w": "be",
+          "t0": 3.41,
+          "t1": 3.593
+        },
+        {
+          "w": "filming",
+          "t0": 3.593,
+          "t1": 4.038
+        }
+      ],
+      "t0": 3.226,
+      "t1": 4.038
+    },
+    {
+      "words": [
+        {
+          "w": "a",
+          "t0": 4.038,
+          "t1": 4.162
+        },
+        {
+          "w": "corner.",
+          "t0": 4.169,
+          "t1": 4.162
+        }
+      ],
+      "t0": 4.038,
+      "t1": 4.412
+    },
+    {
+      "words": [
+        {
+          "w": "No",
+          "t0": 5.601,
+          "t1": 5.802
+        },
+        {
+          "w": "cue",
+          "t0": 5.802,
+          "t1": 6.06
+        },
+        {
+          "w": "from",
+          "t0": 6.06,
+          "t1": 6.376
+        }
+      ],
+      "y": 1110,
+      "t0": 5.601,
+      "t1": 6.376
+    },
+    {
+      "words": [
+        {
+          "w": "the",
+          "t0": 6.376,
+          "t1": 6.635
+        },
+        {
+          "w": "director.",
+          "t0": 6.635,
+          "t1": 7.238
+        }
+      ],
+      "y": 1110,
+      "t0": 6.376,
+      "t1": 7.238
+    },
+    {
+      "words": [
+        {
+          "w": "You",
+          "t0": 7.238,
+          "t1": 7.496
+        },
+        {
+          "w": "have",
+          "t0": 7.496,
+          "t1": 7.812
+        },
+        {
+          "w": "to",
+          "t0": 7.812,
+          "t1": 8.013
+        }
+      ],
+      "y": 1110,
+      "t0": 7.238,
+      "t1": 8.013
+    },
+    {
+      "words": [
+        {
+          "w": "find",
+          "t0": 8.013,
+          "t1": 8.329
+        },
+        {
+          "w": "these",
+          "t0": 8.329,
+          "t1": 8.702
+        },
+        {
+          "w": "two",
+          "t0": 8.702,
+          "t1": 8.961
+        }
+      ],
+      "y": 1110,
+      "t0": 8.013,
+      "t1": 8.961
+    },
+    {
+      "words": [
+        {
+          "w": "yourself.",
+          "t0": 8.961,
+          "t1": 9.145
+        }
+      ],
+      "y": 1110,
+      "t0": 8.961,
+      "t1": 9.395
+    },
+    {
+      "words": [
+        {
+          "w": "Now",
+          "t0": 10.402,
+          "t1": 10.614
+        },
+        {
+          "w": "they’re",
+          "t0": 10.648,
+          "t1": 10.791
+        }
+      ],
+      "y": 1420,
+      "t0": 10.402,
+      "t1": 10.859
+    },
+    {
+      "words": [
+        {
+          "w": "kissing",
+          "t0": 10.859,
+          "t1": 11.43
+        },
+        {
+          "w": "and",
+          "t0": 11.518,
+          "t1": 11.591
+        }
+      ],
+      "y": 1420,
+      "t0": 10.859,
+      "t1": 11.629
+    },
+    {
+      "words": [
+        {
+          "w": "you’re",
+          "t0": 11.629,
+          "t1": 11.731
+        },
+        {
+          "w": "the",
+          "t0": 11.763,
+          "t1": 11.833
+        },
+        {
+          "w": "third",
+          "t0": 11.934,
+          "t1": 12.21
+        }
+      ],
+      "y": 1420,
+      "t0": 11.629,
+      "t1": 12.262
+    },
+    {
+      "words": [
+        {
+          "w": "wheel.",
+          "t0": 12.262,
+          "t1": 12.599
+        }
+      ],
+      "y": 1420,
+      "t0": 12.262,
+      "t1": 12.849
+    }
+  ],
+  "cover": {
+    "scale": 1.5,
+    "center": [
+      0.5,
+      0.334
+    ],
+    "clip": "bacio",
+    "at": 2.8,
+    "lines": [
+      [
+        {
+          "w": "THEY"
+        },
+        {
+          "w": "SAW"
+        }
+      ],
+      [
+        {
+          "w": "YOU",
+          "k": "hi"
+        },
+        {
+          "w": "FIRST",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1030,
+    "frame": 168
+  },
+  "next": "Day 12: blink and miss the uppercut",
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 1.771,
+        "en": "Your close-up just waved back.",
+        "it": "Li inquadri e loro ti salutano."
+      },
+      {
+        "id": "s1",
+        "t": 2.283,
+        "dur": 1.879,
+        "en": "You’re supposed to be filming a corner.",
+        "it": "Dovresti riprendere il calcio d’angolo."
+      },
+      {
+        "id": "s2",
+        "t": 5.497,
+        "dur": 3.648,
+        "en": "No cue from the director. You have to find these two yourself.",
+        "it": "Il regista non ti avvisa. Questi due devi trovarli da solo."
+      },
+      {
+        "id": "s3",
+        "t": 10.318,
+        "dur": 2.281,
+        "en": "Now they’re kissing and you’re the third wheel.",
+        "it": "Ora si baciano e tu fai il terzo incomodo."
+      },
+      {
+        "id": "s4",
+        "t": 14.068,
+        "dur": 2.861,
+        "en": "Keep filming the kiss or give them some privacy?",
+        "it": "Continui a riprendere il bacio o li lasci in pace?"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 2.043,
+        "name": "shutter",
+        "gain": 0.6
+      },
+      {
+        "t": 2.679,
+        "name": "whoosh_soft",
+        "gain": 0.4
+      },
+      {
+        "t": 5.257,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 5.357,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 10.078,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 11.545,
+        "name": "impact_big",
+        "gain": 0.45
+      },
+      {
+        "t": 13.628,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "bacio",
+        "start": 0,
+        "rate": 0.5,
+        "t0": 0,
+        "t1": 2.143,
+        "gain": 1
+      },
+      {
+        "clip": "calcio-angolo",
+        "start": 0.324,
+        "rate": 1,
+        "t0": 2.143,
+        "t1": 5.357,
+        "gain": 1
+      },
+      {
+        "clip": "bacio-play",
+        "start": 0,
+        "rate": 1,
+        "t0": 5.357,
+        "t1": 10.178,
+        "gain": 1
+      },
+      {
+        "clip": "bacio",
+        "start": 0,
+        "rate": 1,
+        "t0": 10.178,
+        "t1": 13.928,
+        "gain": 1
+      }
+    ],
+    "duration": 17.683,
+    "music": {
+      "seed": 121,
+      "style": "funk",
+      "bpm": 112,
+      "key": "F",
+      "duration": 17.683,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.143,
+          "name": "reveal"
+        },
+        {
+          "t": 5.357,
+          "name": "demo"
+        },
+        {
+          "t": 10.178,
+          "name": "wow"
+        },
+        {
+          "t": 13.928,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        11.545
+      ]
+    }
+  },
+  "clips": [
+    "bacio",
+    "calcio-angolo",
+    "bacio-play"
+  ]
+}

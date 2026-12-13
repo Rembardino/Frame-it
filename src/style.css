@@ -205,6 +205,9 @@ html, body {
 #drone-speed[data-mode="sport"] { border-color: #ff8a1f; color: #ffc48a; background: rgba(90, 40, 0, 0.45); }
 /* Col drone lo zoom si sposta accanto alla leva destra (sopra i pulsanti in basso). */
 body.droning #zoomctl { top: auto; bottom: max(58px, env(safe-area-inset-bottom)); right: calc(max(8px, var(--safe-right)) + 216px); transform: none; }
+/* Il voto dell'inquadratura non finisce sotto la leva sinistra. */
+body.droning:not(.replaying) .result { left: calc(max(8px, var(--safe-left)) + 144px); bottom: 54px; transform: none; min-width: 0; max-width: none; width: clamp(180px, calc(100vw - 440px), 300px); }
+body.droning .hint:has(~ .result:not(.hidden)) { opacity: 0; }
 body.practicing #dronepad, body.replaying #dronepad { display: none; }
 
 /* ---------- Scoreboard broadcast ---------- */
@@ -475,7 +478,16 @@ body:has(#start:not(.hidden)) #hud { visibility: hidden; }
 .gyro-status:empty { display: none; }
 .cta-row { align-items: center; }
 .cta-row .modes { margin: 0; }
-#sports { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; }
+/* Scelta dello sport: tessere illustrate, il nome sulla parte bassa scura. */
+#sports { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; width: min(860px, 100%); max-width: none; }
+#sports button {
+  display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 3 / 2; min-width: 0; padding: 0 2px 8px; border: 2px solid rgba(255, 255, 255, 0.22); border-radius: 12px;
+  background-color: #14203f; background-size: cover; background-position: center; color: #fff; font-size: clamp(9px, 1.4vw, 13px); letter-spacing: 0.03em;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.8); box-shadow: inset 0 -34px 24px -12px rgba(5, 10, 28, 0.88); filter: saturate(0.85) brightness(0.86);
+}
+#sports button::before { content: none; }
+#sports button.on { border-color: #ffd23f; color: #ffd23f; filter: none; box-shadow: inset 0 -34px 24px -12px rgba(5, 10, 28, 0.88), 0 0 0 3px rgba(255, 210, 63, 0.25), 0 6px 18px rgba(255, 210, 63, 0.3); }
+@media (max-width: 640px) { #sports { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .match-preview { width: auto; }
 .match-preview .club { flex: none; }
 @media (max-height: 520px) {

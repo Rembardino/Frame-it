@@ -578,12 +578,14 @@ $('practice-btn').addEventListener('click', () => practice.open(() => {}));
 // Tutorial e allenamento sono a camera fissa: negli sport col drone non servono.
 // (In modalità libera si provano tutti gli sport; in Carriera quelli col drone si sbloccano più avanti.)
 if (DRONE_ONLY) { $('tutorial-btn').classList.add('hidden'); $('practice-btn').classList.add('hidden'); }
+const tiles = import.meta.glob('./assets/menu/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 for (const s of SPORT_LIST) {
   if (HIDDEN_SPORTS.includes(s.id)) continue;
   const b = document.createElement('button');
   b.textContent = t(s.name);
   b.className = s.id === SPORT ? 'on' : '';
   b.dataset.sport = s.id;
+  b.style.backgroundImage = `url(${tiles[`./assets/menu/${s.id}.webp`]})`;
   b.addEventListener('pointerup', (e) => {
     e.stopPropagation(); // non far partire la partita
     if (s.id === SPORT) return requestStart();

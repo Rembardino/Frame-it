@@ -20,6 +20,10 @@ const BODY = /kidney|body|rib|chest/;
 const MISFITS = { idle_1_: ['idle'], strike_foward_jog: ['run'] };
 // A misfit that is right elsewhere: strike_foward_jog is a jog ending in a shot, a running shot.
 const ADDED = { strike_foward_jog: ['footballShot'] };
+// Catalog 8, football fouls (reviewed frame by frame). Only one supplied "tackle" is a slide that gets up again: two show the player
+// being tackled, one stays on the ground. The victim falls with the two trips. contact = leg stretched out (slide), feet swept away (trips).
+const FOULS = { since: 8, retired: ['soccer_tackle_1_', 'soccer_game_pack_soccer_tackle_3_', 'quaternius_ual2_slide_start'],
+  contact: { soccer_tackle: .46, soccer_game_pack_soccer_trip: .15, tripping: .78 }, falls: ['soccer_game_pack_soccer_trip', 'tripping'] };
 // Catalog 4 picks locomotion by speed. Natural speed (rig m/s at 1.92 m) bands, overlapping so each has variety.
 const BANDS = { run: [['runJog',0,3.3],['runMid',2.8,4.8],['runSprint',4.2,Infinity]] };
 // Slow repositioning uses small in-place steps at their own cadence instead of a jog in slow motion.
@@ -84,6 +88,9 @@ export async function annotateClips() {
     }
     if(MISFITS[clip.id])clip.retired={...clip.retired,...Object.fromEntries(MISFITS[clip.id].map(g=>[g,CATALOG]))};
     if(ADDED[clip.id]){clip.added=Object.fromEntries(ADDED[clip.id].map(g=>[g,CATALOG]));clip.groups.push(...ADDED[clip.id]);}
+    if(FOULS.retired.includes(clip.id))clip.retired={...clip.retired,footballTackle:FOULS.since};
+    if(FOULS.falls.includes(clip.id)){clip.added={...clip.added,footballFall:FOULS.since};clip.groups.push('footballFall');}
+    if(FOULS.contact[clip.id])clip.contact=FOULS.contact[clip.id];
     if(clip.cycle!==undefined){
       const natural=clip.cycle/clip.duration,kept=g=>clip.groups.includes(g)&&!clip.retired?.[g];
       for(const [group,bands] of Object.entries(BANDS))if(kept(group))for(const [name,lo,hi] of bands)if(natural>=lo&&natural<hi)clip.groups.push(name);

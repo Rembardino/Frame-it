@@ -1,0 +1,55 @@
+{
+  "day": 14,
+  "title": "From up here the whole climb fits in one shot",
+  "feature": "Mountain stage",
+  "format": "Cinematic Gameplay",
+  "goal": "Let the mountain road tell the story",
+  "hook": "Up here, even the hairpins look gentle.",
+  "callToAction": "Choose how far to climb for the view",
+  "hashtags": [
+    "#frameit",
+    "#cycling",
+    "#mountainstage",
+    "#peloton",
+    "#dronefootage",
+    "#ciclismo",
+    "#cyclinggame"
+  ],
+  "duration": 20.483,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "ciclismo-montagna",
+      "ciclismo-curva",
+      "ciclismo-cervi"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T20:45:14.231Z"
+}

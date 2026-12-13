@@ -1,0 +1,202 @@
+{
+  "day": 14,
+  "passed": true,
+  "checks": [
+    {
+      "check": "codec",
+      "result": "pass",
+      "value": "h264 High / aac",
+      "wanted": "h264 / aac"
+    },
+    {
+      "check": "resolution",
+      "result": "pass",
+      "value": "1080x1920",
+      "wanted": "1080x1920"
+    },
+    {
+      "check": "frame rate",
+      "result": "pass",
+      "value": 60,
+      "wanted": 60
+    },
+    {
+      "check": "duration",
+      "result": "pass",
+      "value": 20.48,
+      "wanted": "13-35 s (15-30 ideal)"
+    },
+    {
+      "check": "audio and picture the same length",
+      "result": "pass",
+      "value": -0.003,
+      "wanted": "< 0.12 s"
+    },
+    {
+      "check": "file size",
+      "result": "pass",
+      "value": "43.7 MB",
+      "wanted": "< 250 MB"
+    },
+    {
+      "check": "loudness",
+      "result": "pass",
+      "value": "-14.0 LUFS",
+      "wanted": "-14 +-1.2"
+    },
+    {
+      "check": "no clipping",
+      "result": "pass",
+      "value": "-1.9 dBTP",
+      "wanted": "<= -0.3"
+    },
+    {
+      "check": "no silent gaps",
+      "result": "pass",
+      "value": [],
+      "wanted": "none over 0.5 s"
+    },
+    {
+      "check": "number of frames",
+      "result": "pass",
+      "value": 1229,
+      "wanted": 1229
+    },
+    {
+      "check": "no black frames",
+      "result": "pass",
+      "value": 0,
+      "wanted": "<= 2"
+    },
+    {
+      "check": "no frozen picture",
+      "result": "pass",
+      "value": "longest still 0 frames",
+      "wanted": "<= 20 frames"
+    },
+    {
+      "check": "sharp picture",
+      "result": "pass",
+      "value": 187.7,
+      "wanted": "> 60 (variance of the Laplacian)"
+    },
+    {
+      "check": "the first second moves",
+      "result": "pass",
+      "value": 17.3,
+      "wanted": "> 1"
+    },
+    {
+      "check": "texts inside the safe area",
+      "result": "pass",
+      "value": [],
+      "wanted": "none outside"
+    },
+    {
+      "check": "texts readable on a phone",
+      "result": "pass",
+      "value": [],
+      "wanted": ">= 30 px on 1080"
+    },
+    {
+      "check": "texts do not overlap",
+      "result": "pass",
+      "value": [],
+      "wanted": "none"
+    },
+    {
+      "check": "hook in the first second",
+      "result": "pass",
+      "value": 0.16666666666666666,
+      "wanted": "<= 1 s"
+    },
+    {
+      "check": "subtitles en",
+      "result": "pass",
+      "value": "5 lines",
+      "wanted": "in order, same words as the script"
+    },
+    {
+      "check": "subtitles it",
+      "result": "pass",
+      "value": "5 lines",
+      "wanted": "in order, same words as the script"
+    },
+    {
+      "check": "publishing texts present",
+      "result": "pass",
+      "value": 4,
+      "wanted": 4
+    },
+    {
+      "check": "no private information in texts",
+      "result": "pass",
+      "value": [],
+      "wanted": "none"
+    },
+    {
+      "check": "cover",
+      "result": "pass",
+      "value": true,
+      "wanted": true
+    },
+    {
+      "check": "footage from the declared game version",
+      "result": "pass",
+      "value": [
+        "7f08b40"
+      ],
+      "wanted": "7f08b40"
+    },
+    {
+      "check": "call to action",
+      "result": "pass",
+      "value": [
+        "WORTH THE",
+        "*WALK UP?*"
+      ],
+      "wanted": "present"
+    }
+  ],
+  "footage": [
+    {
+      "clip": "ciclismo-montagna",
+      "sport": "ciclismo",
+      "event": null,
+      "gameRef": "7f08b40",
+      "results": []
+    },
+    {
+      "clip": "ciclismo-curva",
+      "sport": "ciclismo",
+      "event": "c-curva",
+      "gameRef": "7f08b40",
+      "results": [
+        "Mucche al pascolo 1*",
+        "Curva a gomito! 1*"
+      ]
+    },
+    {
+      "clip": "ciclismo-cervi",
+      "sport": "ciclismo",
+      "event": "c-aquila",
+      "gameRef": "7f08b40",
+      "results": [
+        "Curva a gomito! 3*"
+      ]
+    }
+  ],
+  "notMeasured": [
+    "taste of the voice and of the music",
+    "strength of the hook on a real audience",
+    "how each app crops or recompresses the file"
+  ],
+  "visualReview": {
+    "date": "2026-12-13",
+    "by": "Claude, looking at the pictures",
+    "looked": "24 frames of the contact sheet and the cover",
+    "result": "pass",
+    "notHeard": "voice and music were only measured, nobody has listened to them",
+    "bytes": 43699545
+  }
+}

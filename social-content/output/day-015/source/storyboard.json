@@ -1,0 +1,225 @@
+{
+  "day": 15,
+  "template": "whatif",
+  "feature": "Golf water hazards",
+  "format": "What Happens If",
+  "title": "Your drone followed the golf ball a little too well",
+  "goal": "Follow a wayward drive into the water",
+  "cta": "Write commentary for the splash",
+  "music": {
+    "seed": 165,
+    "style": "synthwave",
+    "bpm": 104,
+    "key": "Em"
+  },
+  "clips": {
+    "hook": [
+      "golf-tee",
+      {
+        "in": 0.3
+      }
+    ],
+    "tension": [
+      "golf-phone",
+      {
+        "in": 1.5
+      }
+    ],
+    "wow": [
+      "golf-acqua",
+      {
+        "in": 2.3
+      }
+    ],
+    "demo": [
+      "golf-acqua",
+      {
+        "in": 1.8
+      }
+    ],
+    "end": [
+      "golf-acqua",
+      {
+        "in": 3
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "NEXT STOP",
+      "*THE POND?*"
+    ],
+    "wow": [
+      "[SPLASH]",
+      "*RIGHT ON CUE*"
+    ],
+    "name": "WATER HAZARD",
+    "ask": [
+      "CALL THE",
+      "*SPLASH*"
+    ]
+  },
+  "say": {
+    "hook": [
+      "What if this drive needs a lifeguard?",
+      "E se per questo tiro servisse il bagnino?"
+    ],
+    "tension": [
+      "You’re flying the drone. Stay on that little dot.",
+      "Piloti tu il drone. Segui quel puntino."
+    ],
+    "wow": [
+      "Lovely flight. Straight down the middle of the pond.",
+      "Che bella traiettoria. Dritta in mezzo al laghetto."
+    ],
+    "demo": [
+      "The golfer wants that shot back. You want it in slow motion.",
+      "Chi ha tirato vorrebbe rifarlo. Tu vuoi rivederlo al rallentatore."
+    ],
+    "end": [
+      "Give me your most serious commentary for that splash.",
+      "Fammi la telecronaca del tuffo. Senza ridere."
+    ]
+  },
+  "next": "Day 16: why are the boxers so tiny?",
+  "cover": {
+    "clip": "golf-acqua",
+    "at": 4.7,
+    "scale": 1.5,
+    "center": [
+      0.5,
+      0.666
+    ],
+    "lines": [
+      "A PERFECT",
+      "*SPLASH*"
+    ],
+    "y": 1020
+  },
+  "hashtags": [
+    "#frameit",
+    "#golf",
+    "#waterhazard",
+    "#dronepilot",
+    "#golffail",
+    "#golfgame"
+  ],
+  "caption": {
+    "tiktok": [
+      "Right down the middle. Sadly, of the pond. ⛳💦",
+      "Proprio al centro. Peccato fosse il laghetto. ⛳💦"
+    ],
+    "instagram": [
+      "The golfer lost a ball. You got the splash in the middle of the frame. 💦\n\nGolf in Frame It is filmed entirely by drone, right down to the wet bits.\n\nDay 15 of ONE DAY. ONE GAME FEATURE.",
+      "Una pallina persa, un tuffo perfettamente inquadrato. 💦\n\nIn Frame It il golf si riprende tutto col drone. Tuffi compresi.\n\nGiorno 15 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "My drone followed a golf ball into the drink ⛳ | Frame It Day 15",
+      "Ho seguito la pallina col drone fino al laghetto ⛳ | Frame It giorno 15"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "golf-tee",
+      "beats": 5,
+      "in": 0.3,
+      "vo": [
+        "What if this drive needs a lifeguard?",
+        "E se per questo tiro servisse il bagnino?"
+      ],
+      "head": [
+        "NEXT STOP",
+        "*THE POND?*"
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ]
+    },
+    {
+      "name": "reveal",
+      "clip": "golf-phone",
+      "beats": 5,
+      "in": 1.5,
+      "layout": "phone",
+      "vo": [
+        "You’re flying the drone. Stay on that little dot.",
+        "Piloti tu il drone. Segui quel puntino."
+      ],
+      "enter": "cut",
+      "zoom": [
+        1.1,
+        1.22
+      ]
+    },
+    {
+      "impact": true,
+      "shake": [
+        2
+      ],
+      "hitMusic": 2,
+      "headBeat": 2,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "golf-acqua",
+      "beats": 7,
+      "in": 2.3,
+      "vo": [
+        "Lovely flight. Straight down the middle of the pond.",
+        "Che bella traiettoria. Dritta in mezzo al laghetto."
+      ],
+      "head": [
+        "[SPLASH]",
+        "*RIGHT ON CUE*"
+      ],
+      "headY": 490,
+      "headSize": 132,
+      "enter": "zoom",
+      "voDelay": 1,
+      "capY": 1110
+    },
+    {
+      "name": "demo",
+      "clip": "golf-acqua",
+      "beats": 8,
+      "in": 1.8,
+      "vo": [
+        "The golfer wants that shot back. You want it in slow motion.",
+        "Chi ha tirato vorrebbe rifarlo. Tu vuoi rivederlo al rallentatore."
+      ],
+      "enter": "whip",
+      "lower": {
+        "small": "DAY 15 · WHAT HAPPENS IF",
+        "text": "WATER HAZARD",
+        "at": 1,
+        "y": 890
+      },
+      "capY": 1110
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "golf-acqua",
+      "in": 3,
+      "beats": 6,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "Give me your most serious commentary for that splash.",
+        "Fammi la telecronaca del tuffo. Senza ridere."
+      ],
+      "end": {
+        "ask": [
+          "CALL THE",
+          "*SPLASH*"
+        ],
+        "next": "Day 16: why are the boxers so tiny?"
+      }
+    }
+  ]
+}

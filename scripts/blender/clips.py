@@ -78,8 +78,21 @@ def lift(*keys):
     return path
 
 
+def guard(**change):
+    """Boxing guard, left foot forward, with the given angles changed: what stays out of a punch stays covered."""
+    base = dict(lean=20, twist=-20, pelvis=-12, look=28, head=-12, thigh=(50, 16), knee=(72, 60), foot=(0, 14), spread=(11, 13),
+                arm_l=(58, 14), elbow_l=122, wrist_l=8, roll_l=20, arm_r=(46, 12), elbow_r=134, wrist_r=10, roll_r=20)
+    return pose(**{**base, **change})
+
+
+# The punches of a combination. The trunk turns, so the arm opens by as much: the glove flies straight at the opponent.
+JAB = dict(lean=25, twist=-36, pelvis=-14, look=44, head=-14, thigh=(60, 4), knee=(72, 44), foot=(0, 22), arm_l=(114, 44), elbow_l=5, wrist_l=0, roll_l=0, arm_r=(50, 10), elbow_r=138)
+CROSS = dict(lean=27, twist=24, pelvis=16, side=4, look=-34, head=-14, thigh=(60, -6), knee=(72, 40), foot=(0, 38), arm_r=(116, 38), elbow_r=4, wrist_r=0, roll_r=0, arm_l=(54, 12), elbow_l=134)
+LOAD = dict(lean=22, twist=-32, pelvis=-18, look=42, thigh=(54, 24), knee=(80, 74), arm_r=(38, 18), elbow_r=140)
+
 # name -> group the game asks for, nominal seconds, contact (fraction), hip path (None = feet on the floor), key poses (u, pose).
 # since = animation catalog that introduced the clip (older recordings never see it).
+# hits = seconds and hand of each punch; replaces = from that catalog the supplied clips of the group are no longer drawn.
 CLIPS = {
     # Bagher: low on the legs, arms joined into a platform, the legs (not the arms) send the ball up, then back to the ready position.
     'blender_volley_dig': dict(group='volleyDig', since=6, seconds=0.75, contact=0.32, hip=None, keys=[
@@ -234,6 +247,47 @@ CLIPS = {
         (0.62, pose(lean=21, side=-13, twist=-18, head=-10, look=-4, thigh=(38, 48), knee=(62, 76), spread=(17, 18), arm_l=(52, 13), elbow_l=134, wrist_l=12, roll_l=20, arm_r=(55, 13), elbow_r=132, wrist_r=12, roll_r=20)),
         (1.00, pose(lean=10, twist=-8, head=-6, thigh=(30, 24), knee=(46, 40), spread=(17, 17), arm_l=(52, 16), elbow_l=128, wrist_l=12, roll_l=18, arm_r=(48, 14), elbow_r=132, wrist_r=12, roll_r=18)),
     ]),
+    # Combinazioni (catalogo 8): the simulation lands the punches at 0.45, 0.95 and 1.55 s (BoxingSimulation), so the gloves arrive there.
+    'blender_boxing_combo_112': dict(group='boxingCombo', since=8, replaces=True, seconds=2.2, contact=0.2045, hits=[(0.45, 'Left'), (0.95, 'Left'), (1.55, 'Right')], hip=None, keys=[
+        (0.00, guard()),
+        (0.135, guard(lean=23, twist=-10, look=20, thigh=(56, 21), knee=(82, 70))),
+        (0.2045, guard(**JAB)),
+        (0.222, guard(**JAB)),
+        (0.30, guard(lean=21, twist=-16, arm_l=(66, 16), elbow_l=104)),
+        (0.37, guard(lean=23, twist=-10, look=20, thigh=(56, 20), knee=(82, 68))),
+        (0.4318, guard(**{**JAB, 'lean': 28, 'thigh': (65, 2), 'knee': (78, 44)})),
+        (0.45, guard(**{**JAB, 'lean': 28, 'thigh': (65, 2), 'knee': (78, 44)})),
+        (0.53, guard(lean=21, twist=-18, arm_l=(66, 16), elbow_l=106)),
+        (0.625, guard(**LOAD)),
+        (0.7045, guard(**CROSS)),
+        (0.725, guard(**CROSS)),
+        (0.82, guard(twist=-6, pelvis=-4, look=10, arm_r=(58, 16), elbow_r=112)),
+        (0.91, guard(lean=22)),
+        (1.00, guard()),
+    ]),
+    'blender_boxing_combo_121': dict(group='boxingCombo', since=8, replaces=True, seconds=2.2, contact=0.2045, hits=[(0.45, 'Left'), (0.95, 'Right'), (1.55, 'Left')], hip=None, keys=[
+        (0.00, guard()),
+        (0.13, guard(lean=23, twist=-10, look=20, thigh=(56, 21), knee=(82, 70))),
+        (0.2045, guard(**JAB)),
+        (0.222, guard(**JAB)),
+        (0.33, guard(**LOAD)),
+        (0.4318, guard(**CROSS)),
+        (0.452, guard(**CROSS)),
+        (0.55, guard(lean=25, twist=-2, pelvis=-2, look=6, side=-8, thigh=(60, 28), knee=(92, 82), arm_r=(58, 14), elbow_r=116)),
+        (0.63, guard(lean=23, twist=-8, look=16, side=-3, thigh=(56, 21), knee=(82, 70))),
+        (0.7045, guard(**JAB)),
+        (0.722, guard(**JAB)),
+        (0.81, guard(lean=19, twist=-18, thigh=(46, 20), knee=(68, 62), arm_l=(64, 14), elbow_l=110)),
+        (1.00, guard()),
+    ]),
+    # Caricamento del tiro (calcio, catalogo 8), right-footed like every kick in the game: last long stride onto the left foot, the trunk
+    # opens to its right, left arm out and forward for balance, heel up behind; it ends as the leg starts down, where the kick clip takes over.
+    'blender_football_windup': dict(group='footballWindUp', since=8, seconds=0.5, contact=1.0, hip=None, keys=[
+        (0.00, pose(lean=9, twist=6, head=6, thigh=(30, -10), knee=(38, 34), foot=(0, 16), spread=(3, 4), arm_l=(-16, 16), elbow_l=48, arm_r=(24, 12), elbow_r=56)),
+        (0.36, pose(lean=4, twist=-9, pelvis=-6, head=12, thigh=(36, -18), knee=(30, 50), foot=(-6, 32), spread=(3, 7), arm_l=(24, 42), elbow_l=28, arm_r=(-18, 24), elbow_r=36)),
+        (0.74, pose(lean=6, twist=-17, side=8, pelvis=-15, head=20, look=10, thigh=(32, -34), knee=(46, 98), foot=(0, 36), spread=(2, 12), arm_l=(40, 74), elbow_l=14, arm_r=(-44, 30), elbow_r=28)),
+        (1.00, pose(lean=12, twist=-6, side=10, pelvis=-8, head=24, look=4, thigh=(26, -12), knee=(40, 88), foot=(0, 40), spread=(2, 12), arm_l=(24, 70), elbow_l=14, arm_r=(-26, 32), elbow_r=26)),
+    ]),
     # Schiacciata in salto (catalogo 7): the last step loads the legs with both arms swung back, the arms drive up at take-off, bow and
     # arrow in the air, contact at the top of the jump (50%: the gesture now lasts 0.95 s), follow-through across the body, soft landing.
     'blender_volley_spike_jump': dict(group='volleySpike', since=7, seconds=0.95, contact=0.5, hip=lift((0, 0), (0.3, 0), (0.5, 0.98), (0.8, 0.02), (1, 0)), keys=[
@@ -304,7 +358,13 @@ for clip_name, clip in CLIPS.items():
         bpy.context.view_layer.update()
         grounded = floor - lowest()
         u = f / (frames - 1)
-        lift = max(grounded, clip['hip'](u) * METRE) if clip['hip'] else grounded
+        lift = grounded
+        if clip['hip']:
+            # Before take-off and after landing the hips sink with the knees; only well off the floor do they follow the jump alone
+            # (they used to stay at standing height there, and a crouching spiker hovered over the court).
+            rise = max(0.0, clip['hip'](u)) * METRE
+            air = min(1.0, rise / (0.3 * METRE))
+            lift = (grounded + rise) * (1 - air) + max(grounded, rise) * air
         heights.append(lift)
     for f, lift in enumerate(heights):
         hips.location = rest['Hips'].inverted() @ Vector((0, 0, lift))
@@ -326,9 +386,9 @@ for clip_name, clip in CLIPS.items():
             # Blender axes -> character axes (x, y up, z forward).
             quats += [round(q.x, 5), round(q.z, 5), round(-q.y, 5), round(q.w, 5)]
         hip_track.append(round(heights[f] / hip_rest, 5))
-    result.append(dict(id=clip_name, group=clip['group'], since=clip.get('since', 5), retired=clip.get('retired'), duration=clip['seconds'], contact=clip['contact'] * clip['seconds'], frames=frames, bones=names, quats=quats, hip=hip_track))
+    result.append(dict(id=clip_name, group=clip['group'], since=clip.get('since', 5), retired=clip.get('retired'), hits=clip.get('hits'), replaces=clip.get('replaces', False), duration=clip['seconds'], contact=clip['contact'] * clip['seconds'], frames=frames, bones=names, quats=quats, hip=hip_track))
     print('clip', clip_name, frames, 'frames, hip', round(min(heights), 3), '..', round(max(heights), 3))
-    if preview_dir and os.environ.get('PREVIEW', '') in clip_name:
+    if preview_dir and os.environ.get('PREVIEW') and os.environ['PREVIEW'] in clip_name:
         os.makedirs(preview_dir, exist_ok=True)
         scene.render.engine = 'CYCLES'
         scene.cycles.samples = 12

@@ -111,8 +111,7 @@ function volleyball(id: string, label: string, hint: string, last: SportAction, 
     ...(fast ? {} : { server: { label: 'Battitore', pick: 'player', side: 'defense', roles: ['def'] } as RolePick }),
   };
   const steps: Step[] = fast
-    ? [{ t: 0, do: 'move', who: 'receiver', to: { pitch: [-8.2, 2.5] }, speed: 'run' },
-      { t: 2, do: 'sport', action: 'ace', who: 'receiver', target: 'defender' }]
+    ? [{ t: 2, do: 'sport', action: 'ace', who: 'receiver', target: 'defender' }]
     : [{ t: 0.6, do: 'sport', action: 'serve', who: 'server', target: 'receiver' },
       { t: 1.9, do: 'sport', action: 'receive', who: 'receiver', target: 'setter' },
       { t: 3.2, do: 'sport', action: 'set', who: 'setter', target: 'hitter' },

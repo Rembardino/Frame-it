@@ -1,0 +1,221 @@
+{
+  "day": 13,
+  "template": "question",
+  "feature": "Simultaneous action",
+  "format": "Interactive Question",
+  "title": "The goal goes in while they’re still arguing",
+  "goal": "Make the viewer choose between two stories",
+  "cta": "Vote for the goal or the argument",
+  "music": {
+    "seed": 143,
+    "style": "house",
+    "bpm": 126,
+    "key": "Am"
+  },
+  "clips": {
+    "hook": "calcio-phone",
+    "a": "calcio-gol-low",
+    "b": "calcio-fallo",
+    "end": [
+      "calcio-fallo",
+      {
+        "in": 2
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "ONE CAMERA",
+      "*TWO STORIES*"
+    ],
+    "a": "THE GOAL",
+    "b": "THE ROW",
+    "ask": [
+      "A · THE FINISH",
+      "B · *THE DRAMA*"
+    ]
+  },
+  "say": {
+    "hook": [
+      "Goal ahead, shouting match behind you.",
+      "Davanti un gol, alle spalle una lite."
+    ],
+    "a": [
+      "Pick A and you catch the striker burying it.",
+      "Scegli A e riprendi la punta che la mette dentro."
+    ],
+    "b": [
+      "With B, you get the argument over that foul.",
+      "Con la B ti prendi la lite per quel fallo."
+    ],
+    "both": [
+      "It’s all happening at once. You’ve got one camera.",
+      "Succede tutto insieme. Hai una sola telecamera."
+    ],
+    "end": [
+      "What makes the highlights, the goal or the row?",
+      "Negli highlights metti il gol o la lite?"
+    ]
+  },
+  "next": "Day 14: a mountain road from the air",
+  "cover": {
+    "clip": "calcio-fallo",
+    "at": 3.7,
+    "scale": 1.5,
+    "center": [
+      0.6,
+      0.5
+    ],
+    "lines": [
+      "GOAL OR",
+      "*GOSSIP?*"
+    ],
+    "y": 1010
+  },
+  "hashtags": [
+    "#frameit",
+    "#football",
+    "#referee",
+    "#matchhighlights",
+    "#sportsdirector",
+    "#footballgame"
+  ],
+  "caption": {
+    "tiktok": [
+      "A for the goal, B for whatever they just called the ref 👀⚽",
+      "A per il gol, B per quello che hanno appena detto all’arbitro 👀⚽"
+    ],
+    "instagram": [
+      "In about one play out of three, something else is going on at the same time. 🎥\n\nYou can follow the finish or find out why the ref has company. A or B?\n\nDay 13 of ONE DAY. ONE GAME FEATURE.",
+      "Su tre azioni, in media ce n’è una in cui succede qualcosa anche altrove. 🎥\n\nSegui il tiro o vai a vedere perché ce l’hanno con l’arbitro? A o B?\n\nGiorno 13 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "Goal in front, argument behind you. Where do you turn? | Frame It Day 13",
+      "Davanti il gol, dietro la lite. Dove punti la camera? | Frame It giorno 13"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-phone",
+      "beats": 5,
+      "hit": 3,
+      "layout": "phone",
+      "vo": [
+        "Goal ahead, shouting match behind you.",
+        "Davanti un gol, alle spalle una lite."
+      ],
+      "head": [
+        "ONE CAMERA",
+        "*TWO STORIES*"
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ]
+    },
+    {
+      "name": "reveal",
+      "clip": "calcio-gol-low",
+      "beats": 8,
+      "hit": 5,
+      "vo": [
+        "Pick A and you catch the striker burying it.",
+        "Scegli A e riprendi la punta che la mette dentro."
+      ],
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "A · THE GOAL",
+          "x": 70,
+          "y": 1010,
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "name": "demo",
+      "clip": "calcio-fallo",
+      "beats": 8,
+      "hit": 5,
+      "vo": [
+        "With B, you get the argument over that foul.",
+        "Con la B ti prendi la lite per quel fallo."
+      ],
+      "enter": "whip",
+      "tags": [
+        {
+          "text": "B · THE ROW",
+          "x": 70,
+          "y": 890,
+          "at": 0.5
+        }
+      ],
+      "capY": 1110
+    },
+    {
+      "name": "wow",
+      "enter": "bars",
+      "layout": "split",
+      "clip": [
+        [
+          "calcio-gol-low",
+          {
+            "hit": 4
+          }
+        ],
+        [
+          "calcio-fallo",
+          {
+            "hit": 4
+          }
+        ]
+      ],
+      "beats": 6,
+      "vo": [
+        "It’s all happening at once. You’ve got one camera.",
+        "Succede tutto insieme. Hai una sola telecamera."
+      ],
+      "capY": 1330,
+      "tags": [
+        {
+          "text": "A",
+          "x": 70,
+          "y": 780,
+          "at": 0.5
+        },
+        {
+          "text": "B",
+          "x": 70,
+          "y": 1010,
+          "at": 1
+        }
+      ],
+      "hitMusic": 0
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "calcio-fallo",
+      "in": 2,
+      "beats": 8,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "What makes the highlights, the goal or the row?",
+        "Negli highlights metti il gol o la lite?"
+      ],
+      "end": {
+        "ask": [
+          "A · THE FINISH",
+          "B · *THE DRAMA*"
+        ],
+        "next": "Day 14: a mountain road from the air"
+      }
+    }
+  ]
+}

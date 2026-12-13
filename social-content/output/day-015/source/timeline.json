@@ -1,0 +1,621 @@
+{
+  "day": 15,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 18.467,
+  "frames": 1108,
+  "bpm": 104,
+  "title": "Your drone followed the golf ball a little too well",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "golf-tee",
+      "beats": 5,
+      "in": 0.3,
+      "head": [
+        [
+          {
+            "w": "NEXT"
+          },
+          {
+            "w": "STOP"
+          }
+        ],
+        [
+          {
+            "w": "THE",
+            "k": "hi"
+          },
+          {
+            "w": "POND?",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "i": 0,
+      "t0": 0,
+      "t1": 2.885,
+      "beat": 0.5769230769230769,
+      "clips": [
+        {
+          "id": "golf-tee",
+          "start": 0.3,
+          "rate": 1,
+          "frames": 270,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "clip": "golf-phone",
+      "beats": 5,
+      "in": 1.5,
+      "layout": "phone",
+      "enter": "cut",
+      "zoom": [
+        1.1,
+        1.22
+      ],
+      "i": 1,
+      "t0": 2.885,
+      "t1": 6.347,
+      "beat": 0.5769230769230769,
+      "clips": [
+        {
+          "id": "golf-phone",
+          "start": 1.5,
+          "rate": 1,
+          "frames": 570,
+          "width": 2340,
+          "height": 1080
+        }
+      ],
+      "head": [],
+      "headAt": 2.885
+    },
+    {
+      "impact": true,
+      "shake": [
+        4.622222222222224
+      ],
+      "hitMusic": 4.622222222222224,
+      "headBeat": 2,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "golf-acqua",
+      "beats": 7,
+      "in": 2.3,
+      "head": [
+        [
+          {
+            "w": "SPLASH",
+            "k": "block"
+          }
+        ],
+        [
+          {
+            "w": "RIGHT",
+            "k": "hi"
+          },
+          {
+            "w": "ON",
+            "k": "hi"
+          },
+          {
+            "w": "CUE",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 490,
+      "headSize": 132,
+      "enter": "zoom",
+      "voDelay": 1,
+      "capY": 1110,
+      "i": 2,
+      "t0": 6.347,
+      "t1": 10.385,
+      "beat": 0.5769230769230769,
+      "clips": [
+        {
+          "id": "golf-acqua",
+          "start": 2.3,
+          "rate": 1,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 7.501
+    },
+    {
+      "name": "demo",
+      "clip": "golf-acqua",
+      "beats": 8,
+      "in": 1.8,
+      "enter": "whip",
+      "lower": {
+        "small": "DAY 15 · WHAT HAPPENS IF",
+        "text": "WATER HAZARD",
+        "at": 1,
+        "y": 890
+      },
+      "capY": 1110,
+      "i": 3,
+      "t0": 10.385,
+      "t1": 15,
+      "beat": 0.5769230769230769,
+      "clips": [
+        {
+          "id": "golf-acqua",
+          "start": 1.8,
+          "rate": 1,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 10.385
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "golf-acqua",
+      "in": 3,
+      "beats": 6,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "CALL"
+            },
+            {
+              "w": "THE"
+            }
+          ],
+          [
+            {
+              "w": "SPLASH",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Day 16: why are the boxers so tiny?"
+      },
+      "i": 4,
+      "t0": 15,
+      "t1": 18.462,
+      "beat": 0.5769230769230769,
+      "clips": [
+        {
+          "id": "golf-acqua",
+          "start": 3,
+          "rate": 1,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 15
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "You’re",
+          "t0": 3.072,
+          "t1": 3.189
+        },
+        {
+          "w": "flying",
+          "t0": 3.262,
+          "t1": 3.622
+        },
+        {
+          "w": "the",
+          "t0": 3.651,
+          "t1": 3.703
+        }
+      ],
+      "t0": 3.072,
+      "t1": 3.767
+    },
+    {
+      "words": [
+        {
+          "w": "drone.",
+          "t0": 3.767,
+          "t1": 4.43
+        }
+      ],
+      "t0": 3.767,
+      "t1": 4.518
+    },
+    {
+      "words": [
+        {
+          "w": "Stay",
+          "t0": 4.518,
+          "t1": 4.763
+        },
+        {
+          "w": "on",
+          "t0": 4.793,
+          "t1": 4.89
+        },
+        {
+          "w": "that",
+          "t0": 4.927,
+          "t1": 5.06
+        }
+      ],
+      "t0": 4.518,
+      "t1": 5.093
+    },
+    {
+      "words": [
+        {
+          "w": "little",
+          "t0": 5.093,
+          "t1": 5.282
+        },
+        {
+          "w": "dot.",
+          "t0": 5.336,
+          "t1": 5.629
+        }
+      ],
+      "t0": 5.093,
+      "t1": 5.879
+    },
+    {
+      "words": [
+        {
+          "w": "Lovely",
+          "t0": 7.453,
+          "t1": 7.862
+        },
+        {
+          "w": "flight.",
+          "t0": 7.862,
+          "t1": 8.325
+        }
+      ],
+      "y": 1110,
+      "t0": 7.453,
+      "t1": 8.325
+    },
+    {
+      "words": [
+        {
+          "w": "Straight",
+          "t0": 8.325,
+          "t1": 8.843
+        },
+        {
+          "w": "down",
+          "t0": 8.843,
+          "t1": 9.143
+        },
+        {
+          "w": "the",
+          "t0": 9.143,
+          "t1": 9.388
+        }
+      ],
+      "y": 1110,
+      "t0": 8.325,
+      "t1": 9.388
+    },
+    {
+      "words": [
+        {
+          "w": "middle",
+          "t0": 9.388,
+          "t1": 9.797
+        },
+        {
+          "w": "of",
+          "t0": 9.797,
+          "t1": 9.988
+        },
+        {
+          "w": "the",
+          "t0": 9.988,
+          "t1": 10.156
+        }
+      ],
+      "y": 1110,
+      "t0": 9.388,
+      "t1": 10.234
+    },
+    {
+      "words": [
+        {
+          "w": "pond.",
+          "t0": 10.234,
+          "t1": 10.156
+        }
+      ],
+      "y": 1110,
+      "t0": 10.234,
+      "t1": 10.406
+    },
+    {
+      "words": [
+        {
+          "w": "The",
+          "t0": 10.59,
+          "t1": 10.659
+        },
+        {
+          "w": "golfer",
+          "t0": 10.708,
+          "t1": 11.12
+        },
+        {
+          "w": "wants",
+          "t0": 11.173,
+          "t1": 11.432
+        }
+      ],
+      "y": 1110,
+      "t0": 10.59,
+      "t1": 11.475
+    },
+    {
+      "words": [
+        {
+          "w": "that",
+          "t0": 11.475,
+          "t1": 11.635
+        },
+        {
+          "w": "shot",
+          "t0": 11.709,
+          "t1": 11.97
+        },
+        {
+          "w": "back.",
+          "t0": 12.018,
+          "t1": 12.651
+        }
+      ],
+      "y": 1110,
+      "t0": 11.475,
+      "t1": 12.717
+    },
+    {
+      "words": [
+        {
+          "w": "You",
+          "t0": 12.717,
+          "t1": 12.799
+        },
+        {
+          "w": "want",
+          "t0": 12.847,
+          "t1": 13.039
+        },
+        {
+          "w": "it",
+          "t0": 13.069,
+          "t1": 13.126
+        }
+      ],
+      "y": 1110,
+      "t0": 12.717,
+      "t1": 13.166
+    },
+    {
+      "words": [
+        {
+          "w": "in",
+          "t0": 13.166,
+          "t1": 13.262
+        },
+        {
+          "w": "slow",
+          "t0": 13.347,
+          "t1": 13.613
+        },
+        {
+          "w": "motion.",
+          "t0": 13.661,
+          "t1": 14.112
+        }
+      ],
+      "y": 1110,
+      "t0": 13.166,
+      "t1": 14.362
+    }
+  ],
+  "cover": {
+    "scale": 1.5,
+    "center": [
+      0.5,
+      0.666
+    ],
+    "clip": "golf-acqua",
+    "at": 4.7,
+    "lines": [
+      [
+        {
+          "w": "A"
+        },
+        {
+          "w": "PERFECT"
+        }
+      ],
+      [
+        {
+          "w": "SPLASH",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1020,
+    "frame": 282
+  },
+  "next": "Day 16: why are the boxers so tiny?",
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 2.003,
+        "en": "What if this drive needs a lifeguard?",
+        "it": "E se per questo tiro servisse il bagnino?"
+      },
+      {
+        "id": "s1",
+        "t": 3.025,
+        "dur": 2.604,
+        "en": "You’re flying the drone. Stay on that little dot.",
+        "it": "Piloti tu il drone. Segui quel puntino."
+      },
+      {
+        "id": "s2",
+        "t": 7.347,
+        "dur": 2.809,
+        "en": "Lovely flight. Straight down the middle of the pond.",
+        "it": "Che bella traiettoria. Dritta in mezzo al laghetto."
+      },
+      {
+        "id": "s3",
+        "t": 10.525,
+        "dur": 3.587,
+        "en": "The golfer wants that shot back. You want it in slow motion.",
+        "it": "Chi ha tirato vorrebbe rifarlo. Tu vuoi rivederlo al rallentatore."
+      },
+      {
+        "id": "s4",
+        "t": 15.14,
+        "dur": 2.802,
+        "en": "Give me your most serious commentary for that splash.",
+        "it": "Fammi la telecronaca del tuffo. Senza ridere."
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 6.247,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 7.501,
+        "name": "impact_big",
+        "gain": 0.45
+      },
+      {
+        "t": 10.285,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 10.962,
+        "name": "whoosh_soft",
+        "gain": 0.4
+      },
+      {
+        "t": 14.7,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "golf-tee",
+        "start": 0.3,
+        "rate": 1,
+        "t0": 0,
+        "t1": 2.885,
+        "gain": 1
+      },
+      {
+        "clip": "golf-phone",
+        "start": 1.5,
+        "rate": 1,
+        "t0": 2.885,
+        "t1": 6.347,
+        "gain": 1
+      },
+      {
+        "clip": "golf-acqua",
+        "start": 2.3,
+        "rate": 1,
+        "t0": 6.347,
+        "t1": 10.385,
+        "gain": 1
+      },
+      {
+        "clip": "golf-acqua",
+        "start": 1.8,
+        "rate": 1,
+        "t0": 10.385,
+        "t1": 15,
+        "gain": 1
+      }
+    ],
+    "duration": 18.467,
+    "music": {
+      "seed": 165,
+      "style": "synthwave",
+      "bpm": 104,
+      "key": "Em",
+      "duration": 18.467,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 2.885,
+          "name": "reveal"
+        },
+        {
+          "t": 6.347,
+          "name": "wow"
+        },
+        {
+          "t": 10.385,
+          "name": "demo"
+        },
+        {
+          "t": 15,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        9.014
+      ]
+    }
+  },
+  "clips": [
+    "golf-tee",
+    "golf-phone",
+    "golf-acqua"
+  ]
+}

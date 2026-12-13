@@ -29,5 +29,5 @@ Non fatto: seconda serie di stemmi dei club con la palla dello sport.
 ## Ancora aperto
 
 - Scatti dei ganci/montanti e del passaggio verso l'esultanza (misurati ma non corretti; in parte sono il vero movimento rapido del pugno).
-- Combinazioni di jab: clip di combinazione da animare a mano in Blender.
+- Combinazioni di jab: fatte a dicembre 2026, vedi [grafica-dicembre.md](grafica-dicembre.md).
 - Schivata che parte fino a 0,2 s dopo il pugno quando la distanza al lancio era già al limite.

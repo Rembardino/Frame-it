@@ -1,12 +1,15 @@
 import { CONFIG, SPORT } from '../config';
 import type { Actor, Pose } from '../sim/match';
-import { SPIKE, TENNIS_SERVE } from './motion';
+import { SPIKE, TACKLE_HIT, TENNIS_SERVE } from './motion';
 
 /** Recordings store this: catalog 2 = original clips, 3 = RPG additions, 4 = head/body hits and stride-matched locomotion pools,
  * 5 = raised boxing ring (venue floor one metre lower) and the court-sport clips keyed in Blender,
  * 6 = volleyball and basketball gestures keyed in Blender (dig, set, block, serve, dunk, pass, catch), no looped "turn" clip,
- * 7 = tennis forehand, backhand and serve, boxing slips keyed in Blender; staff walk instead of side-stepping. */
-export const ANIMATION_CATALOG = 7;
+ * 7 = tennis forehand, backhand and serve, boxing slips keyed in Blender; staff walk instead of side-stepping,
+ * 8 = football wind-up keyed in Blender: the player keeps running until the last stride before the kick. */
+export const ANIMATION_CATALOG = 8;
+/** Length of the football wind-up clip (last stride and backswing): it ends when the kick starts. */
+const WIND_UP = .5;
 
 /**
  * travel = metres covered (from the simulated gait phase), so in-place loops can keep the planted foot still.
@@ -94,7 +97,8 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
     else if (pose === 'getUp') group = 'getUp';
     else if (pose === 'count') group = 'refCount';
     else if (pose === 'stumble') group = 'trip';
-    else if (pose === 'fall') group = 'knockdown';
+    // Catalogo 8: nel calcio si cade per uno sgambetto, non per un pugno.
+    else if (pose === 'fall') group = SPORT === 'calcio' && athlete && (a.animationCatalog ?? 3) >= 8 ? 'footballFall' : 'knockdown';
     else if (pose === 'kiss') return null; // Coupled secret moments keep their shared contact choreography.
     else if (SPORT === 'boxe' && athlete) {
       if (pose === 'jab') group = 'boxingJab';
@@ -129,6 +133,8 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
   }
   // The ball leaves the boot when the kick pose starts; punches land at 32% of the gesture (BoxingSimulation).
   const contact = SPORT === 'golf' ? (pose === 'putt' ? CONFIG.golf.puttImpact : CONFIG.golf.impact) / duration : pose === 'kick' ? .1
+    // Gamba tesa quando arriva sull'avversario; chi cade, invece, perde l'appoggio subito.
+    : group === 'footballTackle' && (a.animationCatalog ?? 3) >= 8 ? TACKLE_HIT / duration : group === 'footballFall' ? 0
     // The dunk lets go of the ball at 55% of the gesture (Match.launch).
     : SPORT === 'basket' && pose === 'dunk' ? .55 : SPORT === 'tennis' && pose === 'serve' ? TENNIS_SERVE.contact
     : SPORT === 'pallavolo' && pose === 'spike' && (a.animationCatalog ?? 3) >= 7 ? SPIKE.contact : .32;
@@ -149,6 +155,15 @@ export function assetMotion(a: Actor, time: number, carrying: boolean, previous 
     if(!recover){const k=ramp(duration*.62);return k<1?{...lying,mix:{motion:make(group),weight:1-k}}:lying;}
     const up: AssetMotion={group:'getUp',variant:variation,time:pt-duration*.8,duration:duration*.2,contact:.32,loop:false,catalog:a.animationCatalog??3},k=ramp(duration*.8);
     return k<1?{...up,mix:{motion:lying,weight:1-k}}:up;
+  }
+  if (SPORT === 'calcio' && athlete && pose === 'windUp' && !group && (a.animationCatalog ?? 3) >= 8 && Number.isFinite(duration)) {
+    // The run goes on until there is just time for the last stride and the backswing; then the two melt into each other.
+    const start = Math.max(0, duration - WIND_UP), k = start ? Math.min(1, Math.max(0, (pt - start + .06) / .18)) : 1;
+    const swing: AssetMotion = { ...make('footballWindUp'), time: pt - start + (start ? 0 : Math.max(0, WIND_UP - duration)), duration: WIND_UP };
+    if (k >= 1) return swing;
+    const run = gait(gaitSpeed, gaitAngle); if (!run) return swing;
+    walking = true; const stride = { ...make(run), gait: undefined }, w = k * k * (3 - 2 * k);
+    return w > 0 ? { ...stride, mix: { motion: { ...swing, time: Math.max(0, swing.time) }, weight: w } } : stride;
   }
   if (!walking) return group ? make(group) : null;
   // Near a threshold (walk/jog/run/sprint, straight/side/back, still/moving) cross-fade the two gaits instead of switching.

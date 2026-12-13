@@ -26,7 +26,7 @@ export function courtSurface(canvas: HTMLCanvasElement, length: number, width: n
     bump.anisotropy = texture.anisotropy;
     material.bumpMap = bump; material.bumpScale = relief.scale;
   }
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(length, width).rotateX(-Math.PI / 2), material);
+  const floor = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>(new THREE.PlaneGeometry(length, width).rotateX(-Math.PI / 2), material);
   floor.receiveShadow = true;
   return floor;
 }

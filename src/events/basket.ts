@@ -342,7 +342,7 @@ export const BASKET: EventDef[] = [
       { t: 2.0, do: 'move', who: 'fan', to: { pitch: [-3, 0] }, speed: 'sprint' },
       { t: 3.4, do: 'move', who: 'fan', to: { pitch: [3, 3] }, speed: 'sprint' },
       { t: 4.8, do: 'follow', who: 's1', target: 'fan', off: [-0.4, 0], speed: 'sprint' },
-      { t: 5.1, do: 'pose', who: 's1', pose: 'tackle', dur: 1.0 },
+      { t: 4.95, do: 'tackle', who: 's1', target: 'fan', dur: 1.0 },
       { t: 5.3, do: 'pose', who: 'fan', pose: 'fall', dur: 2.2 },
       { t: 7.5, do: 'move', who: 'fan', to: { pitch: [1, -12.5] }, speed: 'jog' },
       { t: 7.5, do: 'follow', who: 's1', target: 'fan', off: [-0.8, 0.5], speed: 'jog' },

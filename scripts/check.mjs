@@ -149,6 +149,23 @@ try {
 
   // ---------------------------------------------------------------- scoring (geometria del calcio: una volta basta)
   if (sport !== 'calcio') continue;
+
+  // Il fallo: la vittima cade solo se la scivolata le arriva davvero addosso.
+  let fouls = 0;
+  for (let n = 0; n < 6; n++) {
+    const m3 = new Match(), d3 = new Director(m3, ALL);
+    let inst = null, t = 0;
+    for (; t < 40 && !inst; t += dt) { m3.update(dt); if (t > 3 && m3.phase === 'play') inst = d3.start(cat('fallo')); }
+    if (!inst) continue;
+    const fouler = inst.roles.get('fouler'), victim = inst.roles.get('victim');
+    for (t = 0; t < 12 && !inst.done && victim.pose !== 'fall'; t += dt) { m3.update(dt); d3.update(dt, { ...view }); }
+    if (victim.pose !== 'fall') continue; // annullato: nessuna scivolata, nessuna caduta
+    const gap = Math.hypot(fouler.pos.x - victim.pos.x, fouler.pos.z - victim.pos.z);
+    assert(fouler.pose === 'tackle' && gap < 1.3, `fallo senza contatto: ${gap.toFixed(2)} m, posa ${fouler.pose}`);
+    fouls++;
+  }
+  assert(fouls >= 4, `troppi falli annullati: solo ${fouls} su 6`);
+  console.log(`falli: ${fouls} su 6 con contatto`);
   const S = Sc;
   const pos = { x: 0, y: 5, z: 27 }, aspect = 2.16;
   const player = (x, z, vx = 0) => ({

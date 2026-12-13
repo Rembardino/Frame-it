@@ -79,7 +79,7 @@ export function separateActors(actors: readonly Actor[], dt: number) {
   }
   for (const a of actors) {
     if (!player(a)) continue;
-    const edgeX = CONFIG.pitch.length / 2 + (SPORT === 'basket' && a.outOfBounds === 'endline' ? 0.8 : SPORT === 'pallavolo' ? 0.1 : -0.4);
+    const edgeX = CONFIG.pitch.length / 2 + (SPORT === 'basket' && a.outOfBounds === 'endline' ? 0.8 : SPORT === 'pallavolo' || SPORT === 'tennis' ? 1.6 : -0.4); // si batte da dietro la linea di fondo
     const edgeZ = CONFIG.pitch.width / 2 + (SPORT === 'basket' && a.outOfBounds === 'sideline' ? 0.8 : -0.4);
     const x = THREE.MathUtils.clamp(a.pos.x, -edgeX, edgeX);
     const z = THREE.MathUtils.clamp(a.pos.z, -edgeZ, edgeZ);

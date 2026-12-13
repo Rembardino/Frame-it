@@ -1,0 +1,55 @@
+{
+  "day": 4,
+  "title": "Same goal: one star vs five stars",
+  "feature": "Shot rating",
+  "format": "Before vs After",
+  "goal": "Explain the five things that make a good shot",
+  "hook": "Oh no. You missed the goal.",
+  "callToAction": "Comment: how many stars would you get?",
+  "hashtags": [
+    "#frameit",
+    "#beforeandafter",
+    "#filmmaking",
+    "#cameraman",
+    "#indiegame",
+    "#mobilegame",
+    "#football",
+    "#gaming"
+  ],
+  "duration": 21.583,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "calcio-gol-miss",
+      "calcio-gol"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T16:16:32.227Z"
+}

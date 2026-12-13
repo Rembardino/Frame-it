@@ -1,0 +1,170 @@
+{
+  "day": 3,
+  "feature": "Drone and golf",
+  "format": "Cinematic Gameplay",
+  "title": "Chasing a hole in one with a drone",
+  "goal": "Satisfying flight: watch time up to the ball dropping in",
+  "music": {
+    "seed": 33,
+    "style": "synthwave",
+    "bpm": 110,
+    "key": "Fm"
+  },
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "golf-tee",
+      "in": 0.5,
+      "beats": 5,
+      "seq": {
+        "name": "drone",
+        "at": 1.2
+      },
+      "head": [
+        "FOLLOW",
+        "*THAT BALL*"
+      ],
+      "headY": 1260,
+      "headSize": 140,
+      "captions": false,
+      "vo": [
+        "Follow that ball. With a drone.",
+        "Segui quella palla. Con un drone."
+      ]
+    },
+    {
+      "name": "reveal",
+      "enter": "whip",
+      "clip": "golf-drive",
+      "in": 0.6,
+      "beats": 10,
+      "capY": 1120,
+      "tags": [
+        {
+          "text": "UP",
+          "small": "and turn",
+          "x": 285,
+          "y": 1420,
+          "at": 2.5
+        },
+        {
+          "text": "FLY",
+          "small": "any direction",
+          "x": 556,
+          "y": 1420,
+          "at": 5
+        }
+      ],
+      "vo": [
+        "Two sticks, like the real thing. Left to climb and turn, right to fly.",
+        "Due leve, come quelli veri. Sinistra per salire e girare, destra per volare."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "cut",
+      "clip": "golf-ace",
+      "in": 0.4,
+      "beats": 9,
+      "focus": {
+        "at": 1,
+        "text": "BALL",
+        "size": 130,
+        "tall": 1
+      },
+      "trackBy": "ball",
+      "capY": 1120,
+      "vo": [
+        "Par three. The whole crowd is holding its breath. Keep the ball in frame.",
+        "Par tre. Tutto il pubblico trattiene il fiato. Tieni la palla nell’inquadratura."
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "golf-ace",
+      "hit": 4,
+      "beats": 10,
+      "head": [
+        "HOLE",
+        "*IN ONE!*"
+      ],
+      "headBeat": 4,
+      "headY": 560,
+      "headSize": 230,
+      "shake": [
+        4
+      ],
+      "hitMusic": 4,
+      "headSound": "impact_big",
+      "capY": 1120,
+      "sfx": [
+        [
+          4,
+          "success",
+          0.6
+        ]
+      ],
+      "vo": [
+        "And… it drops.",
+        "E… va dentro."
+      ]
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "golf-ace",
+      "in": 8,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          "WHERE WOULD",
+          "YOU *FLY?*"
+        ],
+        "next": "Day 4: one star against five stars"
+      },
+      "vo": [
+        "Golf, cycling, or over the stadium. Where would you fly?",
+        "Golf, ciclismo, o sopra lo stadio. Tu dove voleresti?"
+      ]
+    }
+  ],
+  "cover": {
+    "clip": "golf-tee",
+    "at": 1.85,
+    "lines": [
+      "DRONE VS",
+      "*GOLF BALL*"
+    ],
+    "y": 1010
+  },
+  "caption": {
+    "tiktok": [
+      "POV: you’re flying the drone for a hole in one ⛳🚁 Where would you fly it?",
+      "POV: piloti il drone su una buca in uno ⛳🚁 Tu dove lo faresti volare?"
+    ],
+    "instagram": [
+      "One tee shot, one drone, one take. ⛳\n\nIn Frame It golf is filmed only from the air: two sticks, like a real remote, and a ball that doesn’t wait for you.\n\nDay 3 of ONE DAY. ONE GAME FEATURE.",
+      "Un colpo dal tee, un drone, un solo ciak. ⛳\n\nIn Frame It il golf si riprende solo dall’alto: due leve, come un telecomando vero, e una palla che non ti aspetta.\n\nGiorno 3 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "Chasing a hole in one with a drone ⛳ | Frame It Day 3",
+      "Buca in uno inseguita col drone ⛳ | Frame It giorno 3"
+    ]
+  },
+  "hashtags": [
+    "#frameit",
+    "#drone",
+    "#golf",
+    "#holeinone",
+    "#fpv",
+    "#indiegame",
+    "#mobilegame",
+    "#satisfying"
+  ],
+  "cta": "Comment: where would you fly?"
+}

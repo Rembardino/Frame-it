@@ -5,6 +5,8 @@ import { NetBall } from './netBall';
 import { CONFIG } from '../../config';
 import { netContactPoint, TENNIS_SERVE } from '../../animation/motion';
 
+/** Dove si batte: i piedi restano dietro la linea di fondo anche nello slancio. */
+const SERVE_X = CONFIG.pitch.length / 2 + 1.1;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export class TennisSimulation implements SportSimulation {
@@ -58,6 +60,7 @@ export class TennisSimulation implements SportSimulation {
         if (this.match.ball.holder === a) a.target.copy(a.pos);
         a.speedLimit = incoming ? CONFIG.match.sprintSpeed : CONFIG.match.jogSpeed;
       }
+      if (this.ball.serving(a, this.between)) continue;
       a.target.x = a.team === 0 ? THREE.MathUtils.clamp(a.target.x, -11.4, -1.1) : THREE.MathUtils.clamp(a.target.x, 1.1, 11.4);
       a.target.z = THREE.MathUtils.clamp(a.target.z, -4, 4);
     }
@@ -152,7 +155,7 @@ export class TennisSimulation implements SportSimulation {
       const side = a.team === 0 ? -1 : 1, serving = a.team === this.server;
       // Prima esultano (o si disperano) sul posto, poi tornano a fondo campo.
       if (this.between < B.celebrateSec * 0.5) a.target.copy(a.pos);
-      else a.target.set(side * (serving ? 11.4 : 10.8), 0, serving ? lane * 1.2 : -lane * 2.6);
+      else a.target.set(side * (serving ? SERVE_X : 10.8), 0, serving ? lane * 1.2 : -lane * 2.6);
       a.speedLimit = B.jogSpeed;
       a.faceTarget = this.match.actors[1 - a.team];
     }

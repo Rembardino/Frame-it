@@ -1,0 +1,236 @@
+{
+  "day": 8,
+  "template": "career",
+  "feature": "Career",
+  "format": "Progression Showcase",
+  "title": "From one free match to your own drone",
+  "goal": "Show that there is something to build, not only single matches",
+  "cta": "Comment: what would you buy first?",
+  "music": {
+    "seed": 88,
+    "style": "house",
+    "bpm": 124,
+    "key": "Cm"
+  },
+  "clips": {
+    "hook": [
+      "boxe-wide-mistake",
+      {
+        "in": 0.6
+      }
+    ],
+    "reveal": [
+      "carriera",
+      {
+        "in": 0.9,
+        "rate": 0.6
+      }
+    ],
+    "demo": [
+      "carriera",
+      {
+        "in": 3.6,
+        "rate": 0.62
+      }
+    ],
+    "wow": [
+      "golf-drive",
+      {
+        "in": 2.4
+      }
+    ],
+    "end": [
+      "golf-drive",
+      {
+        "in": 5
+      }
+    ]
+  },
+  "text": {
+    "hook": [
+      "ROOKIE",
+      "*CAMERAMAN*"
+    ],
+    "reveal": [
+      "TAKE THE",
+      "*JOB*"
+    ],
+    "demo": [
+      "BUY BETTER",
+      "*GEAR*"
+    ],
+    "wow": [
+      "UNLOCK",
+      "[THE DRONE]"
+    ],
+    "ask": [
+      "WHAT WOULD",
+      "YOU *BUY FIRST?*"
+    ]
+  },
+  "say": {
+    "hook": [
+      "You start as a nobody with a camera.",
+      "Cominci da perfetto sconosciuto con una camera."
+    ],
+    "reveal": [
+      "Take paid jobs, film the match, get your money.",
+      "Accetti lavori pagati, riprendi la partita, incassi."
+    ],
+    "demo": [
+      "Buy a better lens, a stabiliser, and the passes for new sports.",
+      "Compri un obiettivo migliore, uno stabilizzatore e gli accrediti per nuovi sport."
+    ],
+    "wow": [
+      "And when you can afford the drone, golf opens up.",
+      "E quando puoi permetterti il drone, si apre il golf."
+    ],
+    "end": [
+      "Lens, stabiliser or drone. What would you buy first?",
+      "Obiettivo, stabilizzatore o drone. Cosa compreresti per primo?"
+    ]
+  },
+  "next": "Day 9: can you find the sleeping fan?",
+  "cover": {
+    "clip": "golf-drive",
+    "at": 4,
+    "lines": [
+      "ROOKIE TO",
+      "*DRONE PILOT*"
+    ],
+    "y": 1010
+  },
+  "hashtags": [
+    "#frameit",
+    "#careermode",
+    "#indiegame",
+    "#mobilegame",
+    "#drone",
+    "#progression",
+    "#sportsgame"
+  ],
+  "caption": {
+    "tiktok": [
+      "From zero to drone pilot 💸🚁 What would you buy first?",
+      "Da zero a pilota di droni 💸🚁 Tu cosa compreresti per primo?"
+    ],
+    "instagram": [
+      "Every match you film pays. 💸\n\nBetter lens, steadier hands, new sports, and one day a drone of your own.\n\nDay 8 of ONE DAY. ONE GAME FEATURE.",
+      "Ogni partita che riprendi ti paga. 💸\n\nObiettivo migliore, mano più ferma, nuovi sport e, un giorno, un drone tutto tuo.\n\nGiorno 8 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "From rookie cameraman to drone pilot 🚁 | Frame It Day 8",
+      "Da cameraman alle prime armi a pilota di droni 🚁 | Frame It giorno 8"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "boxe-wide-mistake",
+      "beats": 5,
+      "in": 0.6,
+      "vo": [
+        "You start as a nobody with a camera.",
+        "Cominci da perfetto sconosciuto con una camera."
+      ],
+      "head": [
+        "ROOKIE",
+        "*CAMERAMAN*"
+      ],
+      "headY": 880,
+      "headSize": 180,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "capY": 1110
+    },
+    {
+      "name": "reveal",
+      "clip": "carriera",
+      "beats": 8,
+      "rate": 0.6,
+      "in": 0.9,
+      "vo": [
+        "Take paid jobs, film the match, get your money.",
+        "Accetti lavori pagati, riprendi la partita, incassi."
+      ],
+      "head": [
+        "TAKE THE",
+        "*JOB*"
+      ],
+      "headY": 1110,
+      "headSize": 150,
+      "capY": 1420,
+      "shade": "panel",
+      "enter": "iris"
+    },
+    {
+      "name": "demo",
+      "clip": "carriera",
+      "beats": 10,
+      "rate": 0.62,
+      "in": 3.6,
+      "vo": [
+        "Buy a better lens, a stabiliser, and the passes for new sports.",
+        "Compri un obiettivo migliore, uno stabilizzatore e gli accrediti per nuovi sport."
+      ],
+      "head": [
+        "BUY BETTER",
+        "*GEAR*"
+      ],
+      "headY": 1110,
+      "headSize": 150,
+      "capY": 1420,
+      "shade": "panel",
+      "enter": "whip"
+    },
+    {
+      "impact": true,
+      "shake": [
+        2
+      ],
+      "hitMusic": 2,
+      "headBeat": 2,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "golf-drive",
+      "beats": 7,
+      "in": 2.4,
+      "vo": [
+        "And when you can afford the drone, golf opens up.",
+        "E quando puoi permetterti il drone, si apre il golf."
+      ],
+      "head": [
+        "UNLOCK",
+        "[THE DRONE]"
+      ],
+      "headY": 490,
+      "headSize": 132,
+      "enter": "zoom",
+      "capY": 1110
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "golf-drive",
+      "in": 5,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "vo": [
+        "Lens, stabiliser or drone. What would you buy first?",
+        "Obiettivo, stabilizzatore o drone. Cosa compreresti per primo?"
+      ],
+      "end": {
+        "ask": [
+          "WHAT WOULD",
+          "YOU *BUY FIRST?*"
+        ],
+        "next": "Day 9: can you find the sleeping fan?"
+      }
+    }
+  ]
+}

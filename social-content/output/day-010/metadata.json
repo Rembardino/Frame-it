@@ -1,0 +1,55 @@
+{
+  "day": 10,
+  "title": "Three tips for a five-star goal",
+  "feature": "Shot rating: how to get five stars",
+  "format": "Gameplay Tips",
+  "goal": "Useful video that people save",
+  "hook": "Three tips for a five-star goal.",
+  "callToAction": "Save it and try it",
+  "hashtags": [
+    "#frameit",
+    "#gamingtips",
+    "#football",
+    "#cameraman",
+    "#filmmaking",
+    "#mobilegame",
+    "#indiegame"
+  ],
+  "duration": 20,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "calcio-gol-low",
+      "calcio-gol",
+      "calcio-phone"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T16:59:17.544Z"
+}

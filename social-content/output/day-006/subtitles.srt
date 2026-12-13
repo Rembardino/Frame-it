@@ -1,0 +1,39 @@
+1
+00:00:00,050 --> 00:00:02,074
+Your director is sometimes wrong.
+
+2
+00:00:02,094 --> 00:00:02,755
+On purpose.
+
+3
+00:00:03,243 --> 00:00:04,220
+Meet the director.
+
+4
+00:00:04,240 --> 00:00:06,213
+He talks to you for the whole match.
+
+5
+00:00:07,381 --> 00:00:10,381
+He sees the action coming, and tells you where to look.
+
+6
+00:00:12,036 --> 00:00:14,708
+Follow his orders and you earn bonus points.
+
+7
+00:00:14,728 --> 00:00:16,605
+But the timing can be terrible.
+
+8
+00:00:17,208 --> 00:00:18,369
+He wants the coach.
+
+9
+00:00:18,389 --> 00:00:20,732
+Behind you, somebody is about to dunk.
+
+10
+00:00:21,863 --> 00:00:23,759
+Would you obey, or trust yourself?

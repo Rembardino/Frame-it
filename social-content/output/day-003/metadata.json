@@ -1,0 +1,56 @@
+{
+  "day": 3,
+  "title": "Chasing a hole in one with a drone",
+  "feature": "Drone and golf",
+  "format": "Cinematic Gameplay",
+  "goal": "Satisfying flight: watch time up to the ball dropping in",
+  "hook": "Follow that ball. With a drone.",
+  "callToAction": "Comment: where would you fly?",
+  "hashtags": [
+    "#frameit",
+    "#drone",
+    "#golf",
+    "#holeinone",
+    "#fpv",
+    "#indiegame",
+    "#mobilegame",
+    "#satisfying"
+  ],
+  "duration": 22.367,
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "language": "en",
+  "subtitles": [
+    "en",
+    "it"
+  ],
+  "game": {
+    "version": "1.0.17",
+    "commit": "7f08b40",
+    "footage": [
+      "golf-tee",
+      "golf-drive",
+      "golf-ace"
+    ]
+  },
+  "upcomingFeature": false,
+  "rights": {
+    "gameplay": "recorded from the game by the factory",
+    "music": "synthesised by the factory",
+    "soundEffects": "synthesised by the factory and recorded from the game",
+    "voice": "Kokoro-82M, Apache 2.0, synthetic voice",
+    "font": "Barlow Condensed, SIL Open Font License"
+  },
+  "syntheticVoice": true,
+  "variants": [],
+  "publication": {
+    "status": "draft, waiting for approval",
+    "platforms": [
+      "tiktok",
+      "instagram",
+      "youtube"
+    ]
+  },
+  "producedAt": "2026-12-13T20:44:32.230Z"
+}

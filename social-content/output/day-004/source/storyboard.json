@@ -1,0 +1,211 @@
+{
+  "day": 4,
+  "feature": "Shot rating",
+  "format": "Before vs After",
+  "title": "Same goal: one star vs five stars",
+  "goal": "Explain the five things that make a good shot",
+  "music": {
+    "seed": 44,
+    "style": "funk",
+    "bpm": 114,
+    "key": "Dm"
+  },
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "calcio-gol-miss",
+      "hit": 4,
+      "beats": 5,
+      "bw": true,
+      "head": [
+        "YOU *MISSED*",
+        "THE GOAL"
+      ],
+      "headY": 860,
+      "captions": false,
+      "sfx": [
+        [
+          4,
+          "fail_buzz",
+          0.5
+        ]
+      ],
+      "vo": [
+        "Oh no. You missed the goal.",
+        "Oh no. Ti sei perso il gol."
+      ]
+    },
+    {
+      "name": "reveal",
+      "enter": "bars",
+      "layout": "split",
+      "clip": [
+        [
+          "calcio-gol-miss",
+          {
+            "hit": 5
+          }
+        ],
+        [
+          "calcio-gol",
+          {
+            "hit": 5
+          }
+        ]
+      ],
+      "beats": 8,
+      "bw": [
+        0
+      ],
+      "center": [
+        [
+          0.5,
+          0.42
+        ],
+        [
+          0.5,
+          0.45
+        ]
+      ],
+      "tags": [
+        {
+          "text": "1 STAR",
+          "bad": true,
+          "x": 70,
+          "y": 780,
+          "at": 2
+        },
+        {
+          "text": "5 STARS",
+          "x": 70,
+          "y": 1010,
+          "at": 4
+        }
+      ],
+      "capY": 1330,
+      "vo": [
+        "Same goal, same second. Two very different camera operators.",
+        "Stesso gol, stesso secondo. Due cameraman molto diversi."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "clip": "calcio-gol",
+      "in": 0.6,
+      "beats": 12,
+      "shade": "low",
+      "listY": 560,
+      "list": [
+        {
+          "text": "COVERAGE",
+          "at": 3.4
+        },
+        {
+          "text": "SHOT SIZE",
+          "at": 4.9
+        },
+        {
+          "text": "COMPOSITION",
+          "at": 6.4
+        },
+        {
+          "text": "SMOOTHNESS",
+          "at": 8
+        },
+        {
+          "text": "TIMING",
+          "at": 9.6
+        }
+      ],
+      "vo": [
+        "Five things make your rating. Coverage, shot size, composition, smoothness and timing.",
+        "Cinque cose fanno il voto. Copertura, taglia, composizione, fluidità e tempismo."
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "calcio-gol",
+      "hit": 1,
+      "beats": 9,
+      "stars": {
+        "at": 2,
+        "n": "real",
+        "y": 560
+      },
+      "count": {
+        "from": "calcio-gol-miss",
+        "to": "real",
+        "at": 2,
+        "y": 760
+      },
+      "hitMusic": 0,
+      "capY": 1110,
+      "vo": [
+        "Get all five right when it matters, and it’s five stars.",
+        "Falle bene tutte e cinque quando conta, e sono cinque stelle."
+      ]
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "calcio-gol",
+      "in": 5.5,
+      "beats": 7,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          "HOW MANY *STARS*",
+          "WOULD YOU GET?"
+        ],
+        "next": "Day 5: a fan jumps into the ring"
+      },
+      "vo": [
+        "How many stars would you get? Be honest.",
+        "Quante stelle prenderesti? Sii sincero."
+      ]
+    }
+  ],
+  "cover": {
+    "clip": "calcio-gol",
+    "at": 5.2,
+    "center": [
+      0.56,
+      0.6
+    ],
+    "lines": [
+      "1 STAR OR",
+      "*5 STARS?*"
+    ],
+    "y": 1040
+  },
+  "caption": {
+    "tiktok": [
+      "Same goal. Two cameramen. Which one are you? ⭐",
+      "Stesso gol. Due cameraman. Tu quale sei? ⭐"
+    ],
+    "instagram": [
+      "Same goal, same second: one star against five. ⭐\n\nFrame It rates every shot on five things: coverage, shot size, composition, smoothness and timing. The decisive instant counts the most.\n\nDay 4 of ONE DAY. ONE GAME FEATURE.",
+      "Stesso gol, stesso secondo: una stella contro cinque. ⭐\n\nFrame It valuta ogni ripresa su cinque voci: copertura, taglia, composizione, fluidità e tempismo. L’istante decisivo conta più di tutto.\n\nGiorno 4 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "Same goal: 1 star vs 5 stars ⭐ | Frame It Day 4",
+      "Stesso gol: 1 stella contro 5 ⭐ | Frame It giorno 4"
+    ]
+  },
+  "hashtags": [
+    "#frameit",
+    "#beforeandafter",
+    "#filmmaking",
+    "#cameraman",
+    "#indiegame",
+    "#mobilegame",
+    "#football",
+    "#gaming"
+  ],
+  "cta": "Comment: how many stars would you get?"
+}

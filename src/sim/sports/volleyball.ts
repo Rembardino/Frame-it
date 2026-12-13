@@ -5,6 +5,8 @@ import { NetBall } from './netBall';
 import { CONFIG } from '../../config';
 import { netContactPoint, SPIKE } from '../../animation/motion';
 
+/** Dove si batte: i piedi restano dietro la linea di fondo anche nello slancio. */
+const SERVE_X = CONFIG.pitch.length / 2 + 1.1;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export class VolleyballSimulation implements SportSimulation {
@@ -65,6 +67,7 @@ export class VolleyballSimulation implements SportSimulation {
         if (this.match.ball.holder === a) a.target.copy(a.pos);
         a.speedLimit = incoming ? CONFIG.match.runSpeed : CONFIG.match.jogSpeed;
       }
+      if (this.ball.serving(a, this.between)) continue;
       a.target.x = a.team === 0 ? THREE.MathUtils.clamp(a.target.x, -8.5, -0.7) : THREE.MathUtils.clamp(a.target.x, 0.7, 8.5);
       a.target.z = THREE.MathUtils.clamp(a.target.z, -4, 4);
     }
@@ -125,7 +128,7 @@ export class VolleyballSimulation implements SportSimulation {
         a.target.set(side * 3.2 + Math.cos(ang) * 0.9, 0, Math.sin(ang) * 0.9);
         a.speedLimit = B.runSpeed;
       } else {
-        a.target.set(side * (a === this.servingPlayer ? 9.05 : a.base.x), 0, a.base.z);
+        a.target.set(side * (a === this.servingPlayer ? SERVE_X : a.base.x), 0, a.base.z);
         a.speedLimit = B.jogSpeed;
       }
     });

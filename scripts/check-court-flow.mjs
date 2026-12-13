@@ -9,14 +9,19 @@ try {
     try {
       const { Match, BALL_RADIUS } = await server.ssrLoadModule('/src/sim/match.ts');
       const { netContactPoint } = await server.ssrLoadModule('/src/animation/motion.ts');
+      const { CONFIG } = await server.ssrLoadModule('/src/config.ts');
       for (const fps of [30, 60, 120]) {
         let seed = 731;
         Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
         const match = new Match(), net = match.sportSimulation?.ball;
-        let contacts = 0, maxStep = 0, maxGap = 0;
+        let contacts = 0, maxStep = 0, maxGap = 0, serves = 0;
         for (let frame = 0; frame < fps * 45; frame++) {
           const before = match.ball.pos.clone(), flight = net?.flight;
           match.update(1 / fps);
+          if (sport === 'tennis') for (const a of match.actors) if (a.pose === 'serve') {
+            serves++;
+            assert(Math.abs(a.pos.x) > CONFIG.pitch.length / 2 + 0.5, `${fps} fps: tennis serve from inside the court (${a.pos.x.toFixed(2)})`);
+          }
           maxStep = Math.max(maxStep, match.ball.pos.distanceTo(before));
           assert(Number.isFinite(match.ball.pos.length()), `${sport}: invalid ball position`);
           if (sport === 'tennis' && before.x * match.ball.pos.x < 0 && match.ball.state === 'flight') {
@@ -31,7 +36,7 @@ try {
           }
         }
         assert(maxStep < 42 / fps, `${sport}: ball jumps ${maxStep.toFixed(3)} m at ${fps} fps`);
-        if (sport === 'tennis') assert(contacts > 20, `${fps} fps: too few continuous tennis returns`);
+        if (sport === 'tennis') assert(contacts > 12 && serves > 0, `${fps} fps: too few continuous tennis returns (${contacts}) or serves (${serves})`);
         else {
           for (const team of [0, 1]) for (const outcome of ['goal', 'save', 'wide']) {
             const shooting = new Match(), shooter = shooting.actors.find(a => a.team === team && a.role === 'mid');

@@ -1,0 +1,190 @@
+{
+  "day": 6,
+  "feature": "The director’s voice",
+  "format": "Hidden Mechanics",
+  "title": "The director is sometimes wrong. On purpose.",
+  "goal": "Show a mechanic that makes people argue: obey or not?",
+  "music": {
+    "seed": 66,
+    "style": "funk",
+    "bpm": 116,
+    "key": "Gm"
+  },
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "basket-schiacciata-play",
+      "hit": 5,
+      "beats": 5,
+      "zoom": [
+        1,
+        1.1
+      ],
+      "head": [
+        "HE’S *WRONG*",
+        "[ON PURPOSE]"
+      ],
+      "headY": 900,
+      "captions": false,
+      "vo": [
+        "Your director is sometimes wrong. On purpose.",
+        "Il tuo regista a volte sbaglia. Apposta."
+      ]
+    },
+    {
+      "name": "reveal",
+      "enter": "flash",
+      "seq": {
+        "name": "tvcam",
+        "at": 0,
+        "dy": 150,
+        "scale": 0.62
+      },
+      "clip": "calcio-stella",
+      "in": 0.2,
+      "beats": 8,
+      "zoom": [
+        1.6,
+        1.68
+      ],
+      "center": [
+        0.5,
+        0
+      ],
+      "lower": {
+        "small": "DAY 6 · FEATURE",
+        "text": "THE DIRECTOR",
+        "at": 1.5,
+        "y": 1110
+      },
+      "capY": 1305,
+      "vo": [
+        "Meet the director. He talks to you for the whole match.",
+        "Ecco il regista. Ti parla per tutta la partita."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "calcio-gol",
+      "hit": 7,
+      "beats": 9,
+      "zoomTo": null,
+      "center": [
+        0.5,
+        0.2
+      ],
+      "zoom": [
+        1,
+        1.45
+      ],
+      "tags": [
+        {
+          "text": "HE’S RIGHT",
+          "x": 90,
+          "y": 700,
+          "at": 5
+        }
+      ],
+      "vo": [
+        "He sees the action coming, and tells you where to look.",
+        "Vede arrivare l’azione, e ti dice dove guardare."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "layout": "phone",
+      "clip": "basket-phone",
+      "hit": 8,
+      "beats": 10,
+      "head": [
+        "BONUS FOR",
+        "*OBEYING*"
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "vo": [
+        "Follow his orders and you earn bonus points. But the timing can be terrible.",
+        "Se segui gli ordini prendi punti bonus. Ma a volte il momento è pessimo."
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "basket-schiacciata",
+      "hit": 3,
+      "beats": 9,
+      "shake": [
+        3
+      ],
+      "hitMusic": 3,
+      "head": [
+        "ORDER OR",
+        "*DUNK?*"
+      ],
+      "headY": 300,
+      "headBeat": 3,
+      "vo": [
+        "He wants the coach. Behind you, somebody is about to dunk.",
+        "Lui vuole l’allenatore. Intanto qualcuno sta per schiacciare."
+      ]
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "basket-schiacciata",
+      "in": 3,
+      "beats": 8,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          "OBEY HIM,",
+          "OR *TRUST YOURSELF?*"
+        ],
+        "next": "Day 7: seven sports, one camera"
+      },
+      "vo": [
+        "Would you obey, or trust yourself?",
+        "Obbediresti, o ti fideresti di te?"
+      ]
+    }
+  ],
+  "cover": {
+    "clip": "basket-schiacciata-play",
+    "at": 3.1,
+    "lines": [
+      "DON’T TRUST",
+      "*THE DIRECTOR*"
+    ],
+    "y": 1040
+  },
+  "caption": {
+    "tiktok": [
+      "The director says “film the coach”. Someone is about to dunk. What do you do? 🎧🏀",
+      "Il regista dice «inquadra il coach». Qualcuno sta per schiacciare. Che fai? 🎧🏀"
+    ],
+    "instagram": [
+      "The director talks to you for the whole match. 🎧\n\nHe warns you, gives orders and pays a bonus when you follow them. But sometimes he gets the side wrong, or calls the order right when the action starts.\n\nDay 6 of ONE DAY. ONE GAME FEATURE.",
+      "Il regista ti parla per tutta la partita. 🎧\n\nTi avvisa, dà ordini e paga un bonus se li segui. Ma a volte sbaglia lato, o chiama l’ordine proprio quando parte l’azione.\n\nGiorno 6 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "Don’t trust the director 🎧 | Frame It Day 6",
+      "Non fidarti del regista 🎧 | Frame It giorno 6"
+    ]
+  },
+  "hashtags": [
+    "#frameit",
+    "#basketball",
+    "#gamemechanics",
+    "#indiegame",
+    "#mobilegame",
+    "#gamedesign",
+    "#dunk",
+    "#gaming"
+  ],
+  "cta": "Comment: obey or trust yourself?"
+}

@@ -1,0 +1,611 @@
+{
+  "day": 14,
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "duration": 20.483,
+  "frames": 1229,
+  "bpm": 82,
+  "title": "From up here the whole climb fits in one shot",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "ciclismo-montagna",
+      "beats": 5,
+      "in": 0,
+      "head": [
+        [
+          {
+            "w": "HIGH"
+          },
+          {
+            "w": "ABOVE"
+          }
+        ],
+        [
+          {
+            "w": "THE",
+            "k": "hi"
+          },
+          {
+            "w": "CLIMB",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "captions": false,
+      "zoom": [
+        1.02,
+        1.14
+      ],
+      "seq": {
+        "name": "drone",
+        "at": 1
+      },
+      "i": 0,
+      "t0": 0,
+      "t1": 3.659,
+      "beat": 0.7317073170731707,
+      "clips": [
+        {
+          "id": "ciclismo-montagna",
+          "start": 0,
+          "rate": 1,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 0
+    },
+    {
+      "name": "reveal",
+      "clip": "ciclismo-curva",
+      "beats": 6,
+      "hit": 4,
+      "enter": "whip",
+      "lower": {
+        "small": "DAY 14 · CINEMATIC GAMEPLAY",
+        "text": "MOUNTAIN STAGE",
+        "at": 1,
+        "y": 890
+      },
+      "capY": 1110,
+      "i": 1,
+      "t0": 3.659,
+      "t1": 8.049,
+      "beat": 0.7317073170731707,
+      "clips": [
+        {
+          "id": "ciclismo-curva",
+          "start": 0.54,
+          "rate": 1,
+          "frames": 450,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 3.659
+    },
+    {
+      "name": "demo",
+      "clip": "ciclismo-cervi",
+      "beats": 6,
+      "in": 1,
+      "enter": "cut",
+      "i": 2,
+      "t0": 8.049,
+      "t1": 12.439,
+      "beat": 0.7317073170731707,
+      "clips": [
+        {
+          "id": "ciclismo-cervi",
+          "start": 1,
+          "rate": 1,
+          "frames": 480,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 8.049
+    },
+    {
+      "impact": true,
+      "shake": [
+        2
+      ],
+      "hitMusic": 2,
+      "headBeat": 2,
+      "headSound": "impact_big",
+      "name": "wow",
+      "clip": "ciclismo-montagna",
+      "beats": 6,
+      "rate": 0.8,
+      "in": 2,
+      "head": [
+        [
+          {
+            "w": "THE"
+          },
+          {
+            "w": "LONG"
+          }
+        ],
+        [
+          {
+            "w": "WAY",
+            "k": "hi"
+          },
+          {
+            "w": "UP",
+            "k": "hi"
+          }
+        ]
+      ],
+      "headY": 218,
+      "headSize": 140,
+      "enter": "zoom",
+      "i": 3,
+      "t0": 12.439,
+      "t1": 16.829,
+      "beat": 0.7317073170731707,
+      "clips": [
+        {
+          "id": "ciclismo-montagna",
+          "start": 2,
+          "rate": 0.8,
+          "frames": 420,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "headAt": 13.902
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "ciclismo-curva",
+      "in": 2.6,
+      "beats": 5,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          [
+            {
+              "w": "WORTH"
+            },
+            {
+              "w": "THE"
+            }
+          ],
+          [
+            {
+              "w": "WALK",
+              "k": "hi"
+            },
+            {
+              "w": "UP?",
+              "k": "hi"
+            }
+          ]
+        ],
+        "next": "Day 15: the golf ball goes for a swim"
+      },
+      "i": 4,
+      "t0": 16.829,
+      "t1": 20.488,
+      "beat": 0.7317073170731707,
+      "clips": [
+        {
+          "id": "ciclismo-curva",
+          "start": 2.6,
+          "rate": 1,
+          "frames": 450,
+          "width": 1080,
+          "height": 1920
+        }
+      ],
+      "head": [],
+      "headAt": 16.829
+    }
+  ],
+  "captions": [
+    {
+      "words": [
+        {
+          "w": "From",
+          "t0": 3.873,
+          "t1": 3.995
+        },
+        {
+          "w": "your",
+          "t0": 4.03,
+          "t1": 4.154
+        },
+        {
+          "w": "drone,",
+          "t0": 4.225,
+          "t1": 4.832
+        }
+      ],
+      "y": 1110,
+      "t0": 3.873,
+      "t1": 4.878
+    },
+    {
+      "words": [
+        {
+          "w": "the",
+          "t0": 4.878,
+          "t1": 4.95
+        },
+        {
+          "w": "road",
+          "t0": 5.02,
+          "t1": 5.325
+        },
+        {
+          "w": "folds",
+          "t0": 5.409,
+          "t1": 5.752
+        }
+      ],
+      "y": 1110,
+      "t0": 4.878,
+      "t1": 5.799
+    },
+    {
+      "words": [
+        {
+          "w": "back",
+          "t0": 5.799,
+          "t1": 6.007
+        },
+        {
+          "w": "on",
+          "t0": 6.031,
+          "t1": 6.126
+        },
+        {
+          "w": "itself.",
+          "t0": 6.16,
+          "t1": 6.712
+        }
+      ],
+      "y": 1110,
+      "t0": 5.799,
+      "t1": 6.962
+    },
+    {
+      "words": [
+        {
+          "w": "Down",
+          "t0": 8.245,
+          "t1": 8.507
+        },
+        {
+          "w": "by",
+          "t0": 8.552,
+          "t1": 8.672
+        },
+        {
+          "w": "the",
+          "t0": 8.701,
+          "t1": 8.754
+        }
+      ],
+      "t0": 8.245,
+      "t1": 8.801
+    },
+    {
+      "words": [
+        {
+          "w": "roadside,",
+          "t0": 8.801,
+          "t1": 9.703
+        }
+      ],
+      "t0": 8.801,
+      "t1": 9.758
+    },
+    {
+      "words": [
+        {
+          "w": "a",
+          "t0": 9.758,
+          "t1": 9.802
+        },
+        {
+          "w": "few",
+          "t0": 9.875,
+          "t1": 10.042
+        },
+        {
+          "w": "deer",
+          "t0": 10.09,
+          "t1": 10.277
+        }
+      ],
+      "t0": 9.758,
+      "t1": 10.323
+    },
+    {
+      "words": [
+        {
+          "w": "have",
+          "t0": 10.323,
+          "t1": 10.477
+        },
+        {
+          "w": "the",
+          "t0": 10.505,
+          "t1": 10.564
+        },
+        {
+          "w": "best",
+          "t0": 10.619,
+          "t1": 10.865
+        }
+      ],
+      "t0": 10.323,
+      "t1": 10.925
+    },
+    {
+      "words": [
+        {
+          "w": "view.",
+          "t0": 10.925,
+          "t1": 11.188
+        }
+      ],
+      "t0": 10.925,
+      "t1": 11.438
+    },
+    {
+      "words": [
+        {
+          "w": "Watch",
+          "t0": 12.662,
+          "t1": 12.953
+        },
+        {
+          "w": "the",
+          "t0": 12.994,
+          "t1": 13.046
+        },
+        {
+          "w": "whole",
+          "t0": 13.094,
+          "t1": 13.315
+        }
+      ],
+      "t0": 12.662,
+      "t1": 13.375
+    },
+    {
+      "words": [
+        {
+          "w": "bunch",
+          "t0": 13.375,
+          "t1": 13.733
+        },
+        {
+          "w": "draw",
+          "t0": 13.804,
+          "t1": 13.984
+        },
+        {
+          "w": "a",
+          "t0": 14.027,
+          "t1": 14.074
+        }
+      ],
+      "t0": 13.375,
+      "t1": 14.125
+    },
+    {
+      "words": [
+        {
+          "w": "line",
+          "t0": 14.125,
+          "t1": 14.398
+        },
+        {
+          "w": "up",
+          "t0": 14.423,
+          "t1": 14.526
+        },
+        {
+          "w": "the",
+          "t0": 14.559,
+          "t1": 14.619
+        }
+      ],
+      "t0": 14.125,
+      "t1": 14.669
+    },
+    {
+      "words": [
+        {
+          "w": "mountain.",
+          "t0": 14.669,
+          "t1": 15.16
+        }
+      ],
+      "t0": 14.669,
+      "t1": 15.41
+    }
+  ],
+  "cover": {
+    "clip": "ciclismo-montagna",
+    "at": 4.4,
+    "lines": [
+      [
+        {
+          "w": "ABOVE"
+        },
+        {
+          "w": "THE"
+        }
+      ],
+      [
+        {
+          "w": "HAIRPINS",
+          "k": "hi"
+        }
+      ]
+    ],
+    "y": 1060,
+    "frame": 264
+  },
+  "next": "Day 15: the golf ball goes for a swim",
+  "audio": {
+    "vo": [
+      {
+        "id": "s0",
+        "t": 0.05,
+        "dur": 2.19,
+        "en": "Up here, even the hairpins look gentle.",
+        "it": "Da quassù persino i tornanti sembrano dolci."
+      },
+      {
+        "id": "s1",
+        "t": 3.799,
+        "dur": 2.913,
+        "en": "From your drone, the road folds back on itself.",
+        "it": "Dal drone vedi la strada ripiegarsi su se stessa."
+      },
+      {
+        "id": "s2",
+        "t": 8.189,
+        "dur": 2.999,
+        "en": "Down by the roadside, a few deer have the best view.",
+        "it": "A bordo strada, i posti migliori se li sono presi i cervi."
+      },
+      {
+        "id": "s3",
+        "t": 12.579,
+        "dur": 2.581,
+        "en": "Watch the whole bunch draw a line up the mountain.",
+        "it": "Guarda il gruppo che disegna una linea sul fianco del monte."
+      },
+      {
+        "id": "s4",
+        "t": 16.969,
+        "dur": 2.355,
+        "en": "How far would you hike for the view those deer get?",
+        "it": "Quanta salita faresti per la vista che hanno i cervi?"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0,
+        "name": "impact_tight",
+        "gain": 0.45
+      },
+      {
+        "t": 3.559,
+        "name": "whoosh_fast",
+        "gain": 0.6
+      },
+      {
+        "t": 4.391,
+        "name": "whoosh_soft",
+        "gain": 0.4
+      },
+      {
+        "t": 12.339,
+        "name": "whoosh_low",
+        "gain": 0.6
+      },
+      {
+        "t": 13.902,
+        "name": "impact_big",
+        "gain": 0.45
+      },
+      {
+        "t": 16.529,
+        "name": "iris",
+        "gain": 0.8
+      }
+    ],
+    "game": [
+      {
+        "clip": "ciclismo-montagna",
+        "start": 0,
+        "rate": 1,
+        "t0": 0,
+        "t1": 3.659,
+        "gain": 1
+      },
+      {
+        "clip": "ciclismo-curva",
+        "start": 0.54,
+        "rate": 1,
+        "t0": 3.659,
+        "t1": 8.049,
+        "gain": 1
+      },
+      {
+        "clip": "ciclismo-cervi",
+        "start": 1,
+        "rate": 1,
+        "t0": 8.049,
+        "t1": 12.439,
+        "gain": 1
+      },
+      {
+        "clip": "ciclismo-montagna",
+        "start": 2,
+        "rate": 0.8,
+        "t0": 12.439,
+        "t1": 16.829,
+        "gain": 1
+      }
+    ],
+    "duration": 20.483,
+    "music": {
+      "seed": 154,
+      "style": "lofi",
+      "bpm": 82,
+      "key": "C",
+      "duration": 20.483,
+      "sections": [
+        {
+          "t": 0,
+          "name": "hook"
+        },
+        {
+          "t": 3.659,
+          "name": "reveal"
+        },
+        {
+          "t": 8.049,
+          "name": "demo"
+        },
+        {
+          "t": 12.439,
+          "name": "wow"
+        },
+        {
+          "t": 16.829,
+          "name": "cta"
+        }
+      ],
+      "hits": [
+        13.902
+      ]
+    }
+  },
+  "clips": [
+    "ciclismo-montagna",
+    "ciclismo-curva",
+    "ciclismo-cervi"
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "day": 5,
+  "feature": "Boxing and the ring invader",
+  "format": "What Happens If?",
+  "title": "What if a fan jumps into the ring?",
+  "goal": "Comedy and shares: the punch line is a real in-game event",
+  "music": {
+    "seed": 55,
+    "style": "trap",
+    "bpm": 142,
+    "key": "Gm"
+  },
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "name": "hook",
+      "clip": "boxe-invasione",
+      "in": 0.6,
+      "beats": 7,
+      "head": [
+        "WHAT IF A FAN",
+        "*JUMPS IN?*"
+      ],
+      "headY": 300,
+      "captions": false,
+      "vo": [
+        "What happens if a fan jumps into the ring?",
+        "Che succede se un tifoso salta sul ring?"
+      ]
+    },
+    {
+      "name": "reveal",
+      "enter": "cut",
+      "clip": "boxe-invasione",
+      "in": 2.4,
+      "beats": 7,
+      "zoom": [
+        1.1,
+        1.2
+      ],
+      "vo": [
+        "He celebrates. He feels like a champion.",
+        "Esulta. Si sente un campione."
+      ]
+    },
+    {
+      "name": "wow",
+      "enter": "zoom",
+      "clip": "boxe-invasione",
+      "hit": 2,
+      "beats": 8,
+      "rate": 0.7,
+      "shake": [
+        2
+      ],
+      "head": [
+        "*BAD*",
+        "IDEA"
+      ],
+      "headBeat": 3,
+      "headY": 300,
+      "headSize": 260,
+      "headSound": "impact_big",
+      "hitMusic": 2,
+      "voDelay": 1.4,
+      "vo": [
+        "Bad idea.",
+        "Pessima idea."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "whip",
+      "clip": "boxe-knockdown",
+      "hit": 5,
+      "beats": 11,
+      "lower": {
+        "small": "DAY 5 · FEATURE",
+        "text": "RINGSIDE CAMERA",
+        "at": 1,
+        "y": 1040
+      },
+      "vo": [
+        "In boxing you film from ringside. Get close, and keep both fighters in frame.",
+        "Nella boxe riprendi da bordo ring. Stringi, e tieni tutti e due i pugili in quadro."
+      ]
+    },
+    {
+      "name": "demo",
+      "enter": "iris",
+      "layout": "phone",
+      "clip": "boxe-phone",
+      "hit": 6,
+      "beats": 10,
+      "head": [
+        "ONE PUNCH.",
+        "*ONE CHANCE.*"
+      ],
+      "headY": 300,
+      "headSize": 150,
+      "vo": [
+        "One punch can end it. Blink, and you miss the shot of the night.",
+        "Un pugno può chiudere tutto. Se sbatti gli occhi perdi la ripresa della serata."
+      ]
+    },
+    {
+      "name": "cta",
+      "enter": "iris",
+      "layout": "end",
+      "clip": "boxe-invasione",
+      "in": 4.5,
+      "beats": 9,
+      "sound": 0,
+      "captions": false,
+      "end": {
+        "ask": [
+          "KEEP FILMING",
+          "OR *CALL SECURITY?*"
+        ],
+        "next": "Day 6: don’t trust the director"
+      },
+      "vo": [
+        "So. Keep filming, or call security?",
+        "Allora. Continui a riprendere, o chiami la sicurezza?"
+      ]
+    }
+  ],
+  "cover": {
+    "clip": "boxe-invasione",
+    "at": 2.2,
+    "lines": [
+      "HE JUMPED",
+      "*IN THE RING*"
+    ],
+    "y": 1060
+  },
+  "caption": {
+    "tiktok": [
+      "He really thought he was the champion 🥊😭 Keep filming or call security?",
+      "Si sentiva davvero il campione 🥊😭 Continui a riprendere o chiami la sicurezza?"
+    ],
+    "instagram": [
+      "Rule number one of boxing: if you’re not a boxer, don’t enter the ring. 🥊\n\nYes, this really happens in Frame It. And you’re the one holding the camera.\n\nDay 5 of ONE DAY. ONE GAME FEATURE.",
+      "Regola numero uno della boxe: se non sei un pugile, non salire sul ring. 🥊\n\nSì, in Frame It succede davvero. E la camera ce l’hai tu.\n\nGiorno 5 di ONE DAY. ONE GAME FEATURE."
+    ],
+    "youtube": [
+      "What if a fan jumps into the boxing ring? 🥊 | Frame It Day 5",
+      "Se un tifoso salta sul ring? 🥊 | Frame It giorno 5"
+    ]
+  },
+  "hashtags": [
+    "#frameit",
+    "#boxing",
+    "#gamingfunny",
+    "#indiegame",
+    "#mobilegame",
+    "#knockout",
+    "#fail",
+    "#gamingshorts"
+  ],
+  "cta": "Comment: keep filming or call security?"
+}
