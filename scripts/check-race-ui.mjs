@@ -46,13 +46,20 @@ try {
         if (surface && occluder && occluder.point.y > surface.point.y + 0.01) roadOcclusions++;
       }
       return { route: CYCLING_ROUTE.id, town: stage.scene.getObjectByName(`cycling-town-${CYCLING_ROUTE.style}`)?.userData.town,
-        roadOcclusions, riverTriangles: triangles(river) + triangles(bank), riverReflection: !!river.material.envMap, options, teams, riders: match.actors.length, colors: new Set(colors).size,
+        roadOcclusions, riverTriangles: triangles(river) + triangles(bank), riverReflection: river.material.envMap ? {
+          mapping: river.material.envMap.mapping, width: river.material.envMap.image.width, height: river.material.envMap.image.height,
+        } : null, options, teams, riders: match.actors.length, colors: new Set(colors).size,
         savedTeams: recorder.clip('race', 0, 0, 1).teams, maxGroundError: Math.max(...match.actors.map(a => Math.abs(a.pos.y - terrainHeight(a.pos.x, a.pos.z) - 0.2))) };
     });
     assert.equal(result.route, route); assert.equal(result.teams, 0); assert.equal(result.riders, 14);
     assert.equal(result.savedTeams, undefined); assert.equal(result.options.length, 3); assert(result.colors >= 10);
     assert(result.maxGroundError < 1e-6); assert.deepEqual(errors, []);
-    assert(result.town && result.riverTriangles < 2000 && !result.riverReflection, 'Missing stage town or expensive river rendering');
+    assert(result.town && result.riverTriangles < 2000, `Missing stage town or expensive river geometry: ${JSON.stringify(result)}`);
+    if (result.riverReflection) {
+      const { CubeUVReflectionMapping } = await import('three');
+      assert.equal(result.riverReflection.mapping, CubeUVReflectionMapping, 'Water reflections must use a precomputed environment map');
+      assert(result.riverReflection.width <= 1024 && result.riverReflection.height <= 1024, 'Water reflection texture exceeds the mobile budget');
+    }
     assert.equal(result.roadOcclusions, 0, 'Terrain surfaces occlude the road on a slope');
     await page.screenshot({ path: `${out}/${route}.png` });
     console.log(`${route}/${result.town}: ${result.colors} jerseys, terrain contact, ${result.riverTriangles} river/bank triangles and WebGL OK`);

@@ -14,7 +14,7 @@ Lingua predefinita inglese, selettore English / Italiano / Español / Français 
 2. Dentro `mobile/`: `npm ci`, `npm run bundle:game`, `npx expo install --check`, `npx expo-doctor`.
 3. Verificare il bundle: `npx expo export --platform android`.
 4. Verificare accesso e progetto: `npx eas-cli@24.11.0 whoami`, `npx eas-cli@24.11.0 project:info`.
-5. AAB: `npm run build:aab`. Profilo `production`, versione app 1.0.17, versionCode incrementato da EAS, firma gestita da EAS.
+5. AAB: `npm run build:aab`. Profilo `production`, versione app 1.0.18, versionCode incrementato da EAS, firma gestita da EAS.
 6. APK installabile per prove su dispositivo: `npx eas-cli@24.11.0 build --platform android --profile preview`.
 
 `scripts/bundle-mobile.mjs` compila il gioco in IIFE e inserisce CSS e JS nell'HTML. Il risultato è `mobile/generated/game.js`, rigenerabile e ignorato da Git. L'hook EAS `eas-build-post-install` installa le dipendenze web dal lockfile e rigenera il gioco sul server prima del bundle nativo.
@@ -27,9 +27,9 @@ Monitor e download: dalla radice `node scripts/watch-aab.mjs BUILD_UUID`. Contro
 
 ## Verifiche locali eseguite
 
-- Test simulazione: tutti e cinque gli sport passano.
+- Test simulazione: tutti e otto gli sport passano.
 - Build web passa.
-- Test delle traduzioni: 355 chiavi in cinque lingue, copertura dei cinque sport, tutorial, allenamento camera, messaggi composti della regia, HUD, album, riepilogo e ponte lingua passano. Inglese predefinito e precedenza URL/preferenza salvata verificati.
+- Test delle traduzioni: 735 chiavi in cinque lingue, copertura dei cinque sport, tutorial, allenamento camera, messaggi composti della regia, HUD, album, riepilogo e ponte lingua passano. Inglese predefinito e precedenza URL/preferenza salvata verificati.
 - Bundle HTML offline provato in browser con viewport mobile: avvio e rendering di ogni sport, ponte cambio sport, pausa/ripresa e conservazione localStorage passano.
 - Gesti touch reali emulati via CDP: pulsante zoom, riepilogo fine partita e ponte Rigioca passano. Una partita chiusa senza punti non crea un nuovo record, come previsto dal gioco.
 - Export Android Metro/Hermes passa.
@@ -38,7 +38,15 @@ Monitor e download: dalla radice `node scripts/watch-aab.mjs BUILD_UUID`. Contro
 
 Queste verifiche non sostituiscono una prova su telefono Android reale della WebView, dei gesti e delle prestazioni. Ora è disponibile un emulatore Android in WSL; la regressione della schermata blu della 1.0.15 e i controlli del nuovo caricamento sono documentati in [android-startup.md](android-startup.md).
 
-`npm audit --omit=dev` segnala 23 voci (7 moderate, 16 high) nella catena Expo/React Native e degli strumenti di build; anche il nuovo wrapper AdMob eredita la segnalazione Expo. Non è stato applicato `npm audit fix --force`: propone downgrade incompatibili con l'SDK selezionato. Verificare gli aggiornamenti upstream prima della pubblicazione definitiva.
+Il controllo del 14 dicembre 2026 con `npm audit` segnala 3 voci moderate nella catena `minimatch` → `@expo/fingerprint` → `expo`. Gli aggiornamenti compatibili hanno eliminato le segnalazioni high e critical. Non è stato applicato `npm audit fix --force`: propone un downgrade di Expo incompatibile con l'SDK selezionato.
+
+## Verifica della release 1.0.18 — 14 dicembre 2026
+
+Passano tutte le 31 verifiche della sessione: i 28 script `check` / `check:*` di `package.json`, il controllo TypeScript, la build web e la generazione del bundle mobile offline. Gli esiti e i log sono conservati localmente in `artifacts/release-2026-12-14/`.
+
+Le prove coprono simulazioni e personaggi degli otto sport, percorsi del ciclismo, regole del basket, animazioni, abbigliamento, animali, tutorial e allenamento camera, lingue, servizi nativi simulati, caricamento offline e salvataggi, layout e comandi touch, giroscopio, carriera, clip, audio, pubblico, scene segrete e difficoltà. I test grafici conclusivi usano Chromium 153 con accelerazione Direct3D11 sulla GPU Intel locale; i primi timeout del browser sono stati ripetuti con questa configurazione. Il controllo del fiume ora verifica la geometria e il budget della mappa d'ambiente precalcolata introdotta dalla grafica di dicembre.
+
+`expo install --check` e l'export Android Metro/Hermes passano con Expo 57.0.34 ed expo-constants 57.0.25. Expo Doctor mantiene il solo avviso documentato sulla dipendenza diretta `@expo/config-plugins`. Le prestazioni su un telefono fisico restano da verificare.
 
 ## Fonti
 
