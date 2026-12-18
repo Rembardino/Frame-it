@@ -397,7 +397,9 @@ export class Director {
     const c = D();
     if (this.stopped) return;
     if (this.pendingDilemma && now >= this.pendingDilemma.at) {
-      if (this.start(this.pendingDilemma.def)) this.dilemmas++;
+      // Scelta qualche secondo fa: il posto adatto (il prato delle mucche) può essere già passato.
+      const { def } = this.pendingDilemma;
+      if ((!def.when || def.when(m)) && this.start(def)) this.dilemmas++;
       this.pendingDilemma = null;
     }
     // Giochi di rete: anche fra un punto e l'altro, quando tutti sono ai posti della battuta (i copioni che cominciano col servizio).

@@ -1,31 +1,12 @@
-/**
- * Gli animali, disegnati con poche forme (stile low-poly come il resto). Ogni specie ha un modello
- * costruito una volta e riusato; zampe e ali si muovono col passo calcolato in sim/fauna.ts.
- */
+/** Animali di scena e stormi. I pool sono riutilizzati anche nei replay. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BODY, type Species } from '../sim/fauna';
 import type { Match } from '../sim/match';
-import {importedAnimal,loadAnimalModels,type AnimalModel} from './animalModels';
+import {makeFlock,importedAnimal,loadAnimalModels,type AnimalModel} from './animalModels';
+import { routePose } from './animalMotion';
 import { SPORT } from '../config';
-import { propObject, withProps, type PropParts } from './props';
-
-/** La mucca modellata in Blender (scripts/blender/country.py: corpo e una zampa), per le fattorie del ciclismo. */
-let cowModel: { body: PropParts; leg: PropParts } | null = null;
-if (SPORT === 'ciclismo') withProps('country', (props) => { if (props.cow && props.cow_leg) cowModel = { body: props.cow, leg: props.cow_leg }; });
-
-/** Holstein: corpo, testa e coda modellati, quattro zampe appese alle anche che seguono il passo. */
-function modelledCow(): View {
-  const root = new THREE.Group(); root.name = 'cow';
-  root.add(propObject(cowModel!.body));
-  const legs: THREE.Object3D[] = [];
-  for (const [x, z] of [[0.55, 0.17], [0.55, -0.17], [-0.58, 0.17], [-0.58, -0.17]]) {
-    const leg = new THREE.Group(); leg.position.set(x, 0.72, z); leg.add(propObject(cowModel!.leg));
-    root.add(leg); legs.push(leg);
-  }
-  root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
-  return { root, legs, wings: [] };
-}
+import { AnimalGround, prepareGround } from './animalGround';
 
 type Part = [THREE.BufferGeometry, number];
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true });
@@ -47,59 +28,11 @@ function mesh(parts: Part[]) {
   return m;
 }
 
-interface View { root: THREE.Group; legs: THREE.Object3D[]; wings: THREE.Object3D[]; knees?: THREE.Object3D[]; tail?: THREE.Object3D; ears?: THREE.Object3D[]; asset?: AnimalModel }
-
-/** A small tricolour trail dog, with a muzzle, floppy ears, paws and a jointed trot rather than four straight sticks. */
-function dog(): View {
-  const root=new THREE.Group();root.name='trail-dog';
-  const tan=0xb8793d,cream=0xf4e9d4,dark=0x302c2c;
-  root.add(mesh([
-    [ball(.30,.145,.12,-.07,.38,0),tan],
-    [ball(.23,.10,.125,-.10,.43,0),dark],
-    [ball(.155,.13,.107,.14,.385,0),cream],
-    [ball(.10,.15,.095,.235,.47,0),tan],
-    [ball(.115,.105,.09,.31,.555,0),tan],
-    [ball(.075,.075,.091,.35,.53,0),cream],
-    [ball(.095,.055,.061,.43,.517,0),cream],
-    [ball(.027,.024,.045,.516,.53,0),dark],
-    [ball(.063,.018,.045,.43,.485,0),0x46302a],
-    [ball(.027,.012,.018,.459,.472,0),0xda8d86],
-    [ball(.029,.012,.012,.35,.604,.072),dark],
-    [ball(.029,.012,.012,.35,.604,-.072),dark],
-    [ball(.012,.014,.011,.365,.575,.081),0x1b1818],
-    [ball(.012,.014,.011,.365,.575,-.081),0x1b1818],
-    [ball(.0035,.004,.003,.369,.580,.09),0xffffff],
-    [ball(.0035,.004,.003,.369,.580,-.09),0xffffff],
-    [new THREE.CylinderGeometry(.092,.085,.035,12).rotateZ(-.28).translate(.235,.465,0),0x287b93],
-    [ball(.012,.019,.014,.285,.442,.071),0xe8bb4f],
-  ]));
-  const ears: THREE.Object3D[]=[];
-  for(const s of [-1,1]){
-    const ear=new THREE.Group();ear.position.set(.285,.604,s*.077);ear.rotation.x=s*.14;
-    ear.add(mesh([[ball(.058,.095,.027,-.015,-.065,s*.012),0x77472f]]));root.add(ear);ears.push(ear);
-  }
-  const legs: THREE.Object3D[]=[],knees: THREE.Object3D[]=[];
-  for(const [x,z] of [[.13,.087],[.13,-.087],[-.26,.087],[-.26,-.087]]){
-    const leg=new THREE.Group();leg.position.set(x,.31,z);
-    leg.add(mesh([[ball(.047,.091,.044,0,-.052,0),x<0?tan:cream]]));
-    const knee=new THREE.Group();knee.position.y=-.14;
-    knee.add(mesh([[stick(.025,.14,0,0,0),cream],[ball(.053,.027,.037,.021,-.143,0),cream]]));
-    leg.add(knee);root.add(leg);legs.push(leg);knees.push(knee);
-  }
-  const tail=new THREE.Group();tail.position.set(-.35,.43,0);tail.rotation.z=-.65;
-  tail.add(mesh([[ball(.12,.035,.037,-.085,.02,0),tan],[ball(.052,.029,.031,-.185,.022,0),cream]]));root.add(tail);
-  return {root,legs,knees,ears,tail,wings:[]};
-}
+interface View { root: THREE.Group; legs: THREE.Object3D[]; asset?: AnimalModel }
 
 /** Quadrupede: corpo, collo e testa, quattro zampe che oscillano. */
 function quadruped(species: Species): View {
-  const P = {
-    deer: { leg: 0.8, neck: 0.55, head: 0.13, color: 0x8a5a36, belly: 0xd9c3a3 },
-    fox: { leg: 0.24, neck: 0.1, head: 0.09, color: 0xd2691e, belly: 0xf3eadb },
-    rabbit: { leg: 0.08, neck: 0.04, head: 0.07, color: 0x9c8b78, belly: 0xe9e2d6 },
-    cow: { leg: 0.72, neck: 0.2, head: 0.2, color: 0xf2f0ea, belly: 0x1d1d1d },
-    dog: { leg: 0.34, neck: 0.15, head: 0.11, color: 0x6b4a2b, belly: 0xd9c3a3 },
-  }[species as 'deer']!;
+  const P = { leg: 0.24, neck: 0.1, head: 0.09, color: 0xd2691e, belly: 0xf3eadb };
   const L = BODY[species].len, y = P.leg + L * 0.17, root = new THREE.Group();
   const front = L * 0.42, headY = y + P.neck + P.head * 0.6;
   const parts: Part[] = [
@@ -107,56 +40,21 @@ function quadruped(species: Species): View {
     [ball(L * 0.38, L * 0.1, L * 0.12, 0, y - L * 0.08, 0), P.belly],
     [stick(L * 0.07, P.neck + 0.05, front, headY - P.head * 0.4, 0, 0.5), P.color],
     [ball(P.head * 1.6, P.head, P.head, front + P.head, headY, 0), P.color],
-    [ball(P.head * 0.6, P.head * 0.55, P.head * 0.55, front + P.head * 2.4, headY - P.head * 0.3, 0), species === 'cow' ? 0xd99a8a : 0x2a2420],
+    [ball(P.head * 0.6, P.head * 0.55, P.head * 0.55, front + P.head * 2.4, headY - P.head * 0.3, 0), 0x2a2420],
   ];
-  if (species === 'cow') {
-    // Macchie nere sul mantello bianco, corna.
-    for (const [x, z] of [[-0.3, 0.3], [0.25, -0.33], [-0.55, -0.2], [0.5, 0.2]]) parts.push([ball(L * 0.13, L * 0.12, 0.08, x, y + 0.05, z), 0x1d1d1d]);
-    for (const s of [-1, 1]) parts.push([stick(0.03, 0.18, front + P.head, headY + P.head, s * 0.12, s * 0.9), 0xe8e0c8]);
-  }
-  if (species === 'deer') for (const s of [-1, 1]) {
-    parts.push([stick(0.025, 0.42, front + P.head * 0.7, headY + 0.45, s * 0.08, -s * 0.3), 0x6b5134]);
-    parts.push([stick(0.02, 0.22, front + P.head * 0.9, headY + 0.35, s * 0.15, s * 0.8), 0x6b5134]);
-  }
-  if (species === 'rabbit' || species === 'fox' || species === 'dog') for (const s of [-1, 1]) {
-    const ear = species === 'rabbit' ? 0.12 : 0.06;
+  for (const s of [-1, 1]) {
+    const ear = 0.06;
     parts.push([ball(0.02, ear, 0.03, front + P.head * 0.6, headY + P.head + ear * 0.7, s * P.head * 0.5), P.color]);
   }
-  // Coda: folta per la volpe (con la punta bianca), un ciuffo per gli altri.
-  if (species === 'fox') { parts.push([ball(0.22, 0.07, 0.07, -L * 0.62, y, 0), P.color], [ball(0.07, 0.05, 0.05, -L * 0.82, y - 0.02, 0), 0xf3eadb]); }
-  else parts.push([ball(L * 0.06, L * 0.05, L * 0.05, -L * 0.5, y + L * 0.06, 0), species === 'deer' || species === 'rabbit' ? 0xf3eadb : P.color]);
+  parts.push([ball(0.22, 0.07, 0.07, -L * 0.62, y, 0), P.color], [ball(0.07, 0.05, 0.05, -L * 0.82, y - 0.02, 0), 0xf3eadb]);
   root.add(mesh(parts));
   const legs: THREE.Object3D[] = [];
   for (const [x, z] of [[L * 0.3, L * 0.1], [L * 0.3, -L * 0.1], [-L * 0.3, L * 0.1], [-L * 0.3, -L * 0.1]]) {
     const leg = new THREE.Group(); leg.position.set(x, P.leg, z);
-    leg.add(mesh([[stick(L * 0.045, P.leg, 0, 0, 0), species === 'cow' ? 0xf2f0ea : P.color], [ball(L * 0.04, 0.025, L * 0.04, 0, -P.leg + 0.02, 0), 0x2a2420]]));
+    leg.add(mesh([[stick(L * 0.045, P.leg, 0, 0, 0), P.color], [ball(L * 0.04, 0.025, L * 0.04, 0, -P.leg + 0.02, 0), 0x2a2420]]));
     root.add(leg); legs.push(leg);
   }
-  return { root, legs, wings: [] };
-}
-
-/** Uccello: corpo, testa col becco, due ali che battono. */
-function bird(species: Species): View {
-  const P = {
-    birds: { body: 0x2b2b30, wing: 0x1e1e22, head: 0x2b2b30, beak: 0xd8a33a, span: 0.5 },
-    duck: { body: 0x8a6a4a, wing: 0x6b5236, head: 0x2f6b3a, beak: 0xe0a92a, span: 0.8 },
-    gull: { body: 0xf4f4f2, wing: 0xb8bec6, head: 0xf4f4f2, beak: 0xe8c23a, span: 1.2 },
-    eagle: { body: 0x5b3b22, wing: 0x4a2f1a, head: 0xf2efe6, beak: 0xe8c23a, span: 2 },
-  }[species as 'birds']!;
-  const L = BODY[species].len, root = new THREE.Group();
-  root.add(mesh([
-    [ball(L * 0.5, L * 0.2, L * 0.2, 0, 0, 0), P.body],
-    [ball(L * 0.17, L * 0.16, L * 0.16, L * 0.48, L * 0.08, 0), P.head],
-    [new THREE.ConeGeometry(L * 0.05, L * 0.18, 5).rotateZ(-Math.PI / 2).translate(L * 0.7, L * 0.06, 0), P.beak],
-    [new THREE.BoxGeometry(L * 0.3, 0.01, L * 0.25).translate(-L * 0.55, 0, 0), P.wing],
-  ]));
-  const wings: THREE.Object3D[] = [];
-  for (const s of [-1, 1]) {
-    const wing = new THREE.Group();
-    wing.add(mesh([[new THREE.BoxGeometry(L * 0.45, 0.012, P.span / 2).translate(0, 0, s * P.span / 4), P.wing]]));
-    root.add(wing); wings.push(wing);
-  }
-  return { root, legs: [], wings };
+  return { root, legs };
 }
 
 /** Delfino o balena: corpo affusolato, pinna dorsale, coda. */
@@ -170,10 +68,14 @@ function swimmer(species: Species): View {
     [ball(L * 0.08, L * 0.03, L * 0.04, L * 0.52, -L * 0.02, 0), dark],
     ...(whale ? [-1, 1].map((s): Part => [new THREE.BoxGeometry(L * 0.18, 0.15, L * 0.06).translate(L * 0.15, -L * 0.07, s * L * 0.13), dark]) : []),
   ]));
-  return { root, legs: [], wings: [] };
+  return { root, legs: [] };
 }
 
 export class FaunaViews {
+  private ground = new WeakMap<object,AnimalGround>();
+  private groundReady = false;
+  private flock?: ReturnType<typeof makeFlock>;
+  private transform = new THREE.Object3D();
   private pools = new Map<Species, View[]>();
   readonly ready=loadAnimalModels();
 
@@ -184,14 +86,10 @@ export class FaunaViews {
     this.pools.set(species, pool);
     const k = used.get(species) ?? 0;
     used.set(species, k + 1);
-    const asset=(!pool[k]||!pool[k].asset)?importedAnimal(species):undefined;
-    if (!pool[k]||asset) {
-      const b = BODY[species];
-      if(pool[k]){
-        this.scene.remove(pool[k].root);
-        pool[k].root.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
-      }
-      const v: View = asset?{root:asset.root,legs:[],wings:[],asset}:species==='dog'?dog():species==='cow'&&cowModel?modelledCow():b.fly ? bird(species) : b.swim ? swimmer(species) : quadruped(species);
+    if (!pool[k]) {
+      const asset = importedAnimal(species);
+      const v = asset ? { root: asset.root, legs: [], asset } : BODY[species].swim ? swimmer(species) : species === 'fox' ? quadruped(species) : undefined;
+      if (!v) { used.set(species,k); return; }
       v.root.rotation.order = 'YXZ';
       this.scene.add(v.root);
       pool[k] = v;
@@ -202,30 +100,72 @@ export class FaunaViews {
 
   update(match: Match) {
     const used = new Map<Species, number>(), fauna = match.fauna, time = match.time;
-    for (const a of fauna.list) for (let i = 0; i < a.n; i++) {
-      const p = fauna.at(a, i, time);
-      if (!p.visible) continue;
-      const v = this.take(a.species, used), b = BODY[a.species];
-      v.root.position.copy(p.pos);
-      // Chi vola o nuota alza e abbassa il muso seguendo il moto.
-      const q = fauna.at(a, i, time + 0.08).pos, moving = q.distanceTo(p.pos) > 0.01;
-      const pitch = b.fly || b.swim ? Math.atan2(q.y - p.pos.y, Math.max(0.01, Math.hypot(q.x - p.pos.x, q.z - p.pos.z))) : 0;
-      v.root.rotation.set(0, -p.heading, THREE.MathUtils.clamp(pitch, -1.2, 1.2));
-      if(v.asset){v.asset.sample(time-a.t0+i*.37,p.gait,moving,p.pos.y>.4&&moving);continue;}
-      const phase = p.gait * Math.PI * 2;
-      const hop = a.species === 'rabbit';
-      // Zampe: oscillano solo quando l'animale cammina (da fermo stanno dritte).
-      v.legs.forEach((leg, k) => { leg.rotation.z = moving ? Math.sin(phase + (hop ? (k < 2 ? 0 : 1) : [0, Math.PI, Math.PI, 0][k])) * 0.5 : 0; });
-      if(v.knees){
-        v.knees.forEach((knee,k)=>{knee.rotation.z=moving?Math.max(0,Math.sin(phase+[0,Math.PI,Math.PI,0][k]))*.85:0;});
-        v.tail!.rotation.y=Math.sin(time*(moving?9:5)+i)*.28;
-        v.ears!.forEach((ear,k)=>{ear.rotation.z=moving?Math.sin(phase+k*.2)*.11:0;});
+    if (!this.groundReady) { this.groundReady = true; prepareGround(this.scene); }
+    if(this.flock)this.flock.mesh.visible=false;
+    for (const a of fauna.list) {
+      if(a.species==='birds'){
+        if(time<a.t0 || time>fauna.end(a))continue;
+        if(!this.flock || this.flock.mesh.instanceMatrix.count<a.n){
+          if(this.flock){this.scene.remove(this.flock.mesh);this.flock.mesh.dispose();this.flock.mesh.material.dispose();}
+          this.flock=makeFlock(Math.max(22,a.n));
+          if(!this.flock)continue;
+          this.scene.add(this.flock.mesh);
+        }
+        const {mesh,clock}=this.flock;
+        const p=fauna.at(a,0,time),pose=routePose(fauna,a,0,time,p.gait);
+        this.transform.rotation.set(0,-pose.heading,pose.pitch,'YXZ');
+        for(let i=0;i<a.n;i++){
+          this.transform.position.copy(i?fauna.at(a,i,time).pos:p.pos);
+          this.transform.updateMatrix();
+          mesh.setMatrixAt(i,this.transform.matrix);
+        }
+        clock.value=time-a.t0;
+        mesh.count=a.n;
+        mesh.visible=mesh.instanceMatrix.needsUpdate=true;
+        continue;
       }
-      if (hop || (!b.fly && !b.swim && a.species !== 'cow')) v.root.position.y += Math.abs(Math.sin(phase)) * b.h * (hop ? 0.25 : 0.04);
-      // Ali: battono in volo (l'aquila plana), chiuse sull'acqua.
-      const flying = p.pos.y > 0.4 && moving; // posato (sulla testa di uno spettatore): ali chiuse
-      const flap = !flying ? 0.1 : a.species === 'eagle' ? 0.15 * Math.sin(time * 2 + i) + 0.1 : Math.sin(time * (a.species === 'gull' ? 7 : 13) + i * 1.7) * 0.7;
-      v.wings.forEach((w, k) => { w.rotation.x = (k ? -1 : 1) * flap; w.scale.z = flying ? 1 : 0.35; });
+      for (let i = 0; i < a.n; i++) {
+        const p = fauna.at(a,i,time);
+        if (!p.visible) continue;
+        const v = this.take(a.species,used);
+        if (!v) continue;
+        v.root.position.copy(p.pos);
+        if (!v.asset) {
+          const q = fauna.at(a,i,time+.08).pos, moving = q.distanceTo(p.pos)>.01;
+          const pitch = BODY[a.species].swim ? Math.atan2(q.y-p.pos.y,Math.max(.01,Math.hypot(q.x-p.pos.x,q.z-p.pos.z))) : 0;
+          v.root.rotation.set(0,-p.heading,THREE.MathUtils.clamp(pitch,-1.2,1.2));
+          const phase = p.gait*Math.PI*2;
+          v.legs.forEach((leg,k)=>{ leg.rotation.z = moving ? Math.sin(phase+[0,Math.PI,Math.PI,0][k])*.5 : 0; });
+          if (a.species==='fox') v.root.position.y += Math.abs(Math.sin(phase))*BODY.fox.h*.04;
+          continue;
+        }
+        const t=time-a.t0, pose=routePose(fauna,a,i,time,p.gait);
+        let flight=pose.flight, brake=0, bank=0;
+        if (a.species==='gull') {
+          const stop=a.keys.findIndex((key,k)=>k>0 && key.p.distanceTo(a.keys[k-1].p)<.01);
+          if (stop>0) {
+            const land=a.keys[stop-1].t,leave=a.keys[stop].t;
+            flight=1-THREE.MathUtils.smoothstep(t,land-.28,land);
+            if (stop<a.keys.length-1) flight+=THREE.MathUtils.smoothstep(t,leave,leave+.28);
+            // La chiave indica 1,92 m nominali. In posa d'attesa i capelli dello
+            // spettatore arrivano circa 7 cm più in basso del riferimento.
+            if (stop<a.keys.length-1) v.root.position.y-=.07*(1-flight);
+            if (t<=land) brake=THREE.MathUtils.smoothstep(t,land-.55,land-.20)*flight;
+          }
+        } else if (a.species==='eagle') {
+          const turn=routePose(fauna,a,i,time+.5,p.gait).heading-routePose(fauna,a,i,time-.5,p.gait).heading;
+          bank=.41*Math.sin(turn)+.042*Math.sin(2*t);
+        }
+        v.root.rotation.set(bank,-pose.heading,pose.pitch*flight*(1-brake)+brake*.13);
+        // Il cane delle tribune segue invece la quota del corridoio.
+        let ground;
+        if (SPORT==='ciclismo' && (a.species==='cow' || a.species==='deer' || (a.species==='dog' && a.keys.length===3)) && match.sportSimulation) {
+          ground=this.ground.get(a);
+          if (!ground) this.ground.set(a,ground=new AnimalGround(this.scene,a.keys));
+          ground.align(v.root,pose.heading);
+        }
+        v.asset.sample(t,pose.cycle,pose.move>0,flight>0,pose.speed,pose.move,i,flight,brake,ground,pose.graze);
+      }
     }
     for (const [species, pool] of this.pools) pool.forEach((v, k) => { if (k >= (used.get(species) ?? 0)) v.root.visible = false; });
   }

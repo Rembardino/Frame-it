@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CONFIG, SPORT } from '../config';
 import type { Actor } from '../sim/match';
 import { bicycle, golfBag, golfClub, quietSign, racket, ringBox, yellowCard } from './equipment';
+import type { riding } from '../animation/motion';
 import { riderKit } from './cyclingKit';
 
 export interface Athlete {
@@ -13,7 +14,8 @@ export interface Athlete {
   mouth: THREE.Mesh;
   ring?: THREE.Group; sparkle?: THREE.Sprite;
   card?: THREE.Mesh;
-  bike?: { group: THREE.Group; crank: THREE.Object3D };
+  ride?: ReturnType<typeof riding>;
+  bike?: ReturnType<typeof bicycle>;
 }
 const mouthGeometry=new THREE.SphereGeometry(1,10,6).scale(.008,.006,.021);
 const mouthMaterial=new THREE.MeshStandardMaterial({color:0x4a1d1f,roughness:.7});
@@ -42,5 +44,5 @@ export function createAthlete(actor: Actor): Athlete {
   if(ring)armR.wrist.add(ring.group);
   return{body,torso,head,legL:left.root,legR:right.root,kneeL:left.knee,kneeR:right.knee,
     armL:armL.root,armR:armR.root,elbowL:armL.elbow,elbowR:armR.elbow,wristL:armL.wrist,wristR:armR.wrist,mouth,
-    bike:SPORT==='ciclismo'&&player?bicycle(team.shirt):undefined,ring:ring?.group,sparkle:ring?.sparkle,card};
+    bike:SPORT==='ciclismo'&&player?bicycle(team.shirt,actor.id):undefined,ring:ring?.group,sparkle:ring?.sparkle,card};
 }

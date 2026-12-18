@@ -8,10 +8,10 @@ import * as THREE from 'three';
 import { CONFIG } from '../../config';
 import type { Actor, Match } from '../match';
 import type { Effect, SportAction, SportSimulation } from './types';
-import { BENDS, BRIDGE_S, FINISH_S, LENGTH, ROAD_HALF, SUMMIT_S, VILLAGE, WOODS, roadAt, roadCurve, roadDir, roadGrade, terrainHeight } from './cyclingRoute';
+import { BENDS, BRIDGE_S, FINISH_S, LENGTH, ROAD_HALF, SUMMIT_S, VILLAGE, roadAt, roadCurve, roadDir, roadGrade, terrainHeight } from './cyclingRoute';
 import { riderName } from './cyclingRiders';
 import { standardRoute, type Key, type Species } from '../fauna';
-import { inside } from './shapes';
+import { meadowAt } from './cyclingMeadows';
 import { t } from '../../i18n';
 
 const C = () => CONFIG.cycling;
@@ -64,7 +64,8 @@ export class CyclingSimulation implements SportSimulation {
     return at - lead > 0 ? at - lead : Infinity;
   }
   get inVillage() { return this.packS > VILLAGE[0] && this.packS < VILLAGE[1] - 60; }
-  get nearWoods() { const p = roadAt(this.packS + 80); return WOODS.some((w) => inside(w, p.x + 40, p.z) || inside(w, p.x - 40, p.z) || inside(w, p.x, p.z + 40) || inside(w, p.x, p.z - 40)); }
+  get nearWoods() { return !!meadowAt('peek', this.packS); }
+  get nearPasture() { return !!meadowAt('graze', this.packS); }
   get finished() { return this.winner !== null; }
 
   drives(a: Actor) { return this.riders.some((r) => r.a === a); }
@@ -303,8 +304,11 @@ export class CyclingSimulation implements SportSimulation {
   }
 
   animalRoute(route: string, species: Species): Key[] {
-    const s = this.packS + (species === 'dog' ? 55 : 90), half = route === 'graze' ? ROAD_HALF + 20 : ROAD_HALF + 1;
-    return standardRoute(route, roadAt(s), roadDir(s), half).map(key => ({ ...key, p: key.p.clone().setY(key.p.y + terrainHeight(key.p.x, key.p.z)) }));
+    // L'evento è scelto un istante prima: il gruppo può aver appena superato l'inizio del prato.
+    const spot = route === 'graze' || route === 'peek' ? meadowAt(route, this.packS) ?? meadowAt(route, this.packS - 2) : undefined;
+    if (!spot && (route === 'graze' || route === 'peek')) return [];
+    const s = spot?.s ?? this.packS + (species === 'dog' ? 55 : 90), half = route === 'graze' ? ROAD_HALF + 20 : ROAD_HALF + 1;
+    return standardRoute(route, roadAt(s), roadDir(s), half, spot?.side).map(key => ({ ...key, p: key.p.clone().setY(key.p.y + terrainHeight(key.p.x, key.p.z)) }));
   }
 
   private effect(kind: Effect['kind'], at: THREE.Vector3) {

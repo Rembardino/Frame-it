@@ -1,13 +1,10 @@
-# Nuovi animali e varianti della tennista
+# Animali e varianti della tennista
 
-I quattro archivi forniti in `Downloads/new_animals` sono stati esaminati senza modificare gli originali. L'inventario completo è in `artifacts/animals/inventory.json`; le scelte e le dimensioni finali sono in [animal-asset-audit.json](animal-asset-audit.json).
+Per rigenerare cane da pastore, mucca, lepre, rondine e gabbiano eseguire `npm run animals:model`. Per una sola specie usare ad esempio `npm run animals:model -- dog`. Lo script `scripts/prepare-animals.mjs` avvia Blender 5.3 con `scripts/blender/animals.py`, ritaglia i campioni di `scripts/blender/animals.webp` e scrive i GLB in `src/assets/animals/`. Impostare `BLENDER` se l'eseguibile è in un'altra cartella.
 
-- Da `eagle.zip` viene usata l'aquila con scheletro e animazione del volo: circa 4.500 triangoli e 375 KiB dopo l'ottimizzazione.
-- Dal pacchetto grande viene estratto il lupo animato, adattato a un cane da sentiero con muso e coda più compatti e collare. Conserva l'andatura originale, usa la texture del pelo fornita e pesa circa 561 KiB. La colorazione rossa/nera della scena dimostrativa era vernice sui vertici: è stata rimossa dal modello usato nel gioco.
-- La seconda aquila è stata convertita e conservata come alternativa in `artifacts/animals/eagle-alternative.glb`.
-- Il rinoceronte non viene incluso: non ci sono eventi che lo usano. Gli altri animali del grande pacchetto sono un'unica scena statica; non vengono caricati nel gioco perché non hanno animazioni separate utilizzabili.
+Il gioco carica cane e gabbiano per le sorprese in tribuna. Il ciclismo aggiunge mucca, cervo, rondine e aquila. Il golf aggiunge lepre, cervo, rondine e anatra. Le pose dipendono dalle tappe del percorso, dalla distanza e dal tempo della simulazione, anche durante il replay.
 
-Gli asset attivi sono `src/assets/animals/eagle.glb` e `src/assets/animals/husky.glb`. `scripts/prepare-animal-models.mjs` genera i modelli ottimizzati dai sorgenti estratti e convertiti. Le animazioni vengono campionate dalla distanza percorsa e dal tempo assoluto della simulazione, così un replay o un salto temporale riproducono la stessa posa. La schermata iniziale aspetta anche il caricamento di questi modelli, inclusi nel bundle offline.
+L'aquila conserva il modello originale di `eagle.zip` e alterna planata, virata e battito. Il convertitore delle aquile è `scripts/prepare-animal-models.mjs`. Per cervo e anatra vedere [Animali del golf](golf-animals.md).
 
 La tennista usa sei varianti dello stesso modello importato: capelli lunghi con visiera, caschetto, taglio corto, chignon, coda e riga laterale. Cambiano anche colore dei capelli, carnagione e proporzioni del viso. Le geometrie vengono conservate in cache; ossa, snodi e animazioni originali rimangono disponibili. Il campo `appearance`, già registrato nelle clip, seleziona anche la variante durante il replay. Le varianti sono usate anche dalla golfista e dagli altri personaggi che condividono il modello Carol.
 

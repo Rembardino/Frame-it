@@ -6,7 +6,10 @@
  * Nelle curve sventolano bandiere e dai distinti partono i flash delle macchine fotografiche, più fitti nei momenti caldi.
  */
 import * as THREE from 'three';
-import { CONFIG } from '../config';
+import { operatorSeats } from './footballStands';
+import { ringsideStaff } from './boxingRing';
+import { seatBatches } from './supporters';
+import { CONFIG, SPORT } from '../config';
 import type { SeatRow } from './stage';
 import { radialTexture } from './stage';
 import { createCrowdHumans } from './characters';
@@ -66,7 +69,8 @@ const FLASHES = 48;
 /** Scala del tifoso: il modello è alto ~0,85 m, moltiplicato arriva a una persona vera; da seduto si abbassa. */
 const SCALE = 1.5;
 /** Pubblico in piedi visto da vicino (bordo strada): circa 1,85 m, accanto ad atleti e spettatori veri di ~2 m. */
-const STANDING = 1.45;
+const STANDING = 1.39;
+const ROADSIDE = [0xf34a32, 0x228be3, 0xffc736, 0x1ac4ae, 0xf6f5eb];
 /** Raggio (m) entro cui una scenetta fa girare i vicini, e quanto possono ruotare il busto (rad). */
 const SPOT_RADIUS = 4.5;
 const SPOT_TURN = 1.25;
@@ -105,32 +109,40 @@ export class Crowd {
     const shirts: number[] = [];
     const flagColors: number[] = [];
     const flagFans: number[] = [];
-    for (const row of rows) {
+    const stadium = ['calcio','basket','tennis','pallavolo','boxe'].includes(SPORT);
+    let seed = 19871;
+    const random = stadium ? () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296 : Math.random;
+    for (const row of SPORT === 'calcio' ? rows.concat(operatorSeats()) : rows) {
       const len = row.from.distanceTo(row.to);
       const n = Math.max(1, Math.floor(len / (CONFIG.crowd.spacing * (row.standing ? 1.3 : 1))));
       // I vuoti si raggruppano: qualche posto libero vicino a un altro, non un rumore uniforme.
-      let empty = 0;
+      let empty = 0, group = 0, club = -1;
       for (let i = 0; i <= n; i++) {
         if (empty > 0) { empty--; continue; }
-        if (Math.random() > CONFIG.crowd.fill) { empty = Math.random() < 0.4 ? 1 + Math.floor(Math.random() * 3) : 0; continue; }
+        if (random() > (SPORT === 'boxe' ? .98 : CONFIG.crowd.fill)) { empty = random() < 0.4 ? 1 + Math.floor(random() * 3) : 0; continue; }
         const pos = new THREE.Vector3().lerpVectors(row.from, row.to, i / n);
         // Le curve tifano soprattutto una squadra, la tribuna è mista.
-        const team = row.team >= 0 && Math.random() < 0.75 ? row.team : Math.random() < 0.5 ? (Math.random() < 0.5 ? 0 : 1) : -1;
+        if (stadium && --group <= 0) {
+          group = 2 + Math.floor(random()*5);
+          club = row.team >= 0 ? row.team : random() < .58 ? 0 : 1;
+        }
+        const team = stadium && random() < .77 ? club : row.team >= 0 && random() < 0.75 ? row.team : random() < 0.5 ? (random() < 0.5 ? 0 : 1) : -1;
         const curve = row.team >= 0;
-        const flag = (curve && Math.random() < 0.12) || (!curve && team >= 0 && Math.random() < 0.02);
-        const style = Math.random();
+        const flag = SPORT !== 'boxe' && ((curve && random() < 0.12) || (!curve && team >= 0 && random() < 0.02));
+        const style = random();
         this.fans.push({
-          x: pos.x + (Math.random() - 0.5) * 0.2, y: pos.y, z: pos.z, facing: row.facing,
-          phase: Math.random() * 10, energy: 0.5 + Math.random() * 0.5, pointer: Math.random() < 0.75,
-          wide: 0.86 + Math.random() * 0.3, tall: 0.9 + Math.random() * 0.2,
+          x: pos.x + (random() - .5) * (stadium ? .27 : .2), y: pos.y,
+          z: pos.z + (stadium ? (random()-.5)*.24 : 0), facing: row.facing + (stadium ? (random()-.5)*.31 : 0),
+          phase: random() * 10, energy: 0.5 + random() * 0.5, pointer: random() < 0.75,
+          wide: 0.86 + random() * 0.3, tall: 0.9 + random() * 0.2,
           // Nelle curve si sta in piedi quasi sempre; in tribuna ci si alza solo per le occasioni.
-          standAt: row.standing ? -1 : curve ? Math.random() * 0.35 : 0.2 + Math.random() * 0.75,
+          standAt: row.standing ? -1 : curve ? random() * 0.35 : 0.2 + random() * 0.75,
           stand: 0, flag: flag ? flagFans.length : -1, size: row.standing ? STANDING : 1,
-          style: style < 0.36 ? 0 : style < 0.56 ? 1 : style < 0.84 ? 2 : 3, side: Math.random() < 0.7 ? 2 : 3,
+          style: style < 0.36 ? 0 : style < 0.56 ? 1 : style < 0.84 ? 2 : 3, side: random() < 0.7 ? 2 : 3,
           arm: 0, clap: 0, turn: 0, aim: 0, fx: Math.cos(row.facing), fz: -Math.sin(row.facing),
         });
         if (flag) { flagFans.push(this.fans.length - 1); flagColors.push(team >= 0 ? CONFIG.teams[team].shirt : 0xffffff); }
-        shirts.push(team >= 0 && Math.random() < 0.7 ? CONFIG.teams[team].shirt : NEUTRAL[Math.floor(Math.random() * NEUTRAL.length)]);
+        shirts.push(row.standing ? ROADSIDE[this.fans.length % ROADSIDE.length] : team >= 0 && random() < (stadium ? .81 : .7) ? CONFIG.teams[team].shirt : NEUTRAL[Math.floor(random() * NEUTRAL.length)]);
       }
     }
     for (const f of this.fans) f.stand = f.standAt < 0.1 ? 1 : 0;
@@ -156,8 +168,10 @@ export class Crowd {
     // I tifosi saltano: evito che il culling li faccia sparire ai bordi.
     for (const mesh of [this.phones, this.flagPoles, this.flagCloth, this.flashes]) mesh.frustumCulled = false;
     scene.add(this.phones, this.flagPoles, this.flagCloth, this.flashes);
-    this.ready = createCrowdHumans(count, shirts).then(({ meshes, fanState, hand }) => {
-      for (const mesh of meshes) { mesh.instanceMatrix = this.matrices; scene.add(mesh); }
+    this.ready = createCrowdHumans(count, shirts).then(({ meshes, fanState, hand, looks, press }) => {
+      if (press && looks) ringsideStaff(scene, meshes, press, looks);
+      for (const mesh of meshes) { if (!looks) mesh.instanceMatrix = this.matrices; scene.add(mesh); }
+      if (looks) seatBatches(scene, meshes, this.matrices, fanState, looks);
       this.phones.geometry.translate(hand.x + 0.02, hand.y + 0.03, hand.z);
       this.fanState = fanState;
       this.update(0, { excitement: 0, hot: { x: 0, level: 0 }, lookUp: 0 });
@@ -173,12 +187,13 @@ export class Crowd {
     this.updateWave(dt, s.excitement);
     // Guardare in alto = sporgersi indietro (il corpo guarda verso +x locale).
     this.lean.setFromAxisAngle(this.zAxis, 0.42 * look);
-    const showPhones = this.phones.visible = look > 0.05;
+    const showPhones = this.phones.visible = look > 0.05 || SPORT === 'boxe';
     const flagPos = this.flagPoles.visible;
     // dt = 0 (fotogramma fermo per una miniatura): tutto va subito a destinazione.
     const k = dt > 0 ? 1 - Math.exp(-dt * 3.5) : 1, kArm = dt > 0 ? 1 - Math.exp(-dt * 9) : 1;
     const spots = s.spots ?? [], focus = s.focus;
     const matrices = this.matrices.array as Float32Array, states = this.fanState?.array as Float32Array | undefined;
+    let phones = 0;
     this.frame++;
     for (let i = 0; i < this.fans.length; i++) {
       const f = this.fans[i];
@@ -204,20 +219,21 @@ export class Crowd {
       f.turn += (THREE.MathUtils.clamp(lookAt, -limit, limit) * (react > 0 ? 1 : 0.7) * (1 - look) - f.turn) * k;
 
       const drive = excite * f.energy;
-      const standTarget = excite > f.standAt || wave > 0.3 || look > 0.3 || (react > 0.35 && behind && f.energy > 0.62) ? 1 : 0;
+      const filming = SPORT === 'boxe' && f.side === 2 && f.pointer && f.energy > .916 && look <= .05;
+      const standTarget = filming || excite > f.standAt || wave > 0.3 || look > 0.3 || (react > 0.35 && behind && f.energy > 0.62) ? 1 : 0;
       f.stand += (standTarget - f.stand) * k;
       const stand = f.stand;
       // Braccia: chi indica il cielo, la cresta dell'ola, e nei momenti caldi ognuno a modo suo (a turno, non tutti insieme).
       // (I seni si calcolano solo per chi si sta muovendo davvero: il pubblico tranquillo costa quasi niente.)
       const turnUp = drive > 0.85 || (drive > 0.42 && Math.sin(t * 1.3 + f.phase * 2.1) > -0.3);
-      const oneArm = look > 0.05 ? f.pointer : f.style === 1 && wave <= 0.6;
-      const armTarget = gap ? 0 : look > 0.05 ? (f.pointer ? 1 : 0) : wave > 0.6 ? 1
+      const oneArm = filming || (look > 0.05 ? f.pointer : f.style === 1 && wave <= 0.6);
+      const armTarget = gap ? 0 : filming ? 1 : look > 0.05 ? (f.pointer ? 1 : 0) : wave > 0.6 ? 1
         : turnUp && drive > (f.style === 2 ? 0.85 : f.style === 1 ? 0.42 : 0.5) ? 1 : 0;
       const clapTarget = gap || look > 0.05 ? 0 : Math.max(react > 0.15 ? react : 0, drive > 0.22 && !armTarget ? Math.min(1, drive * 1.6) : 0);
       f.arm += (armTarget - f.arm) * kArm;
       f.clap += (clapTarget - f.clap) * kArm;
       const beat = f.arm > 0.01 || drive > 0.01 ? Math.sin(t * 9 + f.phase) : 0;
-      const pump = look > 0.05 ? 1 : 0.84 + 0.16 * beat;
+      const pump = filming || look > 0.05 ? 1 : 0.84 + 0.16 * beat;
       const clap = f.clap > 0.01 ? f.clap * (0.62 + 0.38 * Math.abs(Math.sin(t * (4.2 + f.energy * 1.6) + f.phase))) : 0;
       if (states) {
         const o = i * 4;
@@ -237,7 +253,7 @@ export class Crowd {
       // Applausi/esultanza: oscillazione laterale del busto quando si esulta.
       const sway = excite * stand > 0.05 ? Math.sin(t * 7 + f.phase) * 0.08 * excite * stand : 0;
       const wide = gap ? 0 : f.wide * SCALE * f.size, tall = gap ? 0 : f.tall * SCALE * f.size;
-      if (look === 0 && Math.abs(sway) < 0.004 && f.flag < 0) {
+      if (!filming && look === 0 && Math.abs(sway) < 0.004 && f.flag < 0) {
         // Caso più comune (tifoso tranquillo): sola rotazione attorno alla verticale, matrice scritta a mano.
         const o = i * 16, c = Math.cos(f.facing + f.turn), sn = Math.sin(f.facing + f.turn);
         matrices[o] = c * wide; matrices[o + 1] = 0; matrices[o + 2] = -sn * wide; matrices[o + 3] = 0;
@@ -250,7 +266,10 @@ export class Crowd {
       this.q.setFromAxisAngle(this.yAxis, f.facing + f.turn).multiply(this.lean).multiply(this.tilt);
       this.m.compose(this.p, this.q, this.s.set(wide, tall, wide));
       this.m.toArray(matrices, i * 16);
-      if (showPhones) this.phones.setMatrixAt(i, f.pointer && f.side === 2 && !gap ? this.m : this.m.compose(this.p, this.q, this.zero));
+      if (showPhones) {
+        if (SPORT !== 'boxe') this.phones.setMatrixAt(i, f.pointer && f.side === 2 && !gap ? this.m : this.m.compose(this.p, this.q, this.zero));
+        else if ((filming || look > .05) && f.pointer && f.side === 2 && !gap) this.phones.setMatrixAt(phones++, this.m);
+      }
       if (flagPos && f.flag >= 0) {
         // La bandiera parte dalla mano e ondeggia; da seduti la si tiene più bassa.
         const swing = Math.sin(t * 2.6 + f.phase) * (0.15 + excite * 0.3);
@@ -264,7 +283,10 @@ export class Crowd {
     }
     this.matrices.needsUpdate = true;
     if (this.fanState) this.fanState.needsUpdate = true;
-    if (showPhones) this.phones.instanceMatrix.needsUpdate = true;
+    if (showPhones) {
+      if (SPORT === 'boxe') this.phones.count = phones;
+      this.phones.instanceMatrix.needsUpdate = true;
+    }
     if (flagPos) this.flagPoles.instanceMatrix.needsUpdate = true;
     this.updateFlashes(dt, s.excitement + s.hot.level * 0.5);
   }

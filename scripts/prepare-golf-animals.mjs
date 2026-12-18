@@ -1,4 +1,5 @@
 // Extract duck-animation.zip and the nested deer source.zip into artifacts/golf-animals/{duck,deer} before running.
+import {prepareDeer} from './prepare-deer.mjs';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
 import {NodeIO} from '@gltf-transform/core';
@@ -20,5 +21,5 @@ const model=await new FBXLoader(manager).loadAsync(path);
 const meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o);});for(const o of meshes){if(!o.isMesh)continue;for(const mat of Array.isArray(o.material)?o.material:[o.material]){mat.map=await new T.TextureLoader().loadAsync(`/artifacts/golf-animals/${id}/textures/${id==='duck'?'DUCK.png':/Antler/i.test(mat.name)?'T_Antler.png':'T_Deer.png'}`);mat.map.colorSpace=T.SRGBColorSpace;mat.metalness=0;mat.roughness=.85;}const convert=mat=>new T.MeshStandardMaterial({name:mat.name,map:mat.map,roughness:.85,side:mat.side,transparent:mat.transparent,opacity:mat.opacity});o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);}
 const bytes=await new GLTFExporter().parseAsync(model,{binary:true,animations:model.animations});const data=new Uint8Array(bytes);let binary="";for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));return btoa(binary);
 },id);
-const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const doc=await io.readBinary(Buffer.from(result,'base64'));for(const mesh of doc.getRoot().listMeshes())for(const prim of mesh.listPrimitives())prim.setAttribute('COLOR_0',null);await doc.transform(resample(),dedup(),prune(),textureCompress({encoder:sharp,resize:[512,512],targetFormat:'webp',quality:85}));await io.write(`src/assets/animals/${id}.glb`,doc);console.log(id,doc.getRoot().listAnimations().map(a=>a.getName()));
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const doc=await io.readBinary(Buffer.from(result,'base64'));for(const mesh of doc.getRoot().listMeshes())for(const prim of mesh.listPrimitives())prim.setAttribute('COLOR_0',null);await doc.transform(resample(),dedup(),prune(),textureCompress({encoder:sharp,resize:[512,512],targetFormat:'webp',quality:85}));await io.write(`src/assets/animals/${id}.glb`,doc);if(id==='deer')await prepareDeer('src/assets/animals/deer.glb','src/assets/animals/deer.glb');console.log(id,doc.getRoot().listAnimations().map(a=>a.getName()));
 }}finally{await browser.close();await server.close();}

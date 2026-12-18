@@ -2,15 +2,17 @@
 import * as THREE from 'three';
 import { CONFIG, SPORT } from '../config';
 import { Match, type Actor, BALL_RADIUS, FINAL_WHISTLE_SEC } from '../sim/match';
+import { terrainHeight } from '../sim/sports/cyclingRoute';
 import { radialTexture } from './stage';
 import { createAthlete, type Athlete } from './athlete';
 import { createBall } from './ball';
-import { actorMotion, stanceOffset } from '../animation/motion';
+import { actorMotion, riding, stanceOffset } from '../animation/motion';
 import { mouthPose } from '../audio/speech';
 import { Character } from './characters';
 import type { TeamKit } from '../teams';
 
-interface PlayerView extends Athlete { actor: Actor; root: THREE.Group; shadow: THREE.Mesh; character?: Character; characterChoices?: Character[] }
+interface Contact { ankle: THREE.Object3D; toe: THREE.Object3D; mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> }
+interface PlayerView extends Athlete { contacts?: Contact[]; actor: Actor; root: THREE.Group; shadow: THREE.Mesh; character?: Character; characterChoices?: Character[] }
 
 export class ActorViews {
   readonly ready: Promise<void>;
@@ -30,7 +32,7 @@ export class ActorViews {
     for (const actor of [...match.actors, ...match.extras]) {
       const root = new THREE.Group(); root.scale.setScalar(actor.role === 'spectator' ? CONFIG.visuals.spectatorScale : CONFIG.visuals.playerScale);
       const athlete = createAthlete(actor); root.add(athlete.body);
-      if (athlete.bike) { root.add(athlete.bike.group); root.rotation.order = 'YXZ'; }
+      if (athlete.bike) { loading.push(athlete.bike.ready); root.add(athlete.bike.group); root.rotation.order = 'YZX'; }
       const shadow = new THREE.Mesh(shadowGeo, shadowMat);
       const view: PlayerView = { actor, root, ...athlete, shadow };
       this.group.add(root, shadow); this.views.push(view);
@@ -39,7 +41,16 @@ export class ActorViews {
           view.characterChoices=choices;choices.forEach(c=>{c.root.visible=false;root.add(c.root);});
           view.character=choices[(actor.appearance??actor.id)%choices.length];view.character.root.visible=true;
         }));
-      } else loading.push(Character.create(actor,athlete).then(character=>{view.character=character;root.add(character.root);}));
+      } else loading.push(Character.create(actor,athlete).then(character=>{
+        view.character=character; root.add(character.root);
+        if (character.name === 'boxing-player') {
+          view.contacts = ['Left', 'Right'].map(side => {
+            const mesh = new THREE.Mesh(shadowGeo, shadowMat.clone());
+            this.group.add(mesh);
+            return { mesh, ankle: character.root.getObjectByName(side+'Foot')!, toe: character.root.getObjectByName(side+'ToeBase')! };
+          });
+        }
+      }));
     }
     this.ball = createBall(); this.ball.castShadow = true; this.ballPivot.add(this.ball);
     this.ballShadow = new THREE.Mesh(shadowGeo, shadowMat); this.group.add(this.ballPivot, this.ballShadow);
@@ -57,9 +68,15 @@ export class ActorViews {
   }
 
   update(dt: number) {
+    // The passer or shooter remains in the recorded pose during release.
+    // Use only data that is present in saved frames as well as live play.
+    const offence = SPORT === 'calcio' ? this.match.ball.holder?.team ??
+      this.match.actors.find(a => a.active && a.pose === 'kick')?.team : SPORT === 'basket' ? this.match.ball.holder?.team ??
+      this.match.actors.find(a => a.active && ['throw','shoot','dunk'].includes(a.pose))?.team : undefined;
     for (const view of this.views) {
+      for (const { mesh } of view.contacts ?? []) mesh.visible = view.actor.active;
       view.root.visible = view.shadow.visible = view.actor.active;
-      if (view.actor.active) this.apply(view);
+      if (view.actor.active) this.apply(view, offence !== undefined && view.actor.team !== offence);
     }
     const b = this.match.ball;
     this.ballPivot.position.copy(b.pos); this.ball.rotation.set(0, 0, -b.spin);
@@ -72,11 +89,8 @@ export class ActorViews {
     this.ballShadow.scale.setScalar((BALL_RADIUS * 4) / (1 + b.pos.y * 0.4));
   }
 
-  private apply(v: PlayerView) {
+  private apply(v: PlayerView, defending: boolean) {
     const a = v.actor, p = actorMotion(a, this.match.time, this.match.ball.holder === a);
-    // Quanto il ciclista è fuori sella: passa da una posa all'altra insieme al resto del corpo, senza scatti.
-    const blend = THREE.MathUtils.smoothstep(a.poseBlendTime, 0, CONFIG.visuals.poseBlendSec);
-    const sprint = (a.pose === 'sprint' ? blend : 0) + (a.previousPose === 'sprint' ? 1 - blend : 0);
     if(v.characterChoices){
       const selected=v.characterChoices[(a.appearance??a.id)%v.characterChoices.length];
       if(selected!==v.character){v.character!.root.visible=false;v.character=selected;selected.root.visible=true;}
@@ -85,12 +99,18 @@ export class ActorViews {
     v.root.position.set(a.pos.x, a.pos.y, a.pos.z); v.root.rotation.y = -a.heading;
     if (v.bike) {
       v.root.rotation.z = a.terrainPitch ?? 0;
-      // Piega in curva (poseDir), bici sul fianco se cade, che dondola nello scatto; ruote che girano.
-      const down = a.pose === 'fall';
-      v.root.rotation.x = down ? 0 : a.poseDir;
-      v.bike.group.rotation.x = down ? a.poseDir : Math.sin(a.runPhase) * (0.015 + 0.125 * sprint);
-      v.bike.group.position.y = down ? 0.15 : 0;
-      v.bike.crank.rotation.z = -a.runPhase;
+      const ride=v.ride=riding(a,this.match.time);
+      // On its side the rider extends well across the road. Follow the
+      // local cross slope too, keeping the bracing hand above the surface.
+      let bank=0;
+      if(ride.fall||ride.stop){
+        const dx=-Math.sin(a.heading),dz=Math.cos(a.heading),{x,z}=a.pos;
+        bank=Math.atan((terrainHeight(x+dx,z+dz)-terrainHeight(x-dx,z-dz))*.5);
+      }
+      v.root.rotation.x=ride.lean-bank*(ride.fall+ride.stop);
+      v.bike.group.rotation.x=ride.rock;
+      v.bike.crank.rotation.z=-ride.phase;
+      v.root.position.y+=.258*ride.fall**3*v.root.scale.y;
     }
     v.shadow.position.set(a.pos.x, a.pos.y + 0.02, a.pos.z);
     v.shadow.scale.setScalar(1.15 * CONFIG.visuals.playerScale / (1 + Math.max(0, p.lift) * 0.3));
@@ -103,8 +123,8 @@ export class ActorViews {
     const open = Math.max(m.open, a.pose === 'celebrate' ? 0.3 : 0);
     v.mouth.scale.set(1, 1 + open * 3.4, m.wide);
     v.head.rotation.set(0, -p.turn * 0.35, -p.lean * 0.25 * (1 - p.bodyWeight));
-    if(v.bike&&a.pose!=='fall'){
-      v.torso.rotation.z=-.98-.18*sprint;v.head.rotation.z=.7;
+    if(v.ride){
+      v.torso.rotation.z=-v.ride.trunk;v.head.rotation.z=v.ride.trunk-v.ride.gaze;
     }
     const left = p.legSwing + p.legL, right = -p.legSwing + p.legR;
     v.legL.rotation.set(-p.legSpread + p.strideSide, 0, left);
@@ -120,6 +140,40 @@ export class ActorViews {
       v.sparkle!.scale.setScalar(0.32 + 0.12 * Math.sin(this.match.time * 9));
     }
     if (v.card) v.card.visible = a.pose === 'card' && a.poseDur !== FINAL_WHISTLE_SEC;
-    v.character?.update(a,this.match.time,this.match.ball.holder===a,v,v.root,this.match.ball.holder===a?this.match.ball.pos:undefined);
+    const carrying = this.match.ball.holder === a, ball = this.match.ball.pos;
+    let play;
+    if (SPORT === 'calcio' && (a.animationCatalog ?? 3) >= 9) {
+      let pressure = 0, nearest = 2.2, partner: Actor | undefined;
+      if (carrying || a.pose === 'dance') for (const other of this.match.actors) {
+        if (!other.active || a === other) continue;
+        const dx = other.pos.x - a.pos.x, dz = other.pos.z - a.pos.z, gap = Math.hypot(dx,dz);
+        if (gap >= nearest) continue;
+        if (carrying && other.team !== a.team) {
+          pressure = Math.sign(dx*Math.sin(a.heading)-dz*Math.cos(a.heading)) * (2.2-gap);
+          nearest = gap;
+        } else if (a.pose === 'dance' && other.team === a.team && other.pose === 'dance' && gap < 1.2 &&
+                   dx*Math.cos(a.heading)+dz*Math.sin(a.heading) > .25*gap) {
+          partner = other;
+          nearest = gap;
+        }
+      }
+      play = { distance: a.pos.distanceTo(ball), pressure, partner };
+    }
+    v.character?.update(a,this.match.time,carrying,v,v.root,ball,defending,play,this.match.score);
+    if (v.contacts) {
+      const tip = new THREE.Vector3();
+      for (const { ankle, toe, mesh } of v.contacts) {
+        ankle.getWorldPosition(mesh.position); toe.getWorldPosition(tip);
+        const lift = Math.max(0, Math.min(tip.y - .04, mesh.position.y - .1));
+        mesh.rotation.y = Math.atan2(tip.x - mesh.position.x, tip.z - mesh.position.z);
+        mesh.position.lerp(tip, .54).setY(.006);
+        mesh.scale.set(.32 + lift, 1, .61 + lift);
+        mesh.material.opacity = .96 / (1 + 16 * lift);
+      }
+    }
+    if(v.character?.root.position.x||v.character?.root.position.z){
+      const offset=v.character.root.position.clone().setY(0).multiply(v.root.scale).applyQuaternion(v.root.quaternion);
+      v.shadow.position.add(offset);
+    }
   }
 }

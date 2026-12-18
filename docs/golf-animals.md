@@ -1,11 +1,9 @@
-﻿# Animali del golf
+# Animali del golf
 
-I modelli forniti in `duck-animation.zip` e `deer-realistic-3d-model-demo-free.zip` sono convertiti in `src/assets/animals/duck.glb` e `deer.glb` con `node scripts/prepare-golf-animals.mjs`.
+La lepre corre a balzi e si siede quando si ferma. Lo stormo di rondini usa una sola chiamata di disegno, con il battito delle ali calcolato nello shader. Per rigenerare entrambi i modelli con Blender 5.3 eseguire `npm run animals:model -- rabbit birds`.
 
-Prima della conversione, estrarre l'anatra in `artifacts/golf-animals/duck` e lo ZIP annidato `source/source.zip` del cervo in `artifacts/golf-animals/deer`. Ogni cartella deve contenere `source/` e `textures/`.
+Il primo cervo del gruppo conserva il palco. Le femmine sono più piccole e usano solo la parte della geometria senza corna. Il passo e la fuga dipendono dalla distanza percorsa, anche nel ciclismo. Le anatre passano dal nuoto al decollo e al volo con le zampe raccolte. Il materiale ritaglia il contorno delle remiganti.
 
-La conversione conserva rig e animazioni, applica le texture fornite, elimina i colori dei vertici del modello dimostrativo e ridimensiona le texture a 512 pixel in WebP. Il cervo usa camminata e attesa; l'anatra usa nuoto, decollo e volo. Le pose dipendono dal tempo della simulazione per mantenere coerenti i replay. La sostituzione del cervo vale anche per il ciclismo, che usa lo stesso renderer.
+Per rigenerare anatra e cervo, estrarre `duck-animation.zip` in `artifacts/golf-animals/duck` e lo ZIP annidato `source/source.zip` di `deer-realistic-3d-model-demo-free.zip` in `artifacts/golf-animals/deer`. Ciascuna cartella deve contenere `source/` e `textures/`. Eseguire `node scripts/prepare-golf-animals.mjs`. La conversione finale in `scripts/prepare-deer.mjs` salda i vertici, unifica le texture e adatta lo scheletro alla corsa.
 
-L'evento della volpe e stato rimosso dal golf. Gli archivi originali restano invariati.
-
-Verifica: `npm run check:animals` controlla movimento, scala e ripristino delle pose dopo cambi di animazione e salti nel replay, salvando le immagini in `artifacts/animals/review/`. `npm run build` verifica TypeScript e la build web.
+`npm run check:animals` controlla dimensioni, animazioni, salti del replay, frequenza delle falcate e scorrimento delle zampe. Immagini e misure sono in `artifacts/animals/review/`.

@@ -34,7 +34,6 @@ export function outfitFor(actor: Actor, kit: TeamKit): Outfit | null {
     // Il capitano ha la fascia al braccio; ogni tanto qualcuno la fascia tra i capelli.
     ...(id % 6 === 0 ? [['Armband', kit.accent] as [string, number]] : []), ...(id % 4 === 1 ? [['Headband', WHITE] as [string, number]] : [])] };
   if (SPORT === 'tennis') return { tank: false, pieces: [['Band_Wrist', WHITE], ['Socks_Crew', WHITE], soles, ...(id % 2 === 0 ? [['Headband', WHITE] as [string, number]] : [])] };
-  if (SPORT === 'ciclismo') return { tank: false, pieces: [['Socks_Crew', WHITE], soles] };
   if (SPORT === 'vela') return { tank: false, pieces: [soles] };
   return null;
 }

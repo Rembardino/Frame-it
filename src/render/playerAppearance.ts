@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Actor } from '../sim/match';
 import { staffLook } from './staff';
 
@@ -21,23 +20,6 @@ export function playerLook(actor: Actor) {
 }
 
 /** The fringe stays above the eyebrows; the sides and back reach lower around the skull. */
-function cap(rx: number, ry: number, rz: number) {
-  const points: number[] = [], indices: number[] = [], columns = 28, rows = 12;
-  for (let row = 0; row <= rows; row++) for (let column = 0; column <= columns; column++) {
-    const phi = column / columns * Math.PI * 2;
-    const front = THREE.MathUtils.smoothstep(Math.sin(phi), -.3, .65);
-    const theta = row / rows * Math.PI * THREE.MathUtils.lerp(.65, .43, front);
-    points.push(rx * Math.cos(phi) * Math.sin(theta), ry * Math.cos(theta), rz * Math.sin(phi) * Math.sin(theta));
-    if (row < rows && column < columns) {
-      const a = row * (columns + 1) + column, b = a + columns + 1;
-      indices.push(a, a + 1, b, a + 1, b + 1, b);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)); geometry.setIndex(indices); geometry.computeVertexNormals();
-  return geometry;
-}
-
 interface HairPart { mesh: THREE.Mesh; source: THREE.BufferGeometry; frame: THREE.Matrix4; inverse: THREE.Matrix4 }
 const hairGeometries = new Map<string, THREE.BufferGeometry>();
 
@@ -58,32 +40,6 @@ function naturalHair(part: HairPart, style: number, fit: HeadFit, norm: number) 
   }
   geometry.computeVertexNormals(); geometry.computeBoundingBox(); geometry.computeBoundingSphere(); hairGeometries.set(key, geometry); return geometry;
 }
-
-const helmetShell = cap(.124, .151, .141);
-const helmetFoam = cap(.121, .141, .137);
-const dark = new THREE.MeshStandardMaterial({ color: 0x17232c, roughness: .85 });
-const light = new THREE.MeshStandardMaterial({ color: 0xf6f4e9, roughness: .5 });
-const ventGeometries = [-.72, -.36, 0, .36, .72].map(lane => {
-  const points: number[] = [], indices: number[] = [];
-  for (let i = 0; i <= 10; i++) for (const side of [-1, 1]) {
-    const x = lane * .124 + side * .0055, z = -.080 + i * .014;
-    points.push(x, .151 * Math.sqrt(Math.max(0, 1 - (x / .124) ** 2 - (z / .141) ** 2)) + .0015, z);
-    if (side === -1 && i < 10) { const a = i * 2; indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  }
-  const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)); geometry.setIndex(indices); geometry.computeVertexNormals(); return geometry;
-});
-// The liner, five vents and the chin straps share one draw call for every rider.
-const helmetDetails = (() => {
-  const parts = [helmetFoam.clone().translate(0, -.003, 0), ...ventGeometries];
-  for (const side of [-1, 1]) for (const z of [-.082, .06]) {
-    const from = new THREE.Vector3(side * .105, .032, z), to = new THREE.Vector3(side * .045, -.15, .07);
-    const geometry = new THREE.CylinderGeometry(.005, .005, from.distanceTo(to), 6);
-    const rotation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
-    geometry.applyQuaternion(rotation).translate(...from.add(to).multiplyScalar(.5).toArray()); geometry.deleteAttribute('uv'); parts.push(geometry);
-  }
-  const chin = new THREE.CylinderGeometry(.005, .005, .09, 6).rotateZ(Math.PI / 2).translate(0, -.15, .07); chin.deleteAttribute('uv'); parts.push(chin);
-  const geometry = mergeGeometries(parts)!; parts.forEach(part => part.dispose()); return geometry;
-})();
 
 interface HeadFit { top: number; centerX: number; centerZ: number; width: number; depth: number }
 function fitHead(model: THREE.Group, norm: number, head: THREE.Object3D): HeadFit {
@@ -106,14 +62,14 @@ function fitHead(model: THREE.Group, norm: number, head: THREE.Object3D): HeadFi
     width: Math.max(.078, (scalp.max.x - scalp.min.x) / 2), depth: Math.max(.083, (scalp.max.z - scalp.min.z) / 2) };
 }
 
-/** Preserve the imported hair and fit the cyclist's shell to the measured scalp. */
+/** Preserve the imported hair. */
 export class PlayerAppearance {
   private current = -1;
   private hair: HairPart[] = [];
   private skin: THREE.MeshStandardMaterial[] = [];
   private brows: THREE.MeshStandardMaterial[] = [];
 
-  constructor(private model: THREE.Group, norm: number, actor: Actor, helmetColour?: number) {
+  constructor(private model: THREE.Group, norm: number, actor: Actor) {
     const head = model.getObjectByName('Head'); if (!head) return;
     model.updateWorldMatrix(true, true); const inverseHead = head.matrixWorld.clone().invert();
     model.traverse(o => {
@@ -134,18 +90,7 @@ export class PlayerAppearance {
         || part.mesh.name === (look.style === 1 ? 'Hair_Buzzed' : 'Hair_SimpleParted');
       // Arbitro calvo (solo barba grigia): la sagoma della testa è diversa da quella di allenatori e secondi.
       // Calvi e chi porta il cappellino: niente capelli (sotto la visiera bucherebbero la stoffa).
-      part.mesh.visible = helmetColour === undefined && (isBeard ? look.beard : suppliedVariant && actor.role !== 'ref' && !('bald' in look && look.bald));
-    }
-    if (helmetColour !== undefined) {
-      const frame = new THREE.Group(); frame.name = 'fitted-headwear'; frame.scale.setScalar(1 / norm); head.add(frame);
-      const shape = new THREE.Group(); shape.position.set(fit.centerX, fit.top - .115, fit.centerZ);
-      shape.scale.set(fit.width / .10, 1, fit.depth / .105); frame.add(shape);
-      const helmet = new THREE.Group(); helmet.name = 'cycling-helmet'; helmet.userData = { fittedToHead: true, vents: 5, straps: 5 };
-      const shell = new THREE.Mesh(helmetShell, new THREE.MeshStandardMaterial({ color: helmetColour, roughness: .43 })); shell.name = 'cycling-helmet-shell';
-      const details = new THREE.Mesh(helmetDetails, dark); details.name = 'cycling-helmet-liner'; helmet.add(details, shell);
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(.012, .006, .073), light); stripe.position.set(.019, .151, -.008); stripe.rotation.x = .1; helmet.add(stripe);
-      helmet.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); shape.add(helmet);
-      model.userData.helmetFit = fit;
+      part.mesh.visible = (isBeard ? look.beard : suppliedVariant && actor.role !== 'ref' && !('bald' in look && look.bald));
     }
     this.apply(actor);
   }

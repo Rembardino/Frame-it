@@ -37,7 +37,15 @@ try {
         for (const v of players) { match.setPose(v.actor, pose, Infinity); v.actor.poseTime = .5; v.actor.poseBlendTime = 1; }
         views.update(0); stage.scene.updateMatrixWorld(true);
         for (const v of players) {
-          const model = v.character.model, shell = model.getObjectByName('cycling-helmet-shell'), inverse = shell.matrixWorld.clone().invert();
+          const model = v.character.model, shell = model.getObjectByName('cycling-helmet-shell'), head = model.getObjectByName('Head');
+          // The shell and liner are now skinned to Head. Measure the crown
+          // in its bind frame against the actual inclined ellipsoid of the liner.
+          const index = shell.skeleton.bones.indexOf(head);
+          if(index<0||!visible(shell))throw Error('Missing helmet');
+          const weights=shell.geometry.attributes.skinWeight,joints=shell.geometry.attributes.skinIndex;
+          for(let k=0;k<weights.count;k++)if(joints.getX(k)!==index||weights.getX(k)<.999)throw Error('Detached helmet');
+          shell.skeleton.update();shell.computeBoundingBox();
+          const inverse = head.matrixWorld.clone().multiply(shell.skeleton.boneInverses[index]).invert();
           let visibleHair = 0, crown = 0;
           model.traverse(mesh => {
             if (!mesh.isMesh) return;
@@ -49,7 +57,8 @@ try {
               let headWeight=0;for(let j=0;j<4;j++)if(joints.getComponent(i,j)===headIndex)headWeight+=weights.getComponent(i,j);
               if(headWeight<.6)continue;
               mesh.getVertexPosition(i, p).applyMatrix4(transform);
-              if (p.y > .09 && Math.abs(p.x) < .2 && Math.abs(p.z) < .2) crown = Math.max(crown, (p.x / .124) ** 2 + (p.y / .151) ** 2 + (p.z / .141) ** 2);
+              const z=(p.z+.010)/.119, y=(p.y-1.642-.021*z)/.090;
+              if(y>0)crown=Math.max(crown,(p.x/.086)**2+y*y+z*z);
             }
           });
           helmets.push({ id: v.actor.id, pose, visibleHair, crown, size: new T.Box3().setFromObject(shell).getSize(new T.Vector3()).toArray() });
@@ -89,7 +98,7 @@ try {
     }
     for (const helmet of report.helmets) {
       assert.equal(helmet.visibleHair, 0, `Hair escapes cyclist ${helmet.id}'s helmet during ${helmet.pose}`);
-      assert(helmet.crown <= 1.03, `Cyclist ${helmet.id}'s skull intersects helmet during ${helmet.pose}: ${helmet.crown}`);
+      assert(helmet.crown > 0 && helmet.crown <= 1.03, `Cyclist ${helmet.id}'s skull intersects helmet during ${helmet.pose}: ${helmet.crown}`);
       assert(helmet.size.every(n => n > .1 && n < .55), 'Cycling helmet out of scale');
     }
     assert.notDeepEqual(report.replay.changed, report.replay.before); assert.deepEqual(report.replay.restored, report.replay.before, 'Replay lost the player appearance');

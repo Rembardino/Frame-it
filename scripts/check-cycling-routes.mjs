@@ -11,6 +11,11 @@ for (const route of ['collinare', 'montagna', 'tecnico']) {
     const { Recorder } = await server.ssrLoadModule('/src/recorder/recorder.ts');
     const { CYCLING_ROUTE, LENGTH, roadAt, roadGrade, roadCurve, terrainHeight } = await server.ssrLoadModule('/src/sim/sports/cyclingRoute.ts');
     starts.add(JSON.stringify(roadAt(0).toArray())); towns.add(CYCLING_ROUTE.town);
+    // Un prato visto in un fotogramma deve dare un percorso anche nel successivo, col gruppo più avanti.
+    const { meadowAt } = await server.ssrLoadModule('/src/sim/sports/cyclingMeadows.ts');
+    const { CyclingSimulation } = await server.ssrLoadModule('/src/sim/sports/cycling.ts');
+    for (const kind of ['graze', 'peek']) for (let s = 0; s < LENGTH; s += 0.25) if (meadowAt(kind, s))
+      assert(CyclingSimulation.prototype.animalRoute.call({ packS: s + 0.5 }, kind, 'cow').length, `${route}: empty ${kind} route at ${s}`);
     let peak = 0;
     let climb = 0, descent = 0, previousTurn = 0, reversals = 0;
     for (let s = 10; s < LENGTH - 20; s += 5) {

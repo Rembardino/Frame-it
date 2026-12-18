@@ -2,12 +2,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG, SPORT } from '../config';
 import { courtSurface, surfaceGrain, rod } from './surfaces';
-import { propObject, withProps } from './props';
+import { wear } from './boxingRing';
 import { photoDetail } from './atmosphere';
 import clayURL from '../assets/world/clay.webp?url';
 import canvasURL from '../assets/stadium/canvas.webp?url';
 import logoURL from '../assets/stadium/floor-logo.webp?url';
-import emblemsURL from '../assets/stadium/gym-emblems.webp?url';
 
 /** Immagini generate (src/assets/stadium): se non si caricano, restano le scritte di ripiego. */
 const load = (url: string) => new Promise<HTMLImageElement>((resolve) => {
@@ -19,7 +18,7 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
   const { length: L, width: W } = CONFIG.pitch;
   const group = new THREE.Group();
   const canvas = document.createElement('canvas');
-  const ppm = 60, margin = SPORT === 'boxe' ? RING_APRON : 3;
+  const ppm = SPORT === 'boxe' ? 140 : 60, margin = SPORT === 'boxe' ? RING_APRON : 3;
   canvas.width = Math.ceil((L + 2 * margin) * ppm);
   canvas.height = Math.ceil((W + 2 * margin) * ppm);
   const ctx = canvas.getContext('2d')!;
@@ -27,7 +26,7 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
   const Z = (z: number) => (z + W / 2 + margin) * ppm;
   ctx.fillStyle = SPORT === 'pallavolo' ? '#297e88' : SPORT === 'tennis' ? '#365e58' : '#1c365b';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = SPORT === 'tennis' ? '#b96c49' : SPORT === 'pallavolo' ? '#dda376' : '#385f8d';
+  ctx.fillStyle = SPORT === 'tennis' ? '#b96c49' : SPORT === 'pallavolo' ? '#dda376' : '#2c3c51';
   ctx.fillRect(X(-L / 2), Z(-W / 2), L * ppm, W * ppm);
   if (SPORT === 'pallavolo') {
     ctx.fillStyle = '#cc906b'; ctx.fillRect(X(-3), Z(-W / 2), 6 * ppm, W * ppm);
@@ -67,11 +66,12 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
   if (SPORT === 'tennis') photoDetail(floor.material, clayURL, renderer, 1.6, 0.7, 0.35);
   group.add(floor);
   // Logo FRAME IT (immagine generata) al centro del campo e, per pallavolo e basket, sulle due linee di fondo; se manca, scritte.
-  void load(logoURL).then((img) => {
+  const printed = load(logoURL).then((img) => {
     const ok = img.naturalWidth > 0;
     if (SPORT === 'boxe') {
       const size = 2.4 * ppm;
       ctx.save(); ctx.translate(X(0), Z(0)); ctx.rotate(-Math.PI / 2);
+      ctx.globalAlpha = .39;
       if (ok) ctx.drawImage(img, -size / 2, -size / 2, size, size);
       else { ctx.fillStyle = '#dce6ef'; ctx.textAlign = 'center'; ctx.font = 'italic bold 35px Arial'; ctx.fillText('FRAME IT', 0, 0); ctx.fillStyle = '#97b1c8'; ctx.font = '12px Arial'; ctx.fillText('LIVE SPORTS', 0, 24); }
       ctx.restore();
@@ -84,16 +84,16 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
   });
   if (SPORT === 'boxe') {
     // Trama del tappeto (texture generata): tela consumata e segni delle scarpe, sopra il colore e le scritte.
-    const fabric = new Image();
-    fabric.onload = () => {
-      ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.55;
+    void Promise.all([printed, load(canvasURL)]).then(([, fabric]) => {
+      wear(ctx);
+      floor.material.map!.needsUpdate = true;
+      if (!fabric.naturalWidth) return;
+      ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.29;
       const tile = document.createElement('canvas'); tile.width = tile.height = 2.4 * ppm;
       tile.getContext('2d')!.drawImage(fabric, 0, 0, tile.width, tile.height);
       ctx.fillStyle = ctx.createPattern(tile, 'repeat')!; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore();
-      ((floor.material as THREE.MeshStandardMaterial).map as THREE.Texture).needsUpdate = true;
-    };
-    fabric.src = canvasURL;
-    group.add(boxingRing(L, renderer));
+    });
+    floor.material.roughness = 1;
   }
   else group.add(courtNet(W), refereeChair(W));
   return group;
@@ -101,40 +101,6 @@ export function sportCourt(renderer: THREE.WebGLRenderer) {
 
 /** Dal quadrato delle corde al bordo della pedana (m): lo stesso del modello scripts/blender/arena.py. */
 const RING_APRON = 0.55;
-
-/**
- * Ring rialzato, modellato in Blender: pedana con la gonna fino a terra, pali, tenditori, cuscini d'angolo, corde,
- * scalette, tavoli dei giudici e l'americana delle luci. Il tappeto resta la superficie disegnata qui sopra.
- */
-function boxingRing(L: number, renderer: THREE.WebGLRenderer) {
-  const group = new THREE.Group();
-  withProps('arena', (props) => group.add(propObject(props.ring), propObject(props.ring_rig)));
-  // Scritte sulla gonna, una per lato, con gli stemmi delle palestre (immagine generata: 6 stemmi 256×256 in fila).
-  const emblems = load(emblemsURL);
-  for (let side = 0; side < 4; side++) {
-    const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 128;
-    const ctx = canvas.getContext('2d')!;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#e8c15a'; ctx.font = 'italic bold 92px Arial'; ctx.fillText('FRAME IT', 330, 68);
-    ctx.fillStyle = '#eef2f6'; ctx.font = 'bold 54px Arial'; ctx.fillText('LIVE SPORTS', 780, 70);
-    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    void emblems.then((img) => {
-      if (!img.naturalWidth) return;
-      ctx.clearRect(0, 0, 1024, 128);
-      ctx.fillStyle = '#e8c15a'; ctx.font = 'italic bold 80px Arial'; ctx.fillText('FRAME IT', 300, 68);
-      ctx.fillStyle = '#eef2f6'; ctx.font = 'bold 46px Arial'; ctx.fillText('LIVE SPORTS', 760, 70);
-      [60, 520, 980].forEach((x, k) => ctx.drawImage(img, ((side * 2 + k) % 6) * 256, 0, 256, 256, x - 56, 8, 112, 112));
-      texture.needsUpdate = true;
-    });
-    const material = new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.55), material);
-    banner.rotation.y = side * Math.PI / 2;
-    banner.position.set(Math.sin(side * Math.PI / 2), 0, Math.cos(side * Math.PI / 2)).multiplyScalar(L / 2 + RING_APRON - 0.01).setY(-0.62);
-    group.add(banner);
-  }
-  return group;
-}
 
 function courtNet(W: number) {
   const group = new THREE.Group();

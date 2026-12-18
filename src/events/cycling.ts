@@ -91,7 +91,7 @@ export const CYCLING_EVENTS: EventDef[] = [
     shots: [{ from: 0, size: 'medium', subjects: ['fan'] }, { from: 1.5, size: 'medium', subjects: ['fan', 'a'] }],
   },
   animalEvent('c-cane', 'Un cane attraversa la strada!', 'Attenzione, un cane vicino alla strada!', 'dog', 'cross', 1, 3, 6, (m) => racing(m)),
-  animalEvent('c-mucche', 'Mucche al pascolo', 'Guarda le mucche nel prato!', 'cow', 'graze', 4, 5, 10, (m) => racing(m)),
+  animalEvent('c-mucche', 'Mucche al pascolo', 'Guarda le mucche nel prato!', 'cow', 'graze', 4, 5, 10, (m) => racing(m) && sim(m).nearPasture),
   animalEvent('c-cervi', 'Cervi vicino al bosco!', 'Qualcosa si muove tra gli alberi!', 'deer', 'peek', 2, 4.5, 8.5, (m) => racing(m) && sim(m).nearWoods),
   animalEvent('c-stormo', 'Stormo in volo!', 'Guarda il cielo sopra il gruppo!', 'birds', 'sky', 20, 5, 10, (m) => racing(m)),
   { ...animalEvent('c-aquila', 'Un’aquila sopra il gruppo!', 'Il pubblico guarda in alto...', 'eagle', 'glide', 1, 6, 12, () => true),

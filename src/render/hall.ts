@@ -114,7 +114,9 @@ export function hall(screenTop: number, glow: THREE.Texture, scoreboard: THREE.T
   const beams: THREE.BufferGeometry[] = [];
   for (let x = -X + 4; x < X; x += 8) beams.push(new THREE.BoxGeometry(0.45, 0.6, depth).translate(x, H - 0.3, cz));
   for (let z = -zFar + 4; z < zNear; z += 8) beams.push(new THREE.BoxGeometry(2 * X, 0.45, 0.45).translate(0, H - 0.75, z));
-  group.add(new THREE.Mesh(mergeGeometries(beams)!, steel));
+  const rig = theme.beams ? new THREE.Group() : group;
+  if (rig !== group) group.add(rig);
+  rig.add(new THREE.Mesh(mergeGeometries(beams)!, steel));
   beams.forEach((b) => b.dispose());
 
   // Fari appesi sopra il campo: due file (basket, pallavolo) o un anello quadrato sopra il ring.
@@ -122,7 +124,7 @@ export function hall(screenTop: number, glow: THREE.Texture, scoreboard: THREE.T
   const rigY = theme.beams ? Math.min(H - 1.5, 8.2) : H - 2.2;
   const rigs: { from: THREE.Vector3; to: THREE.Vector3 }[] = [];
   if (theme.beams) {
-    const r = 3.6;
+    const r = 4.5;
     rigs.push({ from: new THREE.Vector3(-r, rigY, -r), to: new THREE.Vector3(r, rigY, -r) }, { from: new THREE.Vector3(r, rigY, -r), to: new THREE.Vector3(r, rigY, r) },
       { from: new THREE.Vector3(r, rigY, r), to: new THREE.Vector3(-r, rigY, r) }, { from: new THREE.Vector3(-r, rigY, r), to: new THREE.Vector3(-r, rigY, -r) });
   } else {
@@ -139,37 +141,63 @@ export function hall(screenTop: number, glow: THREE.Texture, scoreboard: THREE.T
     }
     for (const t of [0.1, 0.9]) { const p = from.clone().lerp(to, t); hangers.push(new THREE.CylinderGeometry(0.04, 0.04, H - rigY, 6).translate(p.x, (H + rigY) / 2, p.z)); }
   }
-  group.add(new THREE.Mesh(mergeGeometries(bars)!, steel), new THREE.Mesh(mergeGeometries(hangers)!, steel), new THREE.Mesh(mergeGeometries(lamps)!, lampMat));
+  rig.add(new THREE.Mesh(mergeGeometries(bars)!, steel), new THREE.Mesh(mergeGeometries(hangers)!, steel), new THREE.Mesh(mergeGeometries(lamps)!, lampMat));
   [...bars, ...hangers, ...lamps].forEach((g) => g.dispose());
   // Alone dei fari principali: pochi sprite additivi, non uno per lampada.
   const haloMat = new THREE.SpriteMaterial({ map: glow, color: theme.lamp, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55, fog: false });
   for (const { from, to } of rigs) for (const t of theme.beams ? [0.5] : [0.15, 0.5, 0.85]) {
-    const s = new THREE.Sprite(haloMat); s.position.copy(from).lerp(to, t).setY(rigY - 0.35); s.scale.setScalar(theme.beams ? 5 : 4.2); group.add(s);
+    const s = new THREE.Sprite(haloMat); s.position.copy(from).lerp(to, t).setY(rigY - 0.35); s.scale.setScalar(theme.beams ? 5 : 4.2); rig.add(s);
   }
-  // Boxe: i fasci di luce nel fumo, dai quattro angoli dell'anello verso il centro del ring.
+  // Un solo velo per fascio, trasparente sulle tangenti e alla base.
+  let update;
   if (theme.beams) {
-    const cone = new THREE.CylinderGeometry(0.35, 3.2, 1, 24, 6, true).translate(0, -0.5, 0);
-    const colors = new Float32Array(cone.attributes.position.count * 3);
-    for (let i = 0; i < cone.attributes.position.count; i++) {
-      const k = 0.07 * Math.max(0, 1 + cone.attributes.position.getY(i) / 0.9) ** 1.8;
-      colors.set([k, k * 0.93, k * 0.78], i * 3);
-    }
-    cone.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const coneMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-    const target = new THREE.Vector3(0, 1, 0);
+    const cone = new THREE.CylinderGeometry(.13, 1.65, 1, 24, 1, true).translate(0, -.5, 0);
+    const haze = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+      vertexShader: `
+        varying vec2 fade;
+        void main() {
+          vec4 p = modelViewMatrix * vec4(position,1.);
+          fade = vec2(dot(normalize(normalMatrix * normal),normalize(p.xyz)),uv.y);
+          gl_Position = projectionMatrix * p;
+        }`,
+      fragmentShader: `
+        varying vec2 fade;
+        void main() {
+          gl_FragColor = vec4(.58,.73,1.,.48 * pow(clamp(fade.x,0.,1.),4.) * fade.y);
+        }`,
+    });
+    const dust = [];
     for (const { from } of rigs) {
-      const beam = new THREE.Mesh(cone, coneMat), start = from.clone().setY(rigY - 0.3), dir = target.clone().sub(start);
-      beam.position.copy(start); beam.scale.y = dir.length();
+      const beam = new THREE.Mesh(cone, haze);
+      beam.position.copy(from).setY(rigY - .33);
+      const dir = new THREE.Vector3(from.x * .27, .7, from.z * .27).sub(beam.position);
+      beam.scale.y = dir.length();
       beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.normalize());
-      group.add(beam);
+      rig.add(beam);
+      for (let i = 0; i < 80; i++) {
+        const t = (i * .618 % 1) * .8 + .15;
+        dust.push(from.x * (1 - .73*t) + t*Math.sin(13*i), rigY - .33 - 7*t, from.z * (1 - .73*t) + t*Math.cos(23*i));
+      }
     }
+    const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(dust,3)),
+      new THREE.PointsMaterial({ size: .026, color: 0xfff0cc, opacity: .31, transparent: true, depthWrite: false }));
+    rig.add(motes);
+    update = (camera: THREE.Camera, time: number) => {
+      rig.visible = camera.position.y < rigY - 1.4;
+      motes.position.set(.13*Math.sin(time*.7), .23*Math.cos(time*.44), .15*Math.sin(time*.4));
+    };
   }
 
   // Striscioni appesi sui lati lunghi e sul fondo, davanti alle pareti.
   const banner = new THREE.PlaneGeometry(2, 4);
   const place = (i: number, x: number, z: number, rotY: number) => {
-    const m = new THREE.Mesh(banner, new THREE.MeshStandardMaterial({ map: bannerTexture(theme.accent, i), roughness: 0.95, side: THREE.DoubleSide }));
-    m.position.set(x, H - 3.2, z); m.rotation.y = rotY; group.add(m);
+    const map = bannerTexture(theme.accent, i);
+    const m = new THREE.Mesh(banner, theme.beams
+      ? new THREE.MeshBasicMaterial({ map, color: 0x929099 })
+      : new THREE.MeshStandardMaterial({ map, roughness: .95, side: THREE.DoubleSide }));
+    if (theme.beams) m.scale.set(1.17, 1.26, 1);
+    m.position.set(x, theme.beams ? 6.35 : H - 3.2, z); m.rotation.y = rotY; group.add(m);
   };
   let n = 0;
   for (let x = -X + 8; x < X - 4; x += 9) place(n++, x, -zFar + 0.35, 0);
@@ -193,10 +221,34 @@ export function hall(screenTop: number, glow: THREE.Texture, scoreboard: THREE.T
     const far = -(W / 2 + 2.5 + zFar) / 2, near = (W / 2 + 2.5 + zNear) / 2;
     for (const side of [-1, 1]) {
       const rot = side > 0 ? -Math.PI / 2 : Math.PI / 2, wallX = side * (X - 0.05);
-      put('tunnel', wallX, 0, far, rot);
-      put('exit_door', wallX, 0, near, rot);
+      const tunnel = put('tunnel', wallX, 0, far, rot);
+      if (theme.beams) {
+        tunnel.position.set(side*7.35, 0, 7.1);
+        tunnel.rotation.y = -side*2.35;
+        const mouth = document.createElement('canvas');
+        mouth.width = 512; mouth.height = 384;
+        const ink = mouth.getContext('2d')!;
+        ink.fillStyle = '#09091a'; ink.fillRect(0,0,512,384);
+        ink.strokeStyle = side > 0 ? '#497ffc' : '#f23353';
+        for (let i=0; i<6; i++) {
+          const d = .76**i;
+          ink.globalAlpha = d; ink.lineWidth = 6*d;
+          ink.strokeRect(256-225*d, 215-155*d, 450*d, 310*d);
+        }
+        ink.globalAlpha = 1; ink.fillStyle = '#ffdb91';
+        ink.font = 'italic 900 34px Arial'; ink.textAlign = 'center'; ink.fillText('FRAME IT',256,38);
+        const map = new THREE.CanvasTexture(mouth); map.colorSpace = THREE.SRGBColorSpace;
+        const arch = new THREE.Mesh(new THREE.PlaneGeometry(3.43,3.11),new THREE.MeshBasicMaterial({map}));
+        arch.position.set(0,1.555,.48); tunnel.add(arch);
+        const spill = new THREE.Mesh(new THREE.PlaneGeometry(6,4), new THREE.MeshBasicMaterial({ map: glow, color: side > 0 ? 0x528aff : 0xf03e44,
+          blending: THREE.AdditiveBlending, opacity: .84, depthWrite: false, transparent: true }));
+        spill.position.set(0,.64,.59); tunnel.add(spill);
+      }
+      if (!theme.beams) put('exit_door', wallX, 0, near, rot);
     }
-    put('exit_door', -X * 0.5, 0, zNear - 0.05, Math.PI); put('exit_door', X * 0.5, 0, zNear - 0.05, Math.PI);
+    if (!theme.beams) {
+      put('exit_door', -X * 0.5, 0, zNear - 0.05, Math.PI); put('exit_door', X * 0.5, 0, zNear - 0.05, Math.PI);
+    }
   });
-  return { group, height: H };
+  return { group, height: H, update };
 }

@@ -64,17 +64,115 @@ try{
     const [a,b]=match.actors;for(const x of [a,b]){x.active=true;x.vel.set(0,0,0);}a.pos.set(-.52,0,0);b.pos.set(.52,0,0);a.heading=0;b.heading=Math.PI;
     match.setPose(b,'guard',Infinity,a);b.poseBlendTime=1;match.setPose(a,'jab',.65,b,'boxingJab');a.poseTime=.65*.32;a.poseBlendTime=1;views.update(0);views.update(0);
     const bone=(v,n)=>{let r;v.character.model.traverse(o=>{if(o.isBone&&o.name===n)r=o;});return r;},va=views.views.find(v=>v.actor===a),vb=views.views.find(v=>v.actor===b);
-    const clip=resolveAssetClip({group:'boxingJab',variant:a.gestureVariant+a.id+(a.appearance??0)*31,catalog:4});
-    const glove=new Box3().setFromObject(bone(va,clip.hand).getObjectByName('team-glove'));
+    const clip=resolveAssetClip(assetMotion(a,0,false));
+    const mesh=bone(va,clip.hand).getObjectByName('team-glove');
+    mesh.geometry.computeBoundingBox();
+    if(!mesh.isMesh||Math.abs(mesh.geometry.boundingBox.max.y*mesh.scale.y*va.character.norm-.225)>1e-5)throw Error('Incorrect boxing glove reach');
+    const glove=new Box3().setFromObject(mesh);
     const face=bone(vb,'Head').getWorldPosition(new Vector3());face.y+=.08*vb.root.scale.y;gloveGap=glove.distanceToPoint(face);
+   }
+   if(sport==='ciclismo'){
+    const frames=new Map(),faces=new Set(),builds=new Set();
+    for(const v of views.views.filter(v=>match.actors.includes(v.actor))){
+     const model=v.character.model;
+     faces.add(model.userData.appearance.face);builds.add(model.userData.appearance.build);
+     for(const [object,maxTriangles,maxDraws] of [[model,9000,7],[v.bike.group,4000,4]]){
+      let triangles=0,draws=0;
+      object.traverseVisible(o=>{
+       if(!o.isMesh)return;
+       triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+       draws+=Array.isArray(o.material)?o.geometry.groups.length:1;
+       if(object===model)return;
+       if(frames.has(o.name)&&frames.get(o.name)!==o.geometry)throw Error('Unshared bike geometry: '+o.name);
+       frames.set(o.name,o.geometry);
+      });
+      if(!draws||triangles>maxTriangles||draws>maxDraws)throw Error('Cycling budget: '+triangles+' triangles, '+draws+' draws');
+     }
+    }
+    if(faces.size<4||builds.size<3||!frames.has('Frame0')||!frames.has('Frame1'))throw Error('Cycling variants missing');
+   }
+   if(sport==='calcio'){
+    const players=views.views.filter(v=>match.actors.includes(v.actor));
+    const {teamCatalog}=await import('/src/teams.ts');
+    const {CONFIG}=await import('/src/config.ts');
+    const catalog=teamCatalog(sport);
+    const inspect=()=>{
+     for(const team of [0,1]){
+      const seven=players.filter(v=>v.actor.team===team).map(v=>v.character.model);
+      if(new Set(seven.map(m=>m.userData.appearance.face)).size!==7)throw Error('Repeated football face');
+     }
+     return players.map(v=>{
+      const m=v.character.model,parts=[];
+      let draws=0,triangles=0;
+      m.traverseVisible(o=>{
+       if(!o.isMesh)return;
+       draws+=(Array.isArray(o.material)?o.geometry.groups.length:1)*(o.castShadow?2:1);
+       triangles+=(o.geometry.index??o.geometry.attributes.position).count/3;
+       parts.push(o.name);
+      });
+      if(!draws||triangles>9000||draws>(v.actor.role==='gk'?7:6))throw Error('Football budget: '+triangles+' / '+draws);
+      return JSON.stringify([parts,m.userData.appearance]);
+     }).join('|');
+    };
+    const beforeKit=inspect();
+    for(let i=0;i<catalog.length;i+=2){
+     await views.setTeams(catalog.slice(i,i+2));
+     inspect();
+    }
+    await views.setTeams(CONFIG.teams);
+    if(beforeKit!==inspect())throw Error('Football appearance changed after restoring kits');
+   }
+   if(sport==='basket'){
+    const faces=new Set();
+    for(const v of views.views.filter(v=>match.actors.includes(v.actor))){
+     const model=v.character.model;
+     let draws=0,triangles=0,heads=0;
+     model.traverseVisible(o=>{
+      if(!o.isMesh)return;
+      draws+=Array.isArray(o.material)?o.geometry.groups.length:1;
+      triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+      if(o.name.startsWith('Body_Head')){heads++;faces.add(o.name);}
+     });
+     if(heads!==1||triangles>12000||draws>8)throw Error(`Basket #${v.actor.id}: ${heads} heads, ${triangles} triangles, ${draws} draws`);
+    }
+    if(faces.size<4)throw Error('Basket: fewer than four distinct heads');
+    // Replays switch clubs on the live meshes. Rebuilding the same frame
+    // must pick the same geometry, skin, haircut and accessories.
+    const {CONFIG}=await import('/src/config.ts'),{teamCatalog}=await import('/src/teams.ts');
+    const {Character}=await import('/src/render/characters.ts'),{createAthlete}=await import('/src/render/athlete.ts');
+    const players=views.views.filter(v=>match.actors.includes(v.actor));
+    const look=({model})=>{
+     const parts=[];
+     model.traverseVisible(o=>{if(o.isMesh)parts.push([o.name,o.geometry.attributes.position.count,o.material.color.getHex()]);});
+     return JSON.stringify([parts,model.userData.appearance,model.getObjectByName('Body').geometry.uuid]);
+    };
+    const initial=players.map(v=>look(v.character));
+    const clubs=teamCatalog('basket'),squads=new Set();
+    for(let i=0;i<clubs.length;i+=2){
+     await views.setTeams(clubs.slice(i,i+2));
+     for(const team of [0,1]){
+      const five=players.filter(v=>v.actor.team===team).map(v=>v.character.model);
+      if(new Set(five.map(m=>m.userData.appearance.face)).size!==5||five.filter(m=>m.userData.hairstyle==='Shaved').length>1)
+       throw Error('Repeated head in '+clubs[i+team].id);
+      squads.add(five.map(m=>[m.userData.appearance.face,m.userData.hairstyle].join('/')).join(','));
+     }
+    }
+    if(squads.size!==clubs.length)throw Error('Repeated basketball squad');
+    actor.appearance++;views.update(0);
+    await views.setTeams(CONFIG.teams);
+    recorder.apply(saved,saved,0);views.update(0);
+    for(const [i,v] of players.entries()){
+     const copy={...v.actor}, rebuilt=await Character.create(copy,createAthlete(copy));
+     if(look(v.character)!==initial[i]||look(rebuilt)!==initial[i])throw Error('Basket replay appearance changed for '+copy.id);
+    }
    }
    const {animationStats}=await import('/src/render/characters.ts');return{...animationStats(),poolErrors,guard4,gloveGap,soleDrift,characters,allHumans,crowdParts,replayError,legacy,added,selectedModel:view.character.name,geometries:stage.renderer.info.memory.geometries};
   });
   await page.screenshot({path:`${out}/${sport}.png`});assert.deepEqual(errors,[],`${sport}: browser errors`);assert(result.characters.length>0);assert(result.clips>=160);
   assert(result.soleDrift<.2,`${sport}: feet drift ${result.soleDrift.toFixed(2)} m from the floor between rendered frames`);assert.deepEqual(result.poolErrors,[],'Replay pools changed');assert(result.gloveGap<.15,`Jab glove stops ${result.gloveGap.toFixed(2)} m from the face`);assert(!result.guard4.includes('idle_1_'),'Catalog 4 boxing guard must not use the arms-down idle');assert(result.allHumans,`${sport}: fantasy athlete`);assert(result.crowdParts>0,`${sport}: procedural crowd`);assert(result.replayError<1e-7,`${sport}: replay changed imported joint transforms`);
-  assert.equal(result.selectedModel,sport==='boxe'?'rpg-boxer':sport==='golf'?'athlete-polo':sport==='calcio'?'footballer':'athlete-tee',`${sport}: expected imported body`);
-  // The football kit stays in football: the other sports dress their men in a T-shirt or a polo.
-  if(sport!=='calcio'&&sport!=='boxe')assert(result.characters.some(c=>c.name===(sport==='golf'?'athlete-polo':'athlete-tee')),`${sport}: sportswear body missing`);
+  assert.equal(result.selectedModel,sport==='boxe'?'boxing-player':sport==='golf'?'athlete-polo':sport==='calcio'?'football-player':sport==='basket'?'basket-player':sport==='ciclismo'?'cyclist':'athlete-tee',`${sport}: expected imported body`);
+  // The court and the road each have a dedicated model.
+  if(sport!=='calcio'&&sport!=='boxe')assert(result.characters.some(c=>c.name===(sport==='golf'?'athlete-polo':sport==='basket'?'basket-player':sport==='ciclismo'?'cyclist':'athlete-tee')),`${sport}: sportswear body missing`);
   assert.equal(result.legacy,'cross_punch','Old recordings must preserve the original animation pool');assert(result.added.startsWith('quaternius_'),'New recordings must reach the added variations');
   reports.push({sport,...result});console.log(`${sport}: ${result.characters.length} imported characters, ${result.clips} animation clips`);await page.close();
  }

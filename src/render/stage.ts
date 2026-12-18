@@ -7,6 +7,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CONFIG, FLOOR_Y, INDOOR, SPORT } from '../config';
 import type { Match } from '../sim/match';
+import { operatorSeats, terraces } from './footballStands';
+import { Goals } from './footballGoals';
+import { mowing, shortGrass, lightShadows } from './footballGround';
 import { sportCourt } from './sportCourts';
 import { propObject, withProps } from './props';
 import { courtSurface, surfaceGrain, rod, reliefTile } from './surfaces';
@@ -14,6 +17,7 @@ import { golfCourse } from './golf';
 import { cyclingWorld } from './cycling';
 import { sailingWorld } from './sailing';
 import { FaunaViews } from './fauna';
+import { boxingRing } from './boxingRing';
 import { waveCloth } from './crowd';
 import { hall } from './hall';
 import { ambientReflections, hallSurroundings, panorama, photoDetail } from './atmosphere';
@@ -76,6 +80,11 @@ export function createStage(container: HTMLElement) {
   const rim = new THREE.DirectionalLight(0x8fb8ff, 1.1);
   rim.position.set(L * 0.4, 16, -W);
   scene.add(sun, cross, rim);
+  if (SPORT === 'calcio') {
+    scene.fog = new THREE.Fog(0x4a556d, 25, 167);
+    sun.color.set(0xfff8ec); cross.color.set(0xdbeaff); cross.intensity = 1.15;
+    rim.color.set(0xabc8ff); rim.intensity = 1.36; sun.shadow.intensity = .32;
+  }
   if (INDOOR) {
     // Palazzetto: niente cielo serale, luce bianca dai fari del soffitto.
     scene.background = new THREE.Color(0x0b0f17); scene.fog = new THREE.Fog(0x0b0f17, 45, 170);
@@ -84,29 +93,50 @@ export function createStage(container: HTMLElement) {
     sun.color.set(0xfff6e6); cross.color.set(0xf2f5ff); cross.intensity = 0.6; rim.intensity = 0.45;
   }
   if (SPORT === 'boxe') {
-    // Palazzetto: platea in penombra, ring sotto un riflettore caldo.
-    const spot = new THREE.SpotLight(0xfff1dc, 150, 45, 0.5, 0.6, 1.4);
-    spot.position.set(0, 14, 2); spot.target.position.set(0, 0, 0);
-    scene.add(spot, spot.target);
-    scene.children.filter((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight).forEach(h => { h.intensity = 0.8; });
-    sun.intensity = 1.9; cross.intensity = 0.5; rim.intensity = 0.9;
-    // Luci di sala sopra le tribune: il pubblico si legge, il ring resta il punto più luminoso.
-    for (const x of [-L / 2 - 9, L / 2 + 9]) for (const z of [-9, 5]) { const p = new THREE.PointLight(0xb8c8ff, 70, 26, 1.6); p.position.set(x, 7, z); scene.add(p); }
+    // Un'unica mappa sul quadrato. I controluce radenti si spengono prima della platea.
+    scene.remove(sun, cross, rim);
+    const sky = scene.children.find((c): c is THREE.HemisphereLight => c instanceof THREE.HemisphereLight)!;
+    sky.intensity = .22; sky.color.set(0x9cbaff);
+    const key = new THREE.SpotLight(0xffebd5, 4.25, 0, .51, .38, 0);
+    key.position.set(-1.6, 9.5, 1.8);
+    key.castShadow = true;
+    key.shadow.mapSize.copy(sun.shadow.mapSize);
+    key.shadow.camera.near = 5; key.shadow.camera.far = 14;
+    key.shadow.bias = -.00035; key.shadow.normalBias = .018;
+    key.shadow.radius = 4; key.shadow.intensity = .72;
+    const back = new THREE.SpotLight(0x95c6ff, 4.5, 11, .77, .63, 0);
+    back.position.set(1.7, 4.8, -5.3); back.target.position.y = 1.1;
+    const fill = new THREE.SpotLight(0xffefe3, 1.8, 12, .83, .55, 0);
+    fill.position.set(3.2, 4.3, 4.6); fill.target.position.y = 1;
+    const gallery = new THREE.PointLight(0x789cff, 24, 9, 1.65);
+    gallery.position.set(0, 5, 6);
+    scene.add(gallery, key, back, back.target, fill, fill.target);
+    for (const side of [-1, 1]) {
+      const wash = new THREE.PointLight(side < 0 ? 0xff2249 : 0x327bff, 19, 10, 1.75);
+      wash.position.set(side * 6.5, 3.5, -5.7); scene.add(wash);
+    }
   }
 
   const boards = adBoards();
   const screen = bigScreen();
   // Tutto ciò che sta attorno al campo poggia sul pavimento dell'impianto (FLOOR_Y: nella boxe un metro sotto il ring).
   const venue = new THREE.Group(); venue.position.y = FLOOR_Y;
-  if (INDOOR) ambientReflections(renderer, scene, hallSurroundings(SPORT === 'boxe' ? 0xffe9c8 : 0xf6f7ff, 0x1c2536), SPORT === 'boxe' ? 0.35 : 0.5);
+  if (INDOOR) ambientReflections(renderer, scene, hallSurroundings(SPORT === 'boxe' ? 0xffe9c8 : 0xf6f7ff, 0x1c2536), SPORT === 'boxe' ? 0.19 : 0.5);
   else {
     const around = new THREE.Scene(); around.add(sky());
     ambientReflections(renderer, scene, around, 0.9);
-    scene.add(panorama(duskURL, 450, sky()), stars(), moon());
+    const evening = panorama(duskURL, 450, sky());
+    if (SPORT === 'calcio') evening.onBeforeRender = (_, __, ___, ____, mat) => {
+      if (mat instanceof THREE.MeshBasicMaterial) mat.color.setRGB(.46,.51,.73);
+    };
+    scene.add(evening, stars(), moon());
   }
   scene.add(venue);
-  venue.add(ground(), boards.group, screen.group, venueDetails(), broadcastGear());
-  if (INDOOR) venue.add(hall(screen.top, radialTexture(), screen.texture).group); else venue.add(floodlights());
+  venue.add(ground(), boards.group, screen.group, venueDetails());
+  if (SPORT !== 'boxe') venue.add(broadcastGear());
+  const indoor = INDOOR ? hall(screen.top, radialTexture(), screen.texture) : undefined;
+  venue.add(indoor?.group ?? floodlights());
+  const goals = SPORT === 'calcio' ? new Goals() : undefined;
   if (SPORT === 'basket') {
     scene.add(court(renderer));
     // Canestri modellati in Blender: base imbottita, braccio, tabellone di vetro, ferro e retina.
@@ -119,10 +149,13 @@ export function createStage(container: HTMLElement) {
     });
   }
   else if (SPORT === 'boxe' || SPORT === 'tennis' || SPORT === 'pallavolo') scene.add(sportCourt(renderer));
-  else scene.add(pitch(renderer), goal(1), goal(-1), cornerFlags());
+  else if (goals) scene.add(pitch(renderer), goals, cornerFlags());
+  const ring = SPORT === 'boxe' ? boxingRing(scene, camera) : undefined;
+  const shade = SPORT === 'calcio' ? lightShadows(scene, radialTexture('0,0,0')) : undefined;
   const { mesh: stands, rows } = standsAndSeats();
-  venue.add(stands, stadiumSeats(rows));
-  if (!INDOOR) venue.add(grandstandRoof());
+  venue.add(stands, stadiumSeats(SPORT === 'calcio' ? rows.concat(operatorSeats()) : rows));
+  if (SPORT === 'calcio') venue.add(terraces(radialTexture()));
+  else if (!INDOOR) venue.add(grandstandRoof());
   // Le file di posti nel mondo: pubblico e momenti segreti le leggono già alla quota giusta.
   const seatRows: SeatRow[] = rows.map((row) => ({ ...row, from: row.from.clone().setY(row.from.y + FLOOR_Y), to: row.to.clone().setY(row.to.y + FLOOR_Y) }));
 
@@ -136,6 +169,9 @@ export function createStage(container: HTMLElement) {
     for (const team of [0, 1]) if (match.score[team] > scored.score[team]) Object.assign(scored, { team, from: match.time });
     scored.score = [...match.score];
     const party = match.time - scored.from;
+    ring?.(match);
+    indoor?.update?.(camera, match.time);
+    shade?.(match); goals?.update(match);
     fauna.update(match); screen.update(match); flagTime.value = match.time;
     const thrown = (match.sportSimulation as { towel?: { t: number; from: THREE.Vector3; to: THREE.Vector3 } } | null)?.towel;
     towel.update(match.time, thrown);
@@ -196,7 +232,7 @@ function stars() {
 
 function pitch(renderer: THREE.WebGLRenderer) {
   const margin = 5;
-  const ppm = 30; // pixel di texture per metro
+  const ppm = 14; // pixel di texture per metro
   const cw = (L + 2 * margin) * ppm;
   const ch = (W + 2 * margin) * ppm;
   const canvas = document.createElement('canvas');
@@ -206,19 +242,9 @@ function pitch(renderer: THREE.WebGLRenderer) {
   const X = (x: number) => (x + L / 2 + margin) * ppm;
   const Y = (z: number) => (z + W / 2 + margin) * ppm;
 
-  // Strisce del taglio dell'erba, con un secondo taglio incrociato più tenue (effetto a scacchi dei campi veri).
-  const stripes = 14;
-  for (let i = 0; i < stripes; i++) {
-    g.fillStyle = i % 2 ? '#2f6b42' : '#3a7d4b';
-    g.fillRect((i * cw) / stripes, 0, cw / stripes + 1, ch);
-  }
-  const cross = 8;
-  for (let i = 0; i < cross; i++) {
-    g.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.045)';
-    g.fillRect(0, (i * ch) / cross, cw, ch / cross + 1);
-  }
-  grassBlades(g, 0.1);
-  surfaceGrain(g, 0.05);
+  g.fillStyle = '#29602f'; g.fillRect(0, 0, cw, ch);
+  grassBlades(g, 0.041);
+  surfaceGrain(g, 0.022);
   // Fuori dal rettangolo di gioco l'erba è meno curata: più scura e irregolare.
   g.save(); g.beginPath(); g.rect(0, 0, cw, ch); g.rect(X(-L / 2), Y(-W / 2), L * ppm, W * ppm); g.clip('evenodd');
   g.fillStyle = 'rgba(20,40,20,0.22)'; g.fillRect(0, 0, cw, ch); g.restore();
@@ -233,12 +259,12 @@ function pitch(renderer: THREE.WebGLRenderer) {
     g.fillStyle = grd; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
   };
   for (const side of [-1, 1]) {
-    wear(side * (L / 2 - 1.2), 0, 4.5, 4.2, 0.42);
+    wear(side * (L / 2 - 1.2), 0, 3.7, 4.1, 0.63);
     wear(side * (L / 2 - 0.15 * L), 0, 1.6, 1.3, 0.3);
   }
-  wear(0, 0, 3.2, 2.8, 0.26);
+  wear(0, 0, 3.2, 2.8, 0.43);
 
-  g.strokeStyle = g.fillStyle = 'rgba(248,250,245,0.86)';
+  g.strokeStyle = g.fillStyle = 'rgba(241,247,233,0.82)';
   g.lineWidth = 0.12 * ppm;
   g.strokeRect(X(-L / 2), Y(-W / 2), L * ppm, W * ppm);
   g.beginPath(); g.moveTo(X(0), Y(-W / 2)); g.lineTo(X(0), Y(W / 2)); g.stroke();
@@ -263,9 +289,11 @@ function pitch(renderer: THREE.WebGLRenderer) {
     }
   }
   // La vernice si posa sui fili d'erba: una grana leggera la rende meno "stampata".
-  surfaceGrain(g, 0.03, 29);
+  surfaceGrain(g, 0.019, 29);
   const field = courtSurface(canvas, L + 2 * margin, W + 2 * margin, renderer, 0.9, { canvas: reliefTile('grass'), scale: 0.012 });
-  photoDetail(field.material, turfURL, renderer, 2.2, 0.75, 0.5);
+  photoDetail(field.material, turfURL, renderer, 2.2, 0.83, 0.48);
+  mowing(field.material);
+  field.add(shortGrass(field.material.map!));
   return field;
 }
 
@@ -381,53 +409,6 @@ function ground() {
   return m;
 }
 
-function netTexture(repeatX: number, repeatY: number) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d')!;
-  g.strokeStyle = 'rgba(255,255,255,0.85)';
-  g.lineWidth = 2;
-  g.strokeRect(0, 0, 32, 32);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repeatX, repeatY);
-  return t;
-}
-
-function goal(side: 1 | -1) {
-  const g = new THREE.Group();
-  const gw = CONFIG.pitch.goalWidth;
-  const gh = CONFIG.pitch.goalHeight;
-  const depth = 1.6;
-  const r = 0.06;
-  const cells = 4; // maglie per metro
-  const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  const post = new THREE.CylinderGeometry(r, r, gh, 8);
-  for (const z of [-gw / 2, gw / 2]) {
-    const m = new THREE.Mesh(post, white);
-    m.position.set(0, gh / 2, z);
-    g.add(m);
-  }
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(r, r, gw + 2 * r, 8).rotateX(Math.PI / 2), white);
-  bar.position.y = gh;
-  g.add(bar);
-
-  const netMat = (rx: number, ry: number) =>
-    new THREE.MeshBasicMaterial({ map: netTexture(rx, ry), transparent: true, side: THREE.DoubleSide, depthWrite: false });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh).rotateY(Math.PI / 2), netMat(gw * cells, gh * cells));
-  back.position.set(side * depth, gh / 2, 0);
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(depth, gw).rotateX(-Math.PI / 2), netMat(depth * cells, gw * cells));
-  top.position.set((side * depth) / 2, gh, 0);
-  g.add(back, top);
-  for (const z of [-gw / 2, gw / 2]) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(depth, gh), netMat(depth * cells, gh * cells));
-    s.position.set((side * depth) / 2, gh / 2, z);
-    g.add(s);
-  }
-  g.position.x = (side * L) / 2;
-  return g;
-}
-
 /** Bandierine d'angolo: asta a strisce e telo che sventola (lo stesso shader delle bandiere del pubblico). */
 const flagTime = { value: 0 };
 function cornerFlags() {
@@ -437,8 +418,22 @@ function cornerFlags() {
   for (let i = 0; i < pole.attributes.position.count; i++) c.set(Math.floor((pole.attributes.position.getY(i) + 0.75) / 0.25 + 1e-3) % 2 ? 0xf2f2ee : 0xff4a2c).toArray(colours, i * 3);
   pole.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const flag = new THREE.PlaneGeometry(0.48, 0.34, 12, 5).translate(0.26, 0, 0);
-  const flagMat = waveCloth(new THREE.MeshLambertMaterial({ color: 0xff4a2c, side: THREE.DoubleSide }), flagTime, 0.48, 0.7);
+  const flag = new THREE.PlaneGeometry(.51,.37,22,10).translate(.275,0,0);
+  const fabric = document.createElement('canvas');
+  fabric.width = fabric.height = 128;
+  const ctx = fabric.getContext('2d')!;
+  ctx.fillStyle = '#ff6909'; ctx.fillRect(0,0,128,128);
+  for (const [width, colour] of [[56,'#ffefbe'],[43,'#121e3a']] as const) {
+    ctx.strokeStyle = colour; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(-20,21); ctx.lineTo(148,107); ctx.stroke();
+  }
+  const map = new THREE.CanvasTexture(fabric); map.colorSpace = THREE.SRGBColorSpace;
+  const pos = flag.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i)-.02, v = pos.getY(i);
+    pos.setXYZ(i, .02+u*.88, v-u*u*.41, .042*Math.sin(23*u+v*5)*u*2);
+  }
+  const flagMat = waveCloth(new THREE.MeshLambertMaterial({ map, side:THREE.DoubleSide }), flagTime,.46,1.55);
   for (const x of [-L / 2, L / 2]) {
     for (const z of [-W / 2, W / 2]) {
       const p = new THREE.Mesh(pole, poleMat);
@@ -492,7 +487,7 @@ function standsAndSeats() {
   };
 
   // Tribuna lunga di fronte alla camera.
-  const farFront = W / 2 + 6;
+  const farFront = W / 2 + (SPORT === 'boxe' ? 3.35 : 6);
   const farLen = L + 16;
   for (let i = 0; i < rowsFar; i++) {
     const top = 0.6 + i * rise;
@@ -507,7 +502,7 @@ function standsAndSeats() {
   boxes.push(new THREE.BoxGeometry(farLen, farTop + 0.3, 1.6).translate(0, (farTop + 0.3) / 2, -(farBack + 0.8)));
   boxes.push(new THREE.BoxGeometry(farLen, 2.2, 0.25).translate(0, farTop + 1.1, -(farBack + 1.6)));
   // Curve dietro le porte: casa a sinistra, ospiti a destra.
-  const endFront = L / 2 + 6;
+  const endFront = L / 2 + (SPORT === 'boxe' ? 3.35 : 6);
   const endLen = W + 4;
   for (const side of [-1, 1]) {
     for (let i = 0; i < rowsEnd; i++) {
@@ -521,11 +516,19 @@ function standsAndSeats() {
     boxes.push(new THREE.BoxGeometry(1.6, endTop + 0.3, endLen).translate(side * (endBack + 0.8), (endTop + 0.3) / 2, 0));
     boxes.push(new THREE.BoxGeometry(0.25, 2.2, endLen).translate(side * (endBack + 1.6), endTop + 1.1, 0));
   }
+  if (SPORT === 'boxe') {
+    // Il lato della regia resta aperto in centro, con due gradinate ai lati del passaggio.
+    for (const sign of [-1, 1]) for (let i=0; i<3; i++) {
+      const z = farFront + i*step + step/2, top = .6 + i*rise;
+      boxes.push(new THREE.BoxGeometry(4.3, top, step).translate(sign*3.1, top/2, z));
+      sectors(new THREE.Vector3(sign*1.35,top,z), new THREE.Vector3(sign*4.85,top,z), Math.PI/2, -1, 0, top);
+    }
+  }
   const group = new THREE.Group();
-  const concrete = new THREE.Mesh(mergeGeometries(boxes)!, new THREE.MeshStandardMaterial({ color: 0x2b3442, roughness: 0.95 }));
+  const concrete = new THREE.Mesh(mergeGeometries(boxes)!, new THREE.MeshStandardMaterial({ color: SPORT === 'calcio' ? 0x555660 : SPORT === 'boxe' ? 0x111526 : 0x2b3442, roughness: 0.95 }));
   concrete.receiveShadow = true;
   group.add(concrete);
-  group.add(new THREE.Mesh(mergeGeometries(stairs)!, new THREE.MeshStandardMaterial({ color: 0x4f5763, roughness: 0.9 })));
+  group.add(new THREE.Mesh(mergeGeometries(stairs)!, new THREE.MeshStandardMaterial({ color: SPORT === 'calcio' ? 0x979998 : 0x4f5763, roughness: 0.9 })));
   group.add(new THREE.Mesh(mergeGeometries(rails)!, new THREE.MeshStandardMaterial({ color: 0xb9c3cc, roughness: 0.35, metalness: 0.7 })));
   boxes.forEach(b => b.dispose()); stairs.forEach(s => s.dispose()); rails.forEach(r => r.dispose());
   return { mesh: group, rows };
@@ -591,6 +594,7 @@ function adBoards() {
     });
     textures.push(t); partyTextures.push(party);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.9), new THREE.MeshBasicMaterial({ map: t }));
+    if (SPORT === 'boxe') m.material.color.setScalar(.11);
     materials.push(m.material);
     m.position.set(x, 0.5, z);
     // Prima la rotazione verso il campo, poi la leggera inclinazione all'indietro (sul proprio asse, non su quello del mondo).
@@ -601,9 +605,15 @@ function adBoards() {
     return m;
   };
   const group = new THREE.Group();
-  group.add(board(L + 10, 0, -(W / 2 + 3), 0));
+  if (SPORT === 'calcio') {
+    group.add(board(28,0,-23,0));
+    for (const side of [-1,1]) {
+      group.add(board(side>0?10:12.8,side>0?27.2:-28.6,-23,0));
+      group.add(board(35,side*17.5,23,Math.PI));
+    }
+  } else group.add(board(L + 10, 0, -(W / 2 + 3), 0));
   group.add(board(W + 6, -(L / 2 + 3), 0, Math.PI / 2));
-  group.add(board(W + 6, L / 2 + 3, 0, -Math.PI / 2));
+  group.add(SPORT === 'calcio' ? board(W+3, L/2+3, 1.5, -Math.PI/2) : board(W + 6, L / 2 + 3, 0, -Math.PI / 2));
   let shown = -1;
   return {
     group,
@@ -627,7 +637,7 @@ function bigScreen() {
   const ctx = canvas.getContext('2d')!;
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
   const group = new THREE.Group();
-  const width = Math.min(14, Math.max(L * 0.22, INDOOR ? 7 : 0)), height = width / 2;
+  const width = SPORT === 'calcio' ? 10 : Math.min(14, Math.max(L * 0.22, INDOOR ? 7 : 0)), height = width / 2;
   const top = 3.4 + CONFIG.crowd.rowsFar * 0.5;
   const z = -(W / 2 + 6 + CONFIG.crowd.rowsFar * 0.9 + 1.2);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture }));
@@ -635,7 +645,7 @@ function bigScreen() {
   frame.position.z = -0.3;
   group.add(panel, frame);
   for (const x of [-width * 0.4, width * 0.4]) group.add(rod(new THREE.Vector3(x, -height / 2 - 2.2, -0.3), new THREE.Vector3(x, -height / 2, -0.3), 0.12, frame.material));
-  group.position.set(-L * 0.22, top + height / 2 + 2.6, z);
+  group.position.set(-L * 0.22, top + height / 2 + (SPORT === 'calcio' ? 1.15 : 2.6), z);
   group.rotation.x = -0.08;
   let shown = '';
   const colour = (c: number) => '#' + c.toString(16).padStart(6, '0');
@@ -651,8 +661,11 @@ function bigScreen() {
     CONFIG.teams.forEach((team, i) => {
       const x = i ? 300 : 24;
       ctx.fillStyle = colour(team.shirt); ctx.fillRect(x, 60, 188, 70);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 44px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(t(team.short), x + 94, 96);
+      ctx.fillStyle = (SPORT === 'calcio' || SPORT === 'boxe') && new THREE.Color(team.shirt).g > .62 ? '#101b26' : '#ffffff'; ctx.font = 'bold 44px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (SPORT === 'boxe') {
+        ctx.font = '900 32px system-ui'; ctx.fillText(t(team.name).toUpperCase(), x + 94, 96, 176);
+      } else ctx.fillText(t(team.short), x + 94, 96);
+      ctx.fillStyle = '#ffffff';
       if (board) {
         ctx.font = 'bold 88px system-ui, sans-serif'; ctx.fillText(board.main[i], x + 50, 190);
         ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 56px system-ui, sans-serif'; ctx.fillText(board.extra[i], x + 138, 194);
@@ -676,7 +689,7 @@ function floodlights() {
   const poleGeo = new THREE.CylinderGeometry(0.3, 0.55, 26, 8).translate(0, 13, 0);
   const steel = new THREE.MeshStandardMaterial({ color: 0x7d858f, roughness: 0.5, metalness: 0.6 });
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffbe8 });
-  const glowMat = new THREE.SpriteMaterial({ map: radialTexture(), color: 0xfff1c4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.9 });
+  const glowMat = new THREE.SpriteMaterial({ map: radialTexture(), color: SPORT === 'calcio' ? 0xd7e9ff : 0xfff1c4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.9 });
   // Griglia 4×3 di proiettori su un telaio.
   const lamps: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) lamps.push(new THREE.BoxGeometry(0.75, 0.5, 0.3).translate(-1.4 + i * 0.93, -0.6 + j * 0.6, 0));
@@ -704,7 +717,7 @@ function floodlights() {
       head.add(new THREE.Mesh(lampGeo, lampMat), new THREE.Mesh(frameGeo, steel));
       const glow = new THREE.Sprite(glowMat);
       glow.position.copy(head.position);
-      glow.scale.setScalar(18);
+      glow.scale.setScalar(SPORT === 'calcio' ? 23 : 18);
       g.add(pole, head, glow);
       if (z > 0) continue;
       const beam = new THREE.Mesh(cone, coneMat);
@@ -748,15 +761,15 @@ export function stadiumSeats(rows: SeatRow[]) {
     for (let i = 0; i <= count; i++) positions.push({ point: new THREE.Vector3().lerpVectors(row.from, row.to, i / count), facing: row.facing, index: i });
   }
   // Seduta all'altezza del sedere dei tifosi (vedi SEAT_BACK in crowd.ts), schienale fino a terra: chi è in piedi sta davanti.
-  const cushion = new RoundedBoxGeometry(0.3, 0.05, 0.5, 1, 0.02).translate(-0.25, 0.23, 0);
-  const back = new RoundedBoxGeometry(0.06, 0.56, 0.5, 1, 0.02).translate(-0.41, 0.28, 0);
+  const cushion = (SPORT === 'calcio' || SPORT === 'boxe' ? new THREE.BoxGeometry(0.36, 0.07, 0.56) : new RoundedBoxGeometry(0.3, 0.05, 0.5, 1, 0.02)).translate(-0.25, 0.23, 0);
+  const back = (SPORT === 'calcio' || SPORT === 'boxe' ? new THREE.BoxGeometry(0.065, 0.58, 0.56).rotateZ(.09) : new RoundedBoxGeometry(0.06, 0.56, 0.5, 1, 0.02)).translate(-0.41, 0.28, 0);
   const seats = new THREE.InstancedMesh(mergeGeometries([cushion, back])!,
     new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.05 }), positions.length);
   cushion.dispose(); back.dispose();
   const dummy = new THREE.Object3D(), color = new THREE.Color();
   positions.forEach(({ point, facing, index }, i) => {
     dummy.position.copy(point); dummy.rotation.y = facing; dummy.updateMatrix(); seats.setMatrixAt(i, dummy.matrix);
-    seats.setColorAt(i, color.setHex(index % 2 ? 0x27506c : 0x2c5874));
+    seats.setColorAt(i, color.setHex(SPORT === 'calcio' || SPORT === 'boxe' ? (index%3 ? 0x343e4c : 0x465269) : index % 2 ? 0x27506c : 0x2c5874));
   });
   return seats;
 }
@@ -804,14 +817,12 @@ function venueDetails() {
     };
     const facing = (x: number, zz: number) => Math.atan2(-x, -zz);
     if (SPORT === 'boxe') {
-      // Asciugamani sulla corda alta negli angoli rosso e blu, borracce ai piedi delle scalette, telecamere e fotografi a bordo ring.
-      const rope = 1.35 - FLOOR_Y + 0.03, Q = L / 2;
+      // Telecamere e borracce. Gli addetti e i fotografi sono nel gruppo del ring.
+      const Q = L / 2;
       for (const [sx, sz] of [[-1, 1], [1, -1]]) {
-        put('corner_towel', sx * (Q - 0.45), rope, sz * Q, Math.PI / 2);
         put('bottles', sx * (Q + 1.45), 0, sz * 2.85, sx * Math.PI / 2, { tint: sx < 0 ? 0xd8403f : 0x3a7fd6 });
       }
       for (const [x, zz] of [[-5.6, 5.2], [5.6, -5.2]]) put('tv_camera', x, 0, zz, facing(x, zz));
-      for (const x of [-4.6, 4.6]) put('photographer', x, 0, 4.7, Math.PI);
       return;
     }
     if (SPORT === 'tennis') {

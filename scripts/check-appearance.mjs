@@ -36,10 +36,17 @@ try{
           complexion:meshes.find(m=>m.name==='Body')?.material.color.getHex(),
           hairstyle:v.character.model.userData.hairstyle,
           hair:meshes.filter(m=>/Hair/.test(m.name)).map(m=>[m.visible,m.material.color.getHex()]),
-          shirt:shirt?.material.color.getHex(),legacyPrint:!!shirt?.material.map,
+          shirt:shirt?.material.color.getHex(),legacyPrint:!!shirt?.material.map,numbers:shirt?.material.userData.numbers,canvas:shirt?.material.map?.isCanvasTexture,
           markings:shirt?.material.userData.club?{number:shirt.material.userData.club.uniforms.clubNumber.value,front:shirt.material.userData.club.uniforms.clubFrontNumber.value}:null,
           cleats:meshes.filter(m=>/Shoes/.test(m.name)&&m.visible).length,
-          boxingBoots:meshes.filter(m=>m.name==='boxing-flat-sole').length};
+          boxingBoots:meshes.filter(m=>m.name==='Body_Shorts_Socks_Shoes'&&m.isSkinnedMesh&&m.material.map?.isCanvasTexture)
+            .flatMap(m=>['Left','Right'].filter(side=>['Foot','ToeBase'].every(joint=>{
+              const index=m.skeleton.bones.findIndex(b=>b.name===side+joint);
+              const {skinIndex,skinWeight,position}=m.geometry.attributes;
+              for(let i=0;i<position.count;i++)if(position.getY(i)<.025)
+                for(let k=0;k<4;k++)if(skinIndex.getComponent(i,k)===index&&skinWeight.getComponent(i,k)>.5)return true;
+              return false;
+            }))).length};
       });
       const {Vector3,Box3}=await import('/node_modules/three/build/three.module.js');
       const {Character}=await import('/src/render/characters.ts'),{createAthlete}=await import('/src/render/athlete.ts');
@@ -70,8 +77,8 @@ try{
       assert(new Set(players.map(p=>p.height)).size>=5,`${sport}: repeated height`);
       assert(new Set(players.map(p=>p.hairstyle)).size>=3,`${sport}: insufficient natural haircut variety`);
     }
-    if(sport==='calcio')assert(result.players.every(p=>!p.legacyPrint&&p.markings?.number&&!p.markings.front),'Football needs a single back number with no baked number or floating plane');
-    if(sport==='boxe')assert(result.players.every(p=>p.cleats===0&&p.boxingBoots===2),'Boxers still have football boots');
+    if(sport==='calcio')assert(result.players.every(p=>p.canvas&&p.numbers?.back===p.id%99+1&&p.numbers.front===p.numbers.back&&!p.markings),'Football needs matching front and back numbers on the dynamic kit canvas');
+    if(sport==='boxe')assert(result.players.every(p=>p.cleats===1&&p.boxingBoots===2),'Both boxing boots must flex at the toes');
     assert(result.maxAccessory<.8,`Accessory grew to ${result.maxAccessory} metres on a differently scaled skeleton`);
     assert.deepEqual(errors,[],`${sport}: browser/shader errors`);
     await page.screenshot({path:`${out}/${sport}-menu.png`});
@@ -105,7 +112,7 @@ try{
         frameit.stage.renderer.render(scene,camera);
         return{size:size.toArray(),model:model.userData.animal,animated:!!view.pools.get('dog')[0].asset};
       });
-      assert.equal(dog.model,'husky');assert(dog.animated,'Imported canine animation missing');assert(dog.size.every(n=>n<1.3),'Dog is out of scale');
+      assert.equal(dog.model,'dog');assert(dog.animated,'Imported canine animation missing');assert(dog.size.every(n=>n<1.3),'Dog is out of scale');
       result.dog=dog;await page.screenshot({path:`${out}/cycling-dog.png`});
     }
     reports.push(result);console.log(`${sport}: catalog, rotation, crests, uniforms and accessory scale OK`);await page.close();

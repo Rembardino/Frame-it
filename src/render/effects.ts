@@ -5,6 +5,7 @@
  * Un solo sistema di punti con shader minimo: dimensione e colore per particella, nessuna texture.
  */
 import * as THREE from 'three';
+import { Goals } from './footballGoals';
 import { CONFIG, FLOOR_Y, SPORT } from '../config';
 import { BALL_RADIUS, type Cue, type Match, type Pose } from '../sim/match';
 import { radialTexture } from './stage';
@@ -45,9 +46,11 @@ export class Effects {
   private lastPose = new Map<number, Pose>();
   private stepTimer = new Map<number, number>();
   private time = 0;
+  private goals?: Goals;
   private tmp = new THREE.Vector3();
 
   constructor(scene: THREE.Scene, private renderer: THREE.WebGLRenderer, private camera: THREE.PerspectiveCamera, private match: Match, private views: ActorViews) {
+    this.goals = scene.children.find((o): o is Goals => o instanceof Goals);
     this.position = new Float32Array(MAX * 3).fill(-1000);
     this.color = new Float32Array(MAX * 4);
     this.size = new Float32Array(MAX);
@@ -96,6 +99,7 @@ export class Effects {
       if (c.type !== 'sound') continue;
       const at = c.at, power = THREE.MathUtils.clamp(c.power ?? 1, 0.3, 1.5);
       switch (c.sound) {
+        case 'net': this.goals?.strike(at, this.match.time); break;
         case 'kick': if (SPORT === 'calcio') this.burst(GRASS_BURST, at, Math.round(5 * power), 0.1); break;
         case 'shot': if (SPORT === 'calcio') this.burst(GRASS_BURST, at, Math.round(12 * power), 0.12); break;
         case 'save': if (SPORT === 'calcio') this.burst(GRASS_BURST, at, 10, 0.3); break;

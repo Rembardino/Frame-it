@@ -27,7 +27,7 @@ function plain(source: THREE.BufferGeometry, matrix: THREE.Matrix4) {
   return g;
 }
 
-export function loadProps(pack: 'arena' | 'country') {
+export function loadProps(pack: 'arena' | 'country' | 'july' | 'ringside') {
   let promise = packs.get(pack);
   if (!promise) {
     promise = new GLTFLoader().loadAsync(urls[`../assets/props/${pack}.glb`]).then((gltf) => {
@@ -48,7 +48,7 @@ export function loadProps(pack: 'arena' | 'country') {
 }
 
 /** La scena si costruisce subito; gli oggetti di Blender arrivano appena caricati (prima che il menu lasci partire). */
-export function withProps(pack: 'arena' | 'country', use: (props: PropPack) => void) {
+export function withProps(pack: 'arena' | 'country' | 'july' | 'ringside', use: (props: PropPack) => void) {
   pending.push(loadProps(pack).then(use));
 }
 /** Da attendere prima di compilare gli shader e abilitare i pulsanti del menu. */

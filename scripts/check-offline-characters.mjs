@@ -18,13 +18,14 @@ try{
     const {views,match,stage}=window.frameit;views.update(0);window.dispatchEvent(new Event('frameit:pause'));
     const vector=match.ball.pos.clone().set(0,0,0);
     match.fauna.spawn('dog',[{p:vector,t:0},{p:vector.clone().set(1,0,0),t:3}],match.time);
-    match.fauna.spawn('eagle',[{p:vector.clone().set(0,2,0),t:0},{p:vector.clone().set(1,2,0),t:3}],match.time);
+    match.fauna.spawn('gull',[{p:vector.clone().set(0,2,0),t:0},{p:vector.clone().set(1,2,0),t:3}],match.time);
     stage.update?.(match);
-    return{count:views.views.length,allImported:views.views.every(v=>v.character&&v.character.model),canStart:!document.getElementById('start-btn').disabled,actors:match.actors.length,
-      animals:['trail-dog','animated-eagle'].map(name=>stage.scene.getObjectByName(name)?.userData.animal)};
+    return{fighters:views.views.filter(v=>match.actors.includes(v.actor)).map(v=>v.character?.name),count:views.views.length,allImported:views.views.every(v=>v.character&&v.character.model),canStart:!document.getElementById('start-btn').disabled,actors:match.actors.length,
+      animals:['trail-dog','animated-gull'].map(name=>stage.scene.getObjectByName(name)?.userData.animal)};
   });
   assert(loaded.count>=loaded.actors&&loaded.allImported&&loaded.canStart,`${sport}: offline models missing`);
-  assert.deepEqual(loaded.animals,['husky','eagle'],`${sport}: imported animals were not embedded in the offline game`);
+  if(sport==='boxe')assert.deepEqual(loaded.fighters,['boxing-player','boxing-player'],'Offline boxing models missing');
+  assert.deepEqual(loaded.animals,['dog','gull'],`${sport}: imported animals were not embedded in the offline game`);
   assert.deepEqual(network,[],`${sport}: external runtime asset`);assert.deepEqual(errors,[],`${sport}: offline browser errors`);
   await page.screenshot({path:resolve(out,`${sport}.png`)});console.log(`${sport}: ${loaded.count} characters and compressed animations loaded offline`);await context.close();
  }

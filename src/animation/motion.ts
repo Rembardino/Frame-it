@@ -333,22 +333,68 @@ export function samplePose(a: Actor, time: number, pose: Pose = a.pose, pt = a.p
   return p;
 }
 
-/** Pedalata: anca sopra la sella, piedi sui pedali che girano attorno al movimento centrale. */
+/** All controls are functions of recorded fields, including across replay seeks. */
+// Individual reach and head carriage in radians, indexed by race order.
+const reach=[-.062,.052,.012,-.03,.095,.03,-.084,.07,-.018,.006,.082,-.045,.04,-.07];
+const carriage=[.08,.24,.14,.29,.04,.18,.01,.28,.16,.32,.11,.21,.03,.19];
+
+export function riding(a: Actor,time: number) {
+  const phase=a.runPhase, pitch=a.terrainPitch??0, wave=Math.cos(phase);
+  const smooth=THREE.MathUtils.smoothstep, mix=THREE.MathUtils.lerp;
+  // poseBlendTime stops at 180 ms. A change of grip needs longer.
+  const blend=smooth(a.poseTime,0,.42);
+  const share=(pose: Pose)=>mix(Number(a.previousPose===pose),Number(a.pose===pose),blend);
+  const uphill=smooth(pitch,.015,.083), downhill=smooth(-pitch,.015,.08)*smooth(Math.hypot(a.vel.x,a.vel.z),6,13);
+  // A steep ramp can trigger another effort a frame after the last one.
+  // Resume from the share still out of the saddle when normal was cut short.
+  const repeat=a.pose==='sprint'&&a.previousPose==='normal'&&(a.poseFrom?.lift??0)>0;
+  const stand=repeat?1-(1-blend)*smooth(a.previousPoseTime,0,.42):share('sprint');
+  const attack=stand*(1-uphill);
+  const win=share('celebrate');
+  const stop=a.pose==='dejected'&&a.poseDur>4?smooth(a.poseTime,1.3,2.4)*(1-smooth(a.poseTime,a.poseDur-.8,a.poseDur)):0;
+  const fall=a.pose==='fall'?smooth(a.poseTime,.04,.69)*(1-smooth(a.poseTime,2.15,3.54)):0;
+  // Simulation supplies the slide. Unfold the recovery in three stages
+  // inside the existing 3.6 s event, independently of the bike angle.
+  const incident=a.pose==='fall'?a.poseTime:0;
+  const check=smooth(incident,.76,1.58)*(1-smooth(incident,2.14,2.84));
+  const push=smooth(incident,1.26,2.37)*(1-smooth(incident,2.54,3.35));
+  const plant=smooth(incident,2.22,2.92)*(1-smooth(incident,3.14,3.54));
+  const side=Math.sign(a.poseDir);
+  const corner=a.pose==='fall'?0:(1-stop)*a.poseDir*(1-smooth(Math.abs(a.poseDir),.5,.85));
+  const steady=(1-stand)*(1-win)*(1-stop)*(1-fall);
+  const clock=(time+a.id*7.31)%31;
+  const glance=steady*smooth(clock,11,11.72)*(1-smooth(clock,12.25,12.89));
+  const flick=glance*smooth(clock,11.67,11.95)*(1-smooth(clock,12.05,12.38));
+  const stretch=steady*smooth(clock,21,21.8)*(1-smooth(clock,22.26,23.08))*(1-downhill);
+  const drops=1-(1-attack)*(1-downhill)*(a.id%5===3?1-steady:1);
+  const tops=(1-drops)*(1-stand)*(a.id%5===2?1:uphill*.86);
+  const rock=wave*(.006+.074*stand+.158*attack)*(1-win)*(1-stop)*(1-fall);
+  const lean=corner+side*1.55*fall;
+  const sway=-wave*(.014+.004*(a.id%4)+.09*stand+.077*attack)*(1-fall);
+  const personal=reach[a.id%14]*(1-.72*stand)*(1-.55*drops);
+  const crouch=1.107+personal+.155*drops-.048*tops-.042*uphill+.054*stand+(.235+.066*Math.sin(2*phase))*attack;
+  const trunk=mix(mix(mix(crouch,.15,win),.72,stop),1.31-.60*push,fall)-.46*plant;
+  const gaze=carriage[a.id%14]+(.50+.13*Math.sin(2*phase-.45))*attack+.85*stop+.38*fall-.48*check+.50*plant-.16*win
+    +.048*Math.sin(time*(1.63+.06*(a.id%4))+a.id*2.25);
+  const lift=stand*(.034+.017*Math.cos(2*phase))+attack*(.015+.023*Math.cos(2*phase)-.014*Math.sin(2*phase))-.187*stop-.092*fall-.136*plant;
+  return {phase,win,stop,fall,check,push,plant,side,lean,corner,rock,sway,lift,trunk,gaze,glance,flick,stretch,drops,tops,stand,attack,downhill};
+}
+
 function ride(p: MotionPose, a: Actor, pose: Pose, time: number): MotionPose {
   const sprint = pose === 'sprint', joy = pose === 'celebrate';
-  // Fuori sella nello scatto il corpo sale e scende a ogni pedalata; seduti, solo un filo di dondolio.
-  p.lift = sprint ? 0.12 + Math.abs(Math.sin(a.runPhase)) * 0.025 : 0;
-  p.lean = sprint ? -0.55 : joy ? -0.2 : pose === 'dejected' ? -0.9 : -0.78;
-  p.legSwing = p.strideSide = 0; p.legSpread = 0.05; p.bodyWeight = 0;
-  p.tiltSide = -Math.sin(a.runPhase) * (sprint ? 0.07 : 0.02); p.turn = 0;
-  const hipY = 0.92 + p.lift;
+  const bike=riding(a,time);
+  p.lift=bike.lift;p.lean=-bike.trunk;
+  p.legSwing=p.strideSide=0;p.legSpread=.05;p.bodyWeight=0;
+  p.tiltSide=bike.sway;p.turn=0;
+  // Legacy controls measure the ball of the foot 54 mm in front of the ankle.
+  const hipY=.92+p.lift;
   for (const side of [0, 1]) {
     // Bici verso +x: in alto il pedale va avanti, come le ruote (angolo che decresce = senso orario visto da destra).
     const angle = -a.runPhase + side * Math.PI;
     const dx = 0.16 + Math.cos(angle) * 0.17, dy = 0.3 + Math.sin(angle) * 0.17 - hipY;
-    const dist = clamp(Math.hypot(dx, dy), 0.25, 0.86), L1 = 0.43, L2 = 0.44;
+    const dist = clamp(Math.hypot(dx, dy), 0.25, 0.86), L1 = 0.43, L2 = Math.hypot(.41,.054);
     const thigh = Math.atan2(dx, -dy) + Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
-    const knee = -(Math.PI - Math.acos(clamp((L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2), -1, 1)));
+    const knee = Math.acos(clamp((L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2), -1, 1)) - Math.PI - Math.atan2(.054,.41);
     if (side) { p.legR = thigh; p.kneeR = knee; } else { p.legL = thigh; p.kneeL = knee; }
   }
   // Mani sul manubrio; nell'esultanza le braccia al cielo.
